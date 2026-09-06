@@ -122,16 +122,16 @@ export const getPackDropRuleTableColumns = (): TableColumn<PackDropRule>[] => [
 export const getPackDropRuleTableActions = (
     onDelete: (rule: PackDropRule) => void
 ): TableAction<PackDropRule>[] => [
-    {
-        label: "Edit",
-        icon: "edit",
-        isEditAction: true,
-        className: "text-primary-600 dark:text-primary-300",
-    },
-    {
-        label: "Delete",
-        icon: "delete",
-        onClick: onDelete,
-        className: "text-red-500",
-    },
-];
+        {
+            label: "Edit",
+            icon: "edit",
+            isEditAction: true,
+            className: "text-primary-600 dark:text-primary-300",
+        },
+        {
+            label: "Delete",
+            icon: "delete",
+            onClick: onDelete,
+            className: "text-red-500",
+        },
+    ];

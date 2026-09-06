@@ -134,6 +134,7 @@ class UserStoreController extends Controller
                         'name' => $card->event->name,
                         'slug' => $card->event->slug,
                         'theme_color' => $card->event->theme_color,
+                        'img_src' => $card->event->img_src,
                     ] : null,
                 ];
             })

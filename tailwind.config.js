@@ -114,6 +114,7 @@ export default {
                 "label": ["Archivo Narrow", "sans-serif"],
                 sans: ['Archivo Narrow', 'Figtree', ...defaultTheme.fontFamily.sans],
                 outfit: ["'Outfit'", ...defaultTheme.fontFamily.sans],
+                doppio: ['"Doppio One"', 'sans-serif'],
             },
             fontSize: {
                 "headline-lg-mobile": ["24px", { "lineHeight": "30px", "fontWeight": "700" }],

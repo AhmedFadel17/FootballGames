@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserPlayerCard, UserInventoryPowerup, UserInventoryCosmetic } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
+import PackPlayerCard from '@/components/ui/Cards/PackPlayerCard';
 
 interface ClubCollectionBinderProps {
     cards: UserPlayerCard[];
@@ -48,8 +49,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                     <button
                         onClick={() => setActiveSection('cards')}
                         className={`font-headline font-black text-xs md:text-sm px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeSection === 'cards'
-                                ? 'bg-primary text-black shadow-[0_0_15px_rgba(20,241,149,0.3)]'
-                                : 'bg-white/5 text-white/60 hover:text-white'
+                            ? 'bg-primary text-black shadow-[0_0_15px_rgba(20,241,149,0.3)]'
+                            : 'bg-white/5 text-white/60 hover:text-white'
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">style</span>
@@ -59,8 +60,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                     <button
                         onClick={() => setActiveSection('powerups')}
                         className={`font-headline font-black text-xs md:text-sm px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeSection === 'powerups'
-                                ? 'bg-primary text-black shadow-[0_0_15px_rgba(20,241,149,0.3)]'
-                                : 'bg-white/5 text-white/60 hover:text-white'
+                            ? 'bg-primary text-black shadow-[0_0_15px_rgba(20,241,149,0.3)]'
+                            : 'bg-white/5 text-white/60 hover:text-white'
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">bolt</span>
@@ -70,8 +71,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                     <button
                         onClick={() => setActiveSection('cosmetics')}
                         className={`font-headline font-black text-xs md:text-sm px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeSection === 'cosmetics'
-                                ? 'bg-primary text-black shadow-[0_0_15px_rgba(20,241,149,0.3)]'
-                                : 'bg-white/5 text-white/60 hover:text-white'
+                            ? 'bg-primary text-black shadow-[0_0_15px_rgba(20,241,149,0.3)]'
+                            : 'bg-white/5 text-white/60 hover:text-white'
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">palette</span>
@@ -111,8 +112,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                 <button
                                     onClick={() => setSelectedRarityFilter('ALL')}
                                     className={`text-[10px] font-headline font-bold px-2.5 py-1 rounded-lg transition-colors ${selectedRarityFilter === 'ALL'
-                                            ? 'bg-white/20 text-white'
-                                            : 'text-white/50 hover:text-white'
+                                        ? 'bg-white/20 text-white'
+                                        : 'text-white/50 hover:text-white'
                                         }`}
                                 >
                                     ALL
@@ -120,8 +121,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                 <button
                                     onClick={() => setSelectedRarityFilter(4)}
                                     className={`text-[10px] font-headline font-bold px-2.5 py-1 rounded-lg transition-colors ${selectedRarityFilter === 4
-                                            ? 'bg-fuchsia-500/30 text-fuchsia-300 border border-fuchsia-500/50'
-                                            : 'text-fuchsia-400/60 hover:text-fuchsia-400'
+                                        ? 'bg-fuchsia-500/30 text-fuchsia-300 border border-fuchsia-500/50'
+                                        : 'text-fuchsia-400/60 hover:text-fuchsia-400'
                                         }`}
                                 >
                                     SPECIAL
@@ -129,8 +130,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                 <button
                                     onClick={() => setSelectedRarityFilter(3)}
                                     className={`text-[10px] font-headline font-bold px-2.5 py-1 rounded-lg transition-colors ${selectedRarityFilter === 3
-                                            ? 'bg-amber-500/30 text-amber-300 border border-amber-500/50'
-                                            : 'text-amber-400/60 hover:text-amber-400'
+                                        ? 'bg-amber-500/30 text-amber-300 border border-amber-500/50'
+                                        : 'text-amber-400/60 hover:text-amber-400'
                                         }`}
                                 >
                                     LEGEND
@@ -138,8 +139,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                 <button
                                     onClick={() => setSelectedRarityFilter(2)}
                                     className={`text-[10px] font-headline font-bold px-2.5 py-1 rounded-lg transition-colors ${selectedRarityFilter === 2
-                                            ? 'bg-cyan-500/30 text-cyan-300 border border-cyan-500/50'
-                                            : 'text-cyan-400/60 hover:text-cyan-400'
+                                        ? 'bg-cyan-500/30 text-cyan-300 border border-cyan-500/50'
+                                        : 'text-cyan-400/60 hover:text-cyan-400'
                                         }`}
                                 >
                                     RARE
@@ -147,8 +148,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                 <button
                                     onClick={() => setSelectedRarityFilter(1)}
                                     className={`text-[10px] font-headline font-bold px-2.5 py-1 rounded-lg transition-colors ${selectedRarityFilter === 1
-                                            ? 'bg-slate-500/30 text-slate-300 border border-slate-500/50'
-                                            : 'text-slate-400/60 hover:text-slate-400'
+                                        ? 'bg-slate-500/30 text-slate-300 border border-slate-500/50'
+                                        : 'text-slate-400/60 hover:text-slate-400'
                                         }`}
                                 >
                                     COMMON
@@ -162,8 +163,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                         key={pos}
                                         onClick={() => setSelectedPositionFilter(pos)}
                                         className={`text-[10px] font-headline font-bold px-2.5 py-1 rounded-lg transition-colors ${selectedPositionFilter === pos
-                                                ? 'bg-primary text-black'
-                                                : 'text-white/50 hover:text-white'
+                                            ? 'bg-primary text-black'
+                                            : 'text-white/50 hover:text-white'
                                             }`}
                                     >
                                         {pos}
