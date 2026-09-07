@@ -121,38 +121,32 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                             animate={
                                 stage === 'SHAKE'
                                     ? {
-                                          x: [-3, 3, -6, 6, -8, 8, -4, 4, 0],
-                                          rotateZ: [-2, 2, -3, 3, -4, 4, 0],
-                                          scale: [1, 1.02, 1.06, 1.1, 1.15],
-                                      }
+                                        x: [-3, 3, -6, 6, -8, 8, -4, 4, 0],
+                                        rotateZ: [-2, 2, -3, 3, -4, 4, 0],
+                                        scale: [1, 1.02, 1.06, 1.1, 1.15],
+                                    }
                                     : {
-                                          scale: [1.15, 1.4, 2],
-                                          opacity: [1, 1, 0],
-                                      }
+                                        scale: [1.15, 1.4, 2],
+                                        opacity: [1, 1, 0],
+                                    }
                             }
                             transition={{ duration: stage === 'SHAKE' ? 1.4 : 0.8 }}
-                            className="relative w-56 h-80 md:w-64 md:h-96 rounded-3xl bg-gradient-to-b from-amber-400 via-amber-600 to-amber-950 p-[3px] shadow-[0_0_60px_rgba(251,191,36,0.6)] flex items-center justify-center"
+                            className="relative font-doppio w-56 h-80 md:w-64 md:h-96 rounded-2xl bg-cover bg-center bg-no-repeat bg-gradient-to-b from-amber-400 via-amber-600 to-amber-950 p-[3px] shadow-[0_0_60px_rgba(251,191,36,0.6)] flex items-center justify-center"
+                            style={{
+                                backgroundImage: `url(${pack?.img_src})`,
+                            }}
                         >
-                            <div className="w-full h-full rounded-[21px] bg-gradient-to-b from-zinc-900 via-stone-950 to-black p-6 flex flex-col items-center justify-between border border-amber-300/40 relative overflow-hidden">
+                            <div className="w-full h-full p-6 flex flex-col items-center justify-between border border-amber-300/40 relative overflow-hidden">
                                 {/* Pack Foil Lines */}
                                 <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent pointer-events-none" />
 
-                                <div className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-amber-400 text-3xl animate-bounce">
-                                        sports_soccer
-                                    </span>
-                                    <span className="font-headline font-black text-amber-300 tracking-wider text-sm">
-                                        FOOTBALL ARENA
-                                    </span>
-                                </div>
+
 
                                 <div className="text-center my-auto">
-                                    <h2 className="font-headline font-black text-2xl md:text-3xl text-white tracking-tight drop-shadow-md">
+                                    <h2 className="font-black text-2xl md:text-3xl text-white tracking-tight drop-shadow-md">
                                         {pack?.name || 'PACK'}
                                     </h2>
-                                    <p className="text-xs text-amber-300/80 mt-1 font-mono uppercase tracking-widest">
-                                        {pack?.cards_count ? `${pack.cards_count} ITEMS` : 'COIN REWARD'}
-                                    </p>
+
                                 </div>
 
                                 <div className="w-full py-2 bg-amber-500/20 rounded-xl border border-amber-400/40 text-center">
