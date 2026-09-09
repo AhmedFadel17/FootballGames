@@ -279,7 +279,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                             >
                                                 {item.item_type === 'player_card' && item.data ? (
                                                     <PlayerCardItem
-                                                        card={item.data}
+                                                        playerCard={item.data}
                                                         size="md"
                                                         className="shadow-2xl"
                                                     />
@@ -291,9 +291,9 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                                                 COIN REWARD
                                                             </div>
                                                             <div className="my-auto flex flex-col items-center">
-                                                                <span className="material-symbols-outlined text-6xl text-amber-400 drop-shadow-[0_0_20px_rgba(251,191,36,0.8)] animate-bounce">
-                                                                    paid
-                                                                </span>
+                                                                <img
+                                                                    src="/images/icons/coin.png" alt="Coins" className="w-4 h-4" />
+
                                                                 <span className="font-headline font-black text-3xl text-amber-300 mt-2">
                                                                     +{item.amount || item.data?.amount || 0}
                                                                 </span>

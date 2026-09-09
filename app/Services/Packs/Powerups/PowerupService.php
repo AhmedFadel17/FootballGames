@@ -5,9 +5,12 @@ namespace App\Services\Packs\Powerups;
 use App\DTOs\Packs\PowerupDTO;
 use App\DTOs\Pagination\PaginationDTO;
 use App\Models\Packs\Powerup;
+use App\Models\Packs\UserPowerup;
+use App\Resources\Packs\PowerupResource;
 use App\Services\Pagination\IPaginationService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use App\Models\User;
 
 class PowerupService implements IPowerupService
 {
@@ -23,6 +26,29 @@ class PowerupService implements IPowerupService
             ->allowSorts(['id', 'name', 'rarity', 'created_at'])
             ->searchable(['name', 'slug'])
             ->paginate();
+    }
+
+    public function getAvailablePowerups(): Collection
+    {
+        return Powerup::query()
+            ->orderBy('name', 'asc')
+            ->get();
+    }
+
+    public function getUserPowerups(User $user): Collection
+    {
+        return UserPowerup::query()
+            ->where('user_id', $user->id)
+            ->with('powerup')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'powerup_id' => $item->powerup_id,
+                    'quantity' => $item->quantity,
+                    'powerup' => $item->powerup ? new PowerupResource($item->powerup) : null,
+                ];
+            });
     }
 
     public function getOptions(?string $query = null, ?int $limit = 10): Collection

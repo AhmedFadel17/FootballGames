@@ -86,9 +86,9 @@ export const StorePage: React.FC = () => {
                     <div className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xl">
                         <div className="flex items-center gap-3 pr-4 border-r border-white/10">
                             <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
-                                <span className="material-symbols-outlined text-amber-400 text-2xl">
-                                    paid
-                                </span>
+                                <img
+                                    src="/images/icons/coin.png" alt="Coins" className="w-6 h-6" />
+
                             </div>
                             <div>
                                 <span className="text-[10px] font-mono text-white/40 block leading-none">
@@ -122,11 +122,10 @@ export const StorePage: React.FC = () => {
                 <div className="max-w-7xl mx-auto mt-8 flex items-center gap-2">
                     <button
                         onClick={() => setActiveTab('packs')}
-                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${
-                            activeTab === 'packs'
-                                ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
-                                : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                        }`}
+                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'packs'
+                            ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
+                            : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                            }`}
                     >
                         <span className="material-symbols-outlined text-base">inventory_2</span>
                         <span>CARD PACKS ({packs.length})</span>
@@ -134,11 +133,10 @@ export const StorePage: React.FC = () => {
 
                     <button
                         onClick={() => setActiveTab('powerups')}
-                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${
-                            activeTab === 'powerups'
-                                ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
-                                : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                        }`}
+                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'powerups'
+                            ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
+                            : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                            }`}
                     >
                         <span className="material-symbols-outlined text-base">bolt</span>
                         <span>POWER-UPS ({powerups.length})</span>
@@ -146,11 +144,10 @@ export const StorePage: React.FC = () => {
 
                     <button
                         onClick={() => setActiveTab('cosmetics')}
-                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${
-                            activeTab === 'cosmetics'
-                                ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
-                                : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                        }`}
+                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'cosmetics'
+                            ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
+                            : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                            }`}
                     >
                         <span className="material-symbols-outlined text-base">palette</span>
                         <span>COSMETICS ({cosmetics.length})</span>
@@ -288,9 +285,9 @@ export const StorePage: React.FC = () => {
                     onOpenAnother={
                         lastOpenedPack
                             ? () => {
-                                  setOpeningResult(null);
-                                  handleOpenPack(lastOpenedPack);
-                              }
+                                setOpeningResult(null);
+                                handleOpenPack(lastOpenedPack);
+                            }
                             : undefined
                     }
                 />

@@ -44,6 +44,7 @@ export default function AddEventModal({ isOpen, onClose, onSuccess }: AddEventMo
                 starts_at: formData.start_date || undefined,
                 ends_at: formData.end_date || undefined,
                 is_active: formData.is_active,
+                theme_color: formData.theme_color,
             } as any).unwrap();
 
             showToast.success("Event Created", "New event has been created successfully.");

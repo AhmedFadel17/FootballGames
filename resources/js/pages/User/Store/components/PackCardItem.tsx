@@ -103,9 +103,9 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
                                         price
                                     </p>
                                     <p className='m-0 text-amber-400 flex items-center gap-1'>
-                                        <span className="material-symbols-outlined  text-xs">
-                                            paid
-                                        </span>
+                                        <img
+                                            src="/images/icons/coin.png" alt="Coins" className="w-4 h-4" />
+
                                         {pack.price_coins.toLocaleString()}
                                     </p>
                                 </div>

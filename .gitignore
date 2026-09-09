@@ -16,6 +16,11 @@
 /public/build
 /public/hot
 /public/storage
+/public/images/players
+/public/images/packs
+/public/images/pack-cards
+/public/images/icons
+
 /storage/*.key
 /storage/pail
 /vendor

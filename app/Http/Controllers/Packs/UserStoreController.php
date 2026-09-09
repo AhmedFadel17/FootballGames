@@ -15,7 +15,11 @@ use App\Resources\Packs\CosmeticResource;
 use App\Resources\Packs\PackOpeningResource;
 use App\Resources\Packs\PackResource;
 use App\Resources\Packs\PowerupResource;
+use App\Resources\Packs\UserCardResource;
+use App\Services\Packs\Cosmetics\ICosmeticService;
 use App\Services\Packs\Packs\IPackService;
+use App\Services\Packs\PlayerCards\IPlayerCardService;
+use App\Services\Packs\Powerups\IPowerupService;
 use App\Traits\ApiResponses;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,8 +28,12 @@ class UserStoreController extends Controller
 {
     use ApiResponses;
 
-    public function __construct(private IPackService $_packService)
-    {
+    public function __construct(
+        private IPackService $_packService,
+        private readonly IPowerupService $_powerupService,
+        private readonly ICosmeticService $_cosmeticService,
+        private readonly IPlayerCardService $_playerCardService
+    ) {
     }
 
     /**
@@ -33,12 +41,7 @@ class UserStoreController extends Controller
      */
     public function packs(): JsonResponse
     {
-        $packs = Pack::query()
-            ->with(['event', 'dropRules'])
-            ->where('is_active', true)
-            ->orderBy('price_coins', 'asc')
-            ->get();
-
+        $packs = $this->_packService->getActivePacks();
         return $this->successResponse(PackResource::collection($packs), 'Store packs fetched successfully');
     }
 
@@ -47,10 +50,7 @@ class UserStoreController extends Controller
      */
     public function powerups(): JsonResponse
     {
-        $powerups = Powerup::query()
-            ->orderBy('rarity', 'asc')
-            ->get();
-
+        $powerups = $this->_powerupService->getAvailablePowerups();
         return $this->successResponse(PowerupResource::collection($powerups), 'Store powerups fetched successfully');
     }
 
@@ -59,10 +59,7 @@ class UserStoreController extends Controller
      */
     public function cosmetics(): JsonResponse
     {
-        $cosmetics = Cosmetic::query()
-            ->orderBy('rarity', 'asc')
-            ->get();
-
+        $cosmetics = $this->_cosmeticService->getAvailableCosmetics();
         return $this->successResponse(CosmeticResource::collection($cosmetics), 'Store cosmetics fetched successfully');
     }
 
@@ -90,58 +87,11 @@ class UserStoreController extends Controller
      */
     public function myCards(Request $request): JsonResponse
     {
-        $userCards = UserCard::query()
-            ->where('user_id', $request->user()->id)
-            ->where('cardable_type', PlayerCard::class)
-            ->with([
-                'cardable' => function ($query) {
-                    $query->with(['player.country', 'event']);
-                },
-            ])
-            ->orderByDesc('obtained_at')
-            ->get()
-            ->map(function ($item) {
-                $card = $item->cardable;
-                if (!$card) {
-                    return null;
-                }
+        $user = $request->user();
 
-                return [
-                    'user_card_id' => $item->id,
-                    'quantity' => $item->quantity,
-                    'obtained_at' => $item->obtained_at?->toIso8601String(),
-                    'id' => $card->id,
-                    'player_id' => $card->player_id,
-                    'event_id' => $card->event_id,
-                    'rarity' => $card->rarity?->value ?? $card->rarity,
-                    'rating' => $card->rating,
-                    'position' => $card->position ?? $card->player?->position,
-                    'img_src' => $card->img_src ?? $card->player?->img_src,
-                    'player' => $card->player ? [
-                        'id' => $card->player->id,
-                        'name' => $card->player->name,
-                        'fullname' => $card->player->fullname,
-                        'position' => $card->player->position,
-                        'img_src' => $card->player->img_src,
-                        'country' => $card->player->country ? [
-                            'id' => $card->player->country->id,
-                            'name' => $card->player->country->name,
-                            'code' => $card->player->country->code,
-                        ] : null,
-                    ] : null,
-                    'event' => $card->event ? [
-                        'id' => $card->event->id,
-                        'name' => $card->event->name,
-                        'slug' => $card->event->slug,
-                        'theme_color' => $card->event->theme_color,
-                        'img_src' => $card->event->img_src,
-                    ] : null,
-                ];
-            })
-            ->filter()
-            ->values();
+        $userCards = $this->_playerCardService->getUserCards($user);
 
-        return $this->successResponse($userCards, 'User player cards fetched successfully');
+        return $this->successResponse(UserCardResource::collection($userCards), 'User player cards fetched successfully');
     }
 
     /**
@@ -149,19 +99,8 @@ class UserStoreController extends Controller
      */
     public function myPowerups(Request $request): JsonResponse
     {
-        $powerups = UserPowerup::query()
-            ->where('user_id', $request->user()->id)
-            ->with('powerup')
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'id' => $item->id,
-                    'powerup_id' => $item->powerup_id,
-                    'quantity' => $item->quantity,
-                    'powerup' => $item->powerup ? new PowerupResource($item->powerup) : null,
-                ];
-            });
-
+        $user = $request->user();
+        $powerups = $this->_powerupService->getUserPowerups($user);
         return $this->successResponse($powerups, 'User powerups fetched successfully');
     }
 
@@ -170,8 +109,11 @@ class UserStoreController extends Controller
      */
     public function myCosmetics(Request $request): JsonResponse
     {
+        $user = $request->user();
+        $cosmetics = $this->_cosmeticService->getUserCosmetics($user);
+
         $cosmetics = UserCard::query()
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $user->id)
             ->where('cardable_type', Cosmetic::class)
             ->with('cardable')
             ->get()
@@ -192,8 +134,9 @@ class UserStoreController extends Controller
      */
     public function getLineup(Request $request): JsonResponse
     {
+        $user = $request->user();
         $setting = UserSetting::query()
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $user->id)
             ->where('key', 'squad_lineup')
             ->first();
 

@@ -62,7 +62,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
     const assignedCards = Object.values(slots).filter((c): c is UserPlayerCard => c !== null);
     const squadRating =
         assignedCards.length > 0
-            ? Math.round(assignedCards.reduce((acc, card) => acc + (card.rating || 75), 0) / assignedCards.length)
+            ? Math.round(assignedCards.reduce((acc, card) => acc + (card?.card?.rating || 75), 0) / assignedCards.length)
             : 0;
 
     // Chemistry calculation (based on matching countries & events)
@@ -73,8 +73,8 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
         const eventCounts: Record<string, number> = {};
 
         assignedCards.forEach((c) => {
-            const country = c.player?.country?.code;
-            const event = c.event?.slug;
+            const country = c.card?.country?.code;
+            const event = c.card?.event?.slug;
             if (country) countryCounts[country] = (countryCounts[country] || 0) + 1;
             if (event) eventCounts[event] = (eventCounts[event] || 0) + 1;
         });
@@ -98,14 +98,14 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
         // Check if card is already assigned elsewhere and swap if needed
         const newSlots = { ...slots };
         Object.keys(newSlots).forEach((k) => {
-            if (newSlots[k]?.id === card.id) {
+            if (newSlots[k]?.user_card_id === card.user_card_id) {
                 newSlots[k] = null;
             }
         });
 
         newSlots[activeSlotModal.id] = card;
         setSlots(newSlots);
-        toast.success(`${card.player?.name || 'Player'} placed at ${activeSlotModal.position || activeSlotModal.id}`);
+        toast.success(`${card.card.player?.name || 'Player'} placed at ${activeSlotModal.position || activeSlotModal.id}`);
     };
 
     // Remove player from slot
@@ -122,7 +122,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
         }
 
         // Sort all unique cards by rating descending
-        const sorted = [...availableCards].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        const sorted = [...availableCards].sort((a, b) => (b.card.rating || 0) - (a.card.rating || 0));
         const newSlots: Record<string, UserPlayerCard | null> = {};
         const usedIds = new Set<number>();
 
@@ -130,20 +130,20 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
             // Find highest rated card matching position if possible
             const matching = sorted.find(
                 (c) =>
-                    !usedIds.has(c.id) &&
-                    (c.position?.toUpperCase() === slot.position.toUpperCase() ||
-                        c.player?.position?.toString().toUpperCase() === slot.position.toUpperCase())
+                    !usedIds.has(c.user_card_id) &&
+                    (c.card.position?.toString().toUpperCase() === slot.position.toUpperCase() ||
+                        c.card.player?.position?.toString().toUpperCase() === slot.position.toUpperCase())
             );
 
             if (matching) {
                 newSlots[slot.id] = matching;
-                usedIds.add(matching.id);
+                usedIds.add(matching.user_card_id);
             } else {
                 // Pick highest remaining card
-                const bestAvailable = sorted.find((c) => !usedIds.has(c.id));
+                const bestAvailable = sorted.find((c) => !usedIds.has(c.user_card_id));
                 if (bestAvailable) {
                     newSlots[slot.id] = bestAvailable;
-                    usedIds.add(bestAvailable.id);
+                    usedIds.add(bestAvailable.user_card_id);
                 } else {
                     newSlots[slot.id] = null;
                 }
@@ -302,7 +302,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                                     /* Assigned Player Card on Pitch */
                                     <div className="relative group flex flex-col items-center">
                                         <PlayerCardItem
-                                            card={card}
+                                            playerCard={card}
                                             size="pitch"
                                             onClick={() =>
                                                 setActiveSlotModal({ id: slot.id, position: slot.position })

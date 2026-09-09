@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pack } from '@/types';
+import { CardRarity, Pack } from '@/types';
 
 interface PackOddsModalProps {
     pack: Pack | null;
@@ -14,17 +14,17 @@ export const PackOddsModal: React.FC<PackOddsModalProps> = ({ pack, isOpen, onCl
     const dropRules = pack.drop_rules || [];
 
     const getRarityLabel = (rarity: number | null | undefined) => {
-        switch (Number(rarity)) {
-            case 4:
-                return { name: 'Special', color: 'text-fuchsia-400 border-fuchsia-500/30 bg-fuchsia-500/10' };
-            case 3:
-                return { name: 'Legend', color: 'text-amber-400 border-amber-500/30 bg-amber-500/10' };
-            case 2:
-                return { name: 'Rare', color: 'text-cyan-400 border-cyan-500/30 bg-cyan-500/10' };
-            case 1:
-                return { name: 'Common', color: 'text-slate-300 border-slate-500/30 bg-slate-500/10' };
+        switch (rarity) {
+            case CardRarity.BASE:
+                return { name: 'Base', color: 'text-fuchsia-400 border-fuchsia-500/30 bg-fuchsia-500/10' };
+            case CardRarity.SPECIAL:
+                return { name: 'Special', color: 'text-amber-400 border-amber-500/30 bg-amber-500/10' };
+            case CardRarity.HERO:
+                return { name: 'Hero', color: 'text-cyan-400 border-cyan-500/30 bg-cyan-500/10' };
+            case CardRarity.ICONIC:
+                return { name: 'Iconic', color: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' };
             default:
-                return { name: 'Reward', color: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' };
+                return { name: 'Unknown', color: 'text-gray-400 border-gray-500/30 bg-gray-500/10' };
         }
     };
 
@@ -106,12 +106,12 @@ export const PackOddsModal: React.FC<PackOddsModalProps> = ({ pack, isOpen, onCl
                                                 {rule.drop_type === 'coins'
                                                     ? `Coins (${rule.min_coins || 0} - ${rule.max_coins || 0})`
                                                     : rule.drop_type === 'powerup'
-                                                    ? 'Power-up Item'
-                                                    : rule.drop_type === 'cosmetic'
-                                                    ? 'Cosmetic Item'
-                                                    : rule.event?.name
-                                                    ? `${rule.event.name} Card`
-                                                    : 'Player Card'}
+                                                        ? 'Power-up Item'
+                                                        : rule.drop_type === 'cosmetic'
+                                                            ? 'Cosmetic Item'
+                                                            : rule.event?.name
+                                                                ? `${rule.event.name} Card`
+                                                                : 'Player Card'}
                                             </span>
                                         </div>
 

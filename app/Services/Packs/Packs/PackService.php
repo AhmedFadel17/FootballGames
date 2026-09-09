@@ -33,6 +33,15 @@ class PackService implements IPackService
             ->paginate();
     }
 
+    public function getActivePacks(): Collection
+    {
+        return Pack::query()
+            ->with(['event', 'dropRules'])
+            ->where('is_active', true)
+            ->orderBy('price_coins', 'asc')
+            ->get();
+    }
+
     public function getOptions(?string $query = null, ?int $limit = 10): Collection
     {
         $term = trim($query);

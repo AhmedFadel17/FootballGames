@@ -2,13 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Enums\Packs\CardRarity;
 use App\Models\Core\Player;
+use App\Models\Packs\Event;
+use App\Models\Packs\PlayerCard;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Gd\Driver as GdDriver;
-use CloudinaryLabs\CloudinaryLaravel\Facades\Cloudinary;
+use Symfony\Component\Process\Process;
 
 class PlayerImageBackgroundSeeder extends Seeder
 {
@@ -18,56 +19,91 @@ class PlayerImageBackgroundSeeder extends Seeder
     public function run(): void
     {
         $this->command->info('🚀 Starting Player Image Processing Seeder...');
+        $scriptPath = storage_path('app/public/python/test.py');
+        $pythonBinary = 'python';
 
-        // Initialize Intervention Image Manager with GD driver
-        $manager = new ImageManager(new GdDriver());
+        // Array to collect created player cards data
+        $createdCardsData = [];
 
-        // 1. Get players with popularity > 95 and a valid image URL
-        $players = Player::where('popularity', '>', 95)
+        // 1. Ensure target directory exists in public folder
+        $outputDir = public_path('images/players');
+        if (!File::exists($outputDir)) {
+            File::makeDirectory($outputDir, 0755, true);
+        }
+
+        // 2. Query target players
+        $players = Player::where('rating', '>=', 80)
+            ->where('rating', '<', 90)
             ->whereNotNull('img_src')
-            ->limit(1)
             ->get();
 
         $this->command->info("Found {$players->count()} players to process.");
 
+        $silverEvent = Event::where('slug', 'silver')->first();
+        $goldEvent = Event::where('slug', 'gold')->first();
+        $bronzeEvent = Event::where('slug', 'bronze')->first();
+        $iconicEvent = Event::where('slug', 'icons')->first();
+        $herosEvent = Event::where('slug', 'heros')->first();
         foreach ($players as $player) {
             try {
                 $this->command->info("Processing [ID: {$player->id}] {$player->name}...");
 
-                // 2. Fetch image binary via Laravel HTTP client
-                $response = Http::get($player->img_src);
 
-                if ($response->failed()) {
-                    $this->command->error("Failed to download image for {$player->name}");
-                    continue;
+
+                // File path inside public/images/players/
+                $filename = "player_{$player->id}.png";
+                $filePath = $outputDir . DIRECTORY_SEPARATOR . $filename;
+
+                // Relative URL path stored in database
+                $localUrl = "/images/players/{$filename}";
+
+
+                // Determine Event and Rarity
+                $event = null;
+                $rarity = null;
+
+                if ($player->is_retired) {
+                    if ($player->rating >= 90) {
+                        $event = $iconicEvent;
+                        $rarity = CardRarity::ICON;
+                    } elseif ($player->rating >= 86) {
+                        $event = $herosEvent;
+                        $rarity = CardRarity::HERO;
+                    } else {
+                        continue;
+                    }
+                } else {
+                    $rarity = CardRarity::BASE;
+
+                    if ($player->rating >= 75) {
+                        $event = $goldEvent;
+                    } elseif ($player->rating >= 60) {
+                        $event = $silverEvent;
+                    } elseif ($player->rating >= 40) {
+                        $event = $bronzeEvent;
+                    }
                 }
 
-                // 3. Load image into Intervention Image
-                $image = $manager->read($response->body());
+                if ($event) {
+                    $card = PlayerCard::create([
+                        'player_id' => $player->id,
+                        'event_id' => $event->id,
+                        'rating' => $player->rating,
+                        'rarity' => $rarity,
+                        'img_src' => $localUrl,
+                        'position' => $player->sub_position,
+                        'team_id' => $player?->current_team_id,
+                        'is_packable' => true,
+                    ]);
 
-                // 4. Process pixels: replace white/near-white background with transparency
-                $this->removeWhiteBackground($image);
+                    // Add created card ID and image path to JSON collection array
+                    $createdCardsData[] = [
+                        'id' => $player->id,
+                        'img_src' => $player->img_src,
+                    ];
+                }
 
-                // 5. Encode image as PNG buffer
-                $pngEncoded = $image->toPng()->toString();
-
-                // 6. Upload directly to Cloudinary using a Data URI
-                $base64Image = 'data:image/png;base64,' . base64_encode($pngEncoded);
-
-                $uploadedFile = Cloudinary::upload($base64Image, [
-                    'folder' => 'players',
-                    'public_id' => "player_{$player->id}_transparent",
-                    'overwrite' => true,
-                ]);
-
-                $cloudinaryUrl = $uploadedFile->getSecurePath();
-
-                // 7. Update player record in Database
-                // $player->update([
-                //     'img_src' => $cloudinaryUrl,
-                // ]);
-
-                $this->command->info("✅ Updated {$player->name} -> {$cloudinaryUrl}");
+                $this->command->info("✅ Updated {$player->name} -> {$localUrl}");
 
             } catch (\Throwable $e) {
                 Log::error("Failed to process player {$player->id}: " . $e->getMessage());
@@ -75,32 +111,11 @@ class PlayerImageBackgroundSeeder extends Seeder
             }
         }
 
+        // Save accumulated card data into a JSON file
+        $jsonFilePath = storage_path('app/public/python/players.json');
+        File::put($jsonFilePath, json_encode($createdCardsData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+        $this->command->info("📄 Exported JSON to: {$jsonFilePath}");
         $this->command->info('🎉 Seeder finished successfully!');
-    }
-
-
-    private function removeWhiteBackground($image): void
-    {
-        $width = $image->width();
-        $height = $image->height();
-        $threshold = 230;
-
-        for ($x = 0; $x < $width; $x++) {
-            for ($y = 0; $y < $height; $y++) {
-                $color = $image->pickColor($x, $y);
-
-                // Convert color hex string (#ffffff) to RGB integers
-                $hex = ltrim($color->toHex(), '#');
-                if (strlen($hex) === 6) {
-                    $r = hexdec(substr($hex, 0, 2));
-                    $g = hexdec(substr($hex, 2, 2));
-                    $b = hexdec(substr($hex, 4, 2));
-
-                    if ($r > $threshold && $g > $threshold && $b > $threshold) {
-                        $image->drawPixel($x, $y, 'rgba(0, 0, 0, 0)');
-                    }
-                }
-            }
-        }
     }
 }

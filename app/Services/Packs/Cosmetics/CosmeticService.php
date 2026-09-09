@@ -4,9 +4,12 @@ namespace App\Services\Packs\Cosmetics;
 use App\DTOs\Packs\CosmeticDTO;
 use App\DTOs\Pagination\PaginationDTO;
 use App\Models\Packs\Cosmetic;
+use App\Models\Packs\UserCard;
+use App\Resources\Packs\CosmeticResource;
 use App\Services\Pagination\IPaginationService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use App\Models\User;
 
 class CosmeticService implements ICosmeticService
 {
@@ -22,6 +25,31 @@ class CosmeticService implements ICosmeticService
             ->allowSorts(['id', 'name', 'type', 'rarity', 'created_at'])
             ->searchable(['name', 'type'])
             ->paginate();
+    }
+
+    public function getAvailableCosmetics(): Collection
+    {
+        return Cosmetic::query()
+            ->where('is_active', true)
+            ->orderBy('name', 'asc')
+            ->get();
+    }
+
+    public function getUserCosmetics(User $user): Collection
+    {
+        return UserCard::query()
+            ->where('user_id', $user->id)
+            ->where('cardable_type', Cosmetic::class)
+            ->with('cardable')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'cosmetic_id' => $item->cardable_id,
+                    'quantity' => $item->quantity,
+                    'cosmetic' => $item->cardable ? new CosmeticResource($item->cardable) : null,
+                ];
+            });
     }
 
     public function getOptions(?string $query = null, ?int $limit = 10): Collection

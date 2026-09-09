@@ -111,7 +111,7 @@ export default function AddPackDropRuleModal({ isOpen, onClose, onSuccess }: Add
                                     {isLoadingPacks ? "Searching packs..." : "Select pack..."}
                                 </option>
                                 {packs.map((p: any) => (
-                                    <option key={p.id} value={p.id}>
+                                    <option key={p.value} value={p.value}>
                                         {p.name || p.label}
                                     </option>
                                 ))}
@@ -179,7 +179,7 @@ export default function AddPackDropRuleModal({ isOpen, onClose, onSuccess }: Add
                             >
                                 <option value="">No Event Linkage</option>
                                 {events.map((evt: any) => (
-                                    <option key={evt.id} value={evt.id}>
+                                    <option key={evt.value} value={evt.value}>
                                         {evt.name || evt.label}
                                     </option>
                                 ))}

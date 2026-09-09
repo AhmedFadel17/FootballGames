@@ -19,7 +19,7 @@ class StoreEventRequest extends FormRequest
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'img_src' => ['nullable', 'string', 'max:255'],
-            'theme_color' => ['sometimes', 'string', 'max:20'],
+            'theme_color' => ['required', 'string', 'max:20'],
         ];
     }
 }

@@ -1,6 +1,6 @@
 import { BaseEntity } from "../api";
-import { CardRarity, CosmeticType, PackItemType, PackLimitType, PlayerPosition, PowerupType } from "./../enums";
-import { Player } from "./core";
+import { CardRarity, CosmeticType, PackItemType, PackLimitType, PlayerPosition, PlayerSubPosition, PowerupType } from "./../enums";
+import { Competition, Country, Player, Team } from "./core";
 
 // Event Models
 export interface Event extends BaseEntity {
@@ -33,14 +33,18 @@ export interface PlayerCardStats {
 export interface PlayerCard extends BaseEntity {
     player_id: number;
     event_id?: number | null;
+    team_id?: number | null;
+    competition_id?: number | null;
     rating: number;
     rarity: CardRarity;
-    position: PlayerPosition;
+    position: PlayerSubPosition;
     img_src?: string | null;
     is_packable?: boolean;
-    stats?: PlayerCardStats | null;
-    player?: Player;
-    event?: Event | null;
+    player: Partial<Player>;
+    country?: Partial<Country>;
+    team?: Partial<Team>;
+    competition?: Partial<Competition>;
+    event?: Event;
 }
 
 // Powerup Models
@@ -120,31 +124,7 @@ export interface UserPlayerCard {
     user_card_id: number;
     quantity: number;
     obtained_at?: string;
-    id: number;
-    player_id: number;
-    event_id?: number | null;
-    rarity: number;
-    rating: number;
-    position?: string;
-    img_src?: string | null;
-    player?: {
-        id: number;
-        name: string;
-        fullname?: string;
-        position?: string | number;
-        img_src?: string;
-        country?: {
-            id: number;
-            name: string;
-            code?: string;
-        } | null;
-    } | null;
-    event?: {
-        id: number;
-        name: string;
-        slug: string;
-        theme_color?: string;
-    } | null;
+    card: PlayerCard;
 }
 
 export interface UserInventoryPowerup {

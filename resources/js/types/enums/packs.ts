@@ -12,11 +12,10 @@ export enum PackItemType {
 }
 
 export enum CardRarity {
-    COMMON = 1,
-    RARE = 2,
-    EPIC = 3,
-    LEGENDARY = 4,
-    ICON = 5,
+    BASE = 1,
+    ICONIC = 2,
+    HERO = 3,
+    SPECIAL = 4,
 }
 
 export enum PowerupType {

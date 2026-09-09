@@ -105,9 +105,8 @@ export default function DashboardNavbar({
 
                         {/* Coins */}
                         <div className="bg-surface-container-high/60 border border-amber-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-amber-400 flex items-center gap-1.5 text-xs font-semibold">
-                            <span className="material-symbols-outlined text-[16px] text-amber-400">
-                                paid
-                            </span>
+                            <img
+                                src="/images/icons/coin.png" alt="Coins" className="w-4 h-4" />
                             <span>{userProgress?.coins?.toLocaleString() ?? 0}</span>
                         </div>
 

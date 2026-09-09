@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UserPlayerCard, UserInventoryPowerup, UserInventoryCosmetic } from '@/types';
+import { UserPlayerCard, UserInventoryPowerup, UserInventoryCosmetic, PlayerSubPosition } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
 import PackPlayerCard from '@/components/ui/Cards/PackPlayerCard';
 
@@ -20,20 +20,20 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
     const [selectedPositionFilter, setSelectedPositionFilter] = useState<string>('ALL');
 
     // Filter player cards
-    const filteredCards = cards.filter((card) => {
-        const name = card.player?.name?.toLowerCase() || '';
+    const filteredCards = cards.filter((playerCard) => {
+        const name = playerCard.card?.player?.name?.toLowerCase() || '';
         const matchesSearch = name.includes(searchQuery.toLowerCase());
 
-        const rarity = Number(card.rarity ?? 1);
+        const rarity = Number(playerCard.card?.rarity ?? 1);
         const matchesRarity = selectedRarityFilter === 'ALL' || rarity === selectedRarityFilter;
 
-        const pos = (card.position || card.player?.position?.toString() || '');
+        const pos = (playerCard.card.position || playerCard.card.player?.position?.toString() || '');
         let matchesPos = true;
         if (selectedPositionFilter !== 'ALL') {
-            if (selectedPositionFilter === 'FWD') matchesPos = ['ST', 'CF', 'LW', 'RW'].includes(pos);
-            else if (selectedPositionFilter === 'MID') matchesPos = ['CM', 'CAM', 'CDM', 'LM', 'RM'].includes(pos);
-            else if (selectedPositionFilter === 'DEF') matchesPos = ['CB', 'LB', 'RB', 'LWB', 'RWB'].includes(pos);
-            else if (selectedPositionFilter === 'GK') matchesPos = pos === 'GK';
+            if (selectedPositionFilter === 'FWD') matchesPos = [PlayerSubPosition.ST, PlayerSubPosition.CF, PlayerSubPosition.LW, PlayerSubPosition.RW].includes(pos);
+            else if (selectedPositionFilter === 'MID') matchesPos = [PlayerSubPosition.CM, PlayerSubPosition.CAM, PlayerSubPosition.CDM, PlayerSubPosition.LM, PlayerSubPosition.RM].includes(pos);
+            else if (selectedPositionFilter === 'DEF') matchesPos = [PlayerSubPosition.CB, PlayerSubPosition.LB, PlayerSubPosition.RB, PlayerSubPosition.LWB, PlayerSubPosition.RWB].includes(pos);
+            else if (selectedPositionFilter === 'GK') matchesPos = pos === PlayerSubPosition.GK;
         }
 
         return matchesSearch && matchesRarity && matchesPos;
@@ -187,9 +187,9 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5">
-                            {filteredCards.map((card) => (
-                                <div key={card.id} className="flex justify-center">
-                                    <PlayerCardItem card={card} size="sm" showQuantity />
+                            {filteredCards.map((playerCard) => (
+                                <div key={playerCard.user_card_id} className="flex justify-center">
+                                    <PlayerCardItem playerCard={playerCard} size="pitch" showQuantity />
                                 </div>
                             ))}
                         </div>

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 interface IPackService
 {
     public function getAll(PaginationDTO $dto): LengthAwarePaginator;
-
+    public function getActivePacks(): Collection;
     public function getOptions(?string $query = null, ?int $limit = 10): Collection;
 
     public function getById($id): Pack;
