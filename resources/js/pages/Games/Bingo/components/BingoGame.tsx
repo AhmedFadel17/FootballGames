@@ -1,11 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   useGetBingoConditionsQuery,
   useGetNextBingoMatchQuery,
   useCheckBingoConditionMutation,
   useSkipBingoMatchMutation,
   useGameInstanceResultsMutation,
+  useLeaveGameInstanceMutation,
 } from "@/store/apis";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -19,6 +21,8 @@ import {
 import BingoGrid from "./BingoGrid";
 import BingoSelector from "./BingoSelector";
 import BingoResultModal from "@/components/ui/Modals/BingoResultModal";
+import { GameResultStatus } from "@/types";
+import BingoResult from "./BingoResult";
 
 interface BingoGameProps {
   isActive: boolean;
@@ -28,52 +32,96 @@ export default function BingoGame({ isActive }: BingoGameProps) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  const { bingoInstance, conditions, guesses, currentMatch, isFinished } = useAppSelector(
-    (state) => state.bingo
-  );
+  const {
+    bingoInstance,
+    conditions,
+    guesses,
+    currentMatch,
+    isFinished,
+  } = useAppSelector((state) => state.bingo);
+
+  const [showResultModal, setShowResultModal] = useState(false);
 
   const instanceId = bingoInstance?.id;
   const gameInstanceId = bingoInstance?.game_instance_id;
   const remainingAnswers = bingoInstance?.remaining_answers;
 
-  // RTK Query Hooks synced with the updated bingoInstance ID
-  const { data: fetchedConditions, isLoading: isConditionsLoading } =
-    useGetBingoConditionsQuery(instanceId!, { skip: !instanceId || conditions.length > 0 });
+  const {
+    data: fetchedConditions,
+    isLoading: isConditionsLoading,
+  } = useGetBingoConditionsQuery(instanceId!, {
+    skip: !instanceId || conditions.length > 0,
+  });
 
   const {
     data: nextMatchData,
     isLoading: isMatchLoading,
-  } = useGetNextBingoMatchQuery(instanceId!, { skip: !instanceId || isFinished });
+  } = useGetNextBingoMatchQuery(instanceId!, {
+    skip: !instanceId || isFinished,
+  });
 
   const [checkCondition] = useCheckBingoConditionMutation();
   const [skipMatch] = useSkipBingoMatchMutation();
-  const [getResults, { data: results, isLoading: isResultsLoading, error: resultsError }] =
-    useGameInstanceResultsMutation();
+  const [cancelGame] = useLeaveGameInstanceMutation();
+  const [
+    getResults,
+    {
+      data: results,
+      isLoading: isResultsLoading,
+      error: resultsError,
+    },
+  ] = useGameInstanceResultsMutation();
 
-  // Fetch results when game finishes
+  /**
+   * Fetch results when game finishes.
+   */
   useEffect(() => {
     if (isFinished && (gameInstanceId || instanceId)) {
       getResults(gameInstanceId || instanceId!);
     }
-  }, [isFinished, gameInstanceId, instanceId, getResults]);
+  }, [
+    isFinished,
+    gameInstanceId,
+    instanceId,
+    getResults,
+  ]);
 
-  // Synchronize conditions into Redux state
+  /**
+   * Reset result modal when a new game starts.
+   */
+  useEffect(() => {
+    if (!isFinished) {
+      setShowResultModal(false);
+    }
+  }, [isFinished]);
+
+  /**
+   * Synchronize conditions into Redux.
+   */
   useEffect(() => {
     if (fetchedConditions?.data && conditions.length === 0) {
       dispatch(setConditions(fetchedConditions.data));
     }
   }, [fetchedConditions, conditions.length, dispatch]);
 
-  // Synchronize current match into Redux state
+  /**
+   * Synchronize current match into Redux.
+   */
   useEffect(() => {
     if (nextMatchData?.data) {
       dispatch(setCurrentMatch(nextMatchData.data));
     }
   }, [nextMatchData, dispatch]);
 
-  // Handle clicking a grid cell / submitting a guess
+  /**
+   * Handle clicking a grid cell.
+   */
   const handleCellClick = async (pos: number): Promise<boolean> => {
-    if (!instanceId || isFinished || remainingAnswers === undefined) {
+    if (
+      !instanceId ||
+      isFinished ||
+      remainingAnswers === undefined
+    ) {
       return false;
     }
 
@@ -85,32 +133,57 @@ export default function BingoGame({ isActive }: BingoGameProps) {
     try {
       const response = await checkCondition({
         gameId: instanceId,
-        pos: pos,
+        pos,
       }).unwrap();
 
       const guessResult = response.data;
+
       dispatch(recordGuess(guessResult.guess));
       dispatch(setIsFinished(guessResult.is_complete));
+
       return guessResult.guess.is_correct;
     } catch (error) {
-      console.error("Failed to submit bingo condition check:", error);
+      console.error(
+        "Failed to submit bingo condition check:",
+        error
+      );
+
       return false;
     }
   };
+  const handleCancelClick = async () => {
+    try {
+      await cancelGame(instanceId!).unwrap();
+      dispatch(finishGame());
+    } catch (error) {
+      console.error(
+        "Failed to cancel bingo game:",
+        error
+      );
+    }
+  };
 
-  // Handle skipping the current match
+  /**
+   * Handle skipping the current match.
+   */
   const handleSkipClick = async () => {
-    if (!instanceId || remainingAnswers === undefined) return;
+    if (!instanceId || remainingAnswers === undefined) {
+      return;
+    }
 
     if (remainingAnswers > 0) {
       try {
         const res = await skipMatch(instanceId).unwrap();
+
         if (res?.data) {
           dispatch(setCurrentMatch(res.data.match));
           dispatch(setIsFinished(res.data.is_complete));
         }
       } catch (error) {
-        console.error("Failed to skip match:", error);
+        console.error(
+          "Failed to skip match:",
+          error
+        );
       }
     } else {
       dispatch(finishGame());
@@ -125,17 +198,38 @@ export default function BingoGame({ isActive }: BingoGameProps) {
     );
   }
 
+
+  const isWinner =
+    results?.data?.is_winner === true ||
+    results?.data?.status === GameResultStatus.WON;
+
   return (
     <>
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-20 py-6">
         <div className="mb-8">
           {!isFinished && !isMatchLoading && currentMatch?.player && (
-            <BingoSelector
-              matcher={currentMatch}
-              remainingAnswers={remainingAnswers ?? 0}
-              onSkip={handleSkipClick}
-            />
+            <>
+              <div className="flex justify-end mb-2">
+                <button className="btn btn-error btn-sm underline cursor-pointer" onClick={() => handleCancelClick()}>
+                  End Game
+                </button>
+              </div>
+              <BingoSelector
+                matcher={currentMatch}
+                remainingAnswers={remainingAnswers ?? 0}
+                onSkip={handleSkipClick}
+              />
+            </>
           )}
+
+
+          {isFinished && <BingoResult
+            isWinner={isWinner}
+            isResultsLoading={isResultsLoading}
+            setShowResultModal={setShowResultModal}
+          />}
+
+
         </div>
 
         {isConditionsLoading && conditions.length === 0 ? (
@@ -144,22 +238,36 @@ export default function BingoGame({ isActive }: BingoGameProps) {
           </div>
         ) : (
           <BingoGrid
-            width={bingoInstance.bingo_game?.size ?? bingoInstance.size ?? 3}
-            height={bingoInstance.bingo_game?.size ?? bingoInstance.size ?? 3}
+            width={
+              bingoInstance.bingo_game?.size ??
+              bingoInstance.size ??
+              3
+            }
+            height={
+              bingoInstance.bingo_game?.size ??
+              bingoInstance.size ??
+              3
+            }
             conditions={conditions}
             guesses={guesses}
             onCellClick={handleCellClick}
           />
         )}
-      </div>
 
-      <BingoResultModal
-        isOpen={isFinished}
+      </div >
+
+      {/* Result modal only opens after clicking View Result */}
+      < BingoResultModal
+        isOpen={showResultModal}
         isLoading={isResultsLoading}
         error={resultsError}
         results={results?.data}
-        onPlayAgain={() => dispatch(resetBingo())}
+        onPlayAgain={() => {
+          setShowResultModal(false);
+          dispatch(resetBingo());
+        }}
         onExploreGames={() => {
+          setShowResultModal(false);
           dispatch(resetBingo());
           navigate("/dashboard");
         }}

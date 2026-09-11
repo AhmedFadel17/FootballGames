@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { useStartBingoGameMutation } from "@/store/apis";
 import { startBingo } from "@/store/slices/games/bingoSlice";
-import { BingoGame, BingoGameInstance, GameDifficulty } from "@/types";
+import { BingoGame, BingoGameInstance, GameDifficulty, GameDifficultyHelper } from "@/types";
 
 
 type ScopeType = "global" | "league";
@@ -43,7 +43,7 @@ export default function BingoMaker() {
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-pitch-green to-transparent" />
 
             {/* 1. Scope Selector */}
-            <section className="flex flex-col gap-4">
+            {/* <section className="flex flex-col gap-4">
                 <h3 className="text-xl font-semibold text-on-surface border-b border-outline-variant pb-2">
                     1. Game Scope
                 </h3>
@@ -104,7 +104,7 @@ export default function BingoMaker() {
                         )}
                     </button>
                 </div>
-            </section>
+            </section> */}
 
             {/* 2. Difficulty Level */}
             <section className="flex flex-col gap-4">
@@ -116,63 +116,30 @@ export default function BingoMaker() {
                         Multiplier Affects Payout
                     </span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {/* Amateur (1) */}
-                    <div
-                        onClick={() => setGameDifficulty(1)}
-                        className={`flex flex-col items-center p-4 rounded-lg bg-surface-container-low border cursor-pointer transition-all ${gameDifficulty === 1
-                            ? "border-primary bg-surface-container-high"
-                            : "border-outline hover:border-outline-variant"
-                            }`}
-                    >
-                        <span className="material-symbols-outlined text-[32px] text-on-surface-variant mb-2">
-                            star
-                        </span>
-                        <span className="text-base font-semibold text-on-surface">
-                            Amateur
-                        </span>
-                        <span className="text-xs text-on-surface-variant mt-1">
-                            x1.0 Multiplier
-                        </span>
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-4">
 
-                    {/* Pro (2) */}
-                    <div
-                        onClick={() => setGameDifficulty(2)}
-                        className={`flex flex-col items-center p-4 rounded-lg bg-surface-container-high border cursor-pointer transition-all relative overflow-hidden ${gameDifficulty === 2
-                            ? "border-primary shadow-[0_0_10px_rgba(0,242,255,0.2)]"
-                            : "border-outline"
-                            }`}
-                    >
-                        <span className="material-symbols-outlined text-[32px] text-primary icon-fill mb-2">
-                            military_tech
-                        </span>
-                        <span className="text-base font-bold text-primary">
-                            Pro
-                        </span>
-                        <span className="text-xs text-primary/80 mt-1">
-                            x1.5 Multiplier
-                        </span>
-                    </div>
+                    {Object.entries(GameDifficulty)
+                        .filter(([key]) => isNaN(Number(key)))
+                        .map(([key, value]) => (
+                            <div
+                                onClick={() => setGameDifficulty(Number(value))}
+                                className={`flex flex-col items-center p-4 rounded-lg bg-surface-container-low border cursor-pointer transition-all ${gameDifficulty === value
+                                    ? "border-primary bg-surface-container-high"
+                                    : "border-outline hover:border-outline-variant"
+                                    }`}
+                            >
+                                <span className="material-symbols-outlined text-[32px] text-on-surface-variant mb-2">
+                                    {GameDifficultyHelper.icon(Number(value))}
+                                </span>
+                                <span className="text-base font-semibold text-on-surface">
+                                    {GameDifficultyHelper.label(Number(value))}
+                                </span>
+                                <span className="text-xs text-on-surface-variant mt-1">
+                                    x{GameDifficultyHelper.multiplier(Number(value))} Multiplier
+                                </span>
+                            </div>
+                        ))}
 
-                    {/* Legendary (3) */}
-                    <div
-                        onClick={() => setGameDifficulty(3)}
-                        className={`flex flex-col items-center p-4 rounded-lg bg-surface-container-low border cursor-pointer transition-all ${gameDifficulty === 3
-                            ? "border-tertiary bg-surface-container-high"
-                            : "border-outline hover:border-tertiary/50"
-                            }`}
-                    >
-                        <span className="material-symbols-outlined text-[32px] text-tertiary mb-2">
-                            local_fire_department
-                        </span>
-                        <span className="text-base font-semibold text-tertiary">
-                            Legendary
-                        </span>
-                        <span className="text-xs text-tertiary/80 mt-1">
-                            x2.5 Multiplier
-                        </span>
-                    </div>
                 </div>
             </section>
 

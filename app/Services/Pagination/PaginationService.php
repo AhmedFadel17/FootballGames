@@ -81,12 +81,10 @@ class PaginationService implements IPaginationService
         }
 
         foreach ($this->dto->filters as $field => $value) {
-            // Ignore search, page, per_page, sort params if present in filters array
             if (in_array($field, ['search', 'page', 'per_page', 'sort_by', 'sort_order'], true)) {
                 continue;
             }
 
-            // Strict check so false or 0 are not filtered out by empty()
             if ($value !== null && $value !== '' && in_array($field, $this->allowedFilters, true)) {
                 $this->query->where($field, $value);
             }
@@ -104,7 +102,6 @@ class PaginationService implements IPaginationService
             return;
         }
 
-        // Database-agnostic case-insensitive search
         $likeOperator = DB::getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
 
         $this->query->where(function (Builder $q) use ($search, $likeOperator) {
@@ -122,17 +119,25 @@ class PaginationService implements IPaginationService
         });
     }
 
-    /**
-     * Apply sorting if field is in the allowed whitelist.
-     */
+
     protected function applySorting(): void
     {
         $sortBy = $this->dto->sortBy ?? ($this->dto->filters['sort_by'] ?? null);
         $sortOrder = strtolower($this->dto->sortOrder ?? ($this->dto->filters['sort_order'] ?? 'asc'));
+        $order = in_array($sortOrder, ['asc', 'desc'], true) ? $sortOrder : 'asc';
+
+        $model = $this->query->getModel();
+        $table = $model->getTable();
+        $primaryKey = $model->getKeyName();
 
         if (!empty($sortBy) && in_array($sortBy, $this->allowedSorts, true)) {
-            $order = in_array($sortOrder, ['asc', 'desc'], true) ? $sortOrder : 'asc';
-            $this->query->orderBy($sortBy, $order);
+            $this->query->orderBy("{$table}.{$sortBy}", $order);
+
+            if ($sortBy !== $primaryKey) {
+                $this->query->orderBy("{$table}.{$primaryKey}", $order);
+            }
+        } else {
+            $this->query->orderBy("{$table}.{$primaryKey}", 'desc');
         }
     }
 }

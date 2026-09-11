@@ -51,7 +51,7 @@ class BingoGameInstanceService implements IBingoGameInstanceService
     {
         return DB::transaction(function () use ($user, $dto) {
             $game = Game::where('slug', self::SLUG)->firstOrFail();
-            $difficulty = GameDifficulty::tryFrom($dto->difficulty) ?? GameDifficulty::EASY;
+            $difficulty = GameDifficulty::tryFrom($dto->difficulty) ?? GameDifficulty::BEGINNER;
 
             $bingoGame = $this->bingoGameService->getRandom($user, $difficulty, $dto->size);
             if ($bingoGame === null) {
@@ -225,7 +225,7 @@ class BingoGameInstanceService implements IBingoGameInstanceService
         $totalItems = $bingoGame->size * $bingoGame->size;
         $isWon = $correctCount >= $totalItems;
         $now = now();
-        $durationSeconds = (int) $now->diffInSeconds($gameInstance->start_at);
+        $durationSeconds = (int) $now->diffInSeconds($gameInstance->start_at, true);
 
         $this->instanceService->finishSession(
             gameInstance: $gameInstance,

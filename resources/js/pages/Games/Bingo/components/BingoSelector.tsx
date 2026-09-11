@@ -14,27 +14,46 @@ export default function BingoSelector({
   remainingAnswers,
   onSkip,
 }: BingoSelectorProps) {
-  // Use an object with a unique key so consecutive drops (e.g. -1 twice) re-trigger framer-motion animations
+  // Use an object with a unique key so consecutive drops re-trigger framer-motion animations
   const [deltaEffect, setDeltaEffect] = useState<{ id: number; diff: number } | null>(null);
   const prevRemainingRef = useRef(remainingAnswers);
+  const deltaTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const triggerDelta = (diff: number) => {
+    if (deltaTimerRef.current) {
+      clearTimeout(deltaTimerRef.current);
+    }
+    setDeltaEffect({ id: Date.now(), diff });
+    deltaTimerRef.current = setTimeout(() => {
+      setDeltaEffect(null);
+    }, 800);
+  };
 
   useEffect(() => {
     const diff = prevRemainingRef.current - remainingAnswers;
 
-    if (diff > 0) {
-      setDeltaEffect({ id: Date.now(), diff });
-      const timer = setTimeout(() => setDeltaEffect(null), 800);
-
-      // Update ref immediately after finding difference
-      prevRemainingRef.current = remainingAnswers;
-      return () => clearTimeout(timer);
+    // Only show penalty delta animation for incorrect guesses (drop of 2 or more).
+    // Correct answers (diff = 1) will not trigger this delta effect.
+    if (diff >= 2) {
+      triggerDelta(diff);
     }
 
     prevRemainingRef.current = remainingAnswers;
   }, [remainingAnswers]);
 
+  useEffect(() => {
+    return () => {
+      if (deltaTimerRef.current) {
+        clearTimeout(deltaTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleSkip = async () => {
+    if (remainingAnswers <= 0) return;
     try {
+      // Trigger -1 penalty animation specifically on Skip
+      triggerDelta(1);
       await onSkip();
     } catch (error) {
       console.error("Failed to skip match:", error);
@@ -49,20 +68,18 @@ export default function BingoSelector({
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Left Section: Match Pos Badge & Player Name */}
         <div className="flex items-center gap-4 w-full md:w-auto">
-          <div className="relative flex-shrink-0">
-            <div className="w-12 h-12 rounded-xl bg-primary-container border border-primary/40 flex items-center justify-center font-extrabold text-primary text-xl shadow-[0_0_10px_rgba(0,242,255,0.2)]">
-              #{matcher.pos + 1}
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary to-pitch-green rounded-full blur opacity-40 group-hover:opacity-80 transition duration-300" />
+            <div className="relative w-16 h-16 rounded-full bg-surface-container-high border-2 border-primary/50 overflow-hidden flex items-center justify-center shadow-lg">
+              <img
+                src={matcher.player?.img_src ?? "https://via.placeholder.com/60"}
+                alt={matcher.player?.name ?? "Player"}
+                className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-300"
+              />
             </div>
-            <span className="absolute -bottom-1 -right-1 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pitch-green opacity-75" />
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-pitch-green" />
-            </span>
           </div>
 
           <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
-              Active Selection
-            </span>
             <h3 className="text-xl md:text-2xl font-black text-on-surface tracking-wide drop-shadow-sm truncate max-w-[200px] sm:max-w-[300px]">
               {matcher.player?.name ?? "Unknown Player"}
             </h3>
@@ -70,16 +87,7 @@ export default function BingoSelector({
         </div>
 
         {/* Center Section: Glowing Avatar Frame */}
-        <div className="relative group">
-          <div className="absolute -inset-1 bg-gradient-to-r from-primary to-pitch-green rounded-full blur opacity-40 group-hover:opacity-80 transition duration-300" />
-          <div className="relative w-16 h-16 rounded-full bg-surface-container-high border-2 border-primary/50 overflow-hidden flex items-center justify-center shadow-lg">
-            <img
-              src={matcher.player?.img_src ?? "https://via.placeholder.com/60"}
-              alt={matcher.player?.name ?? "Player"}
-              className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-300"
-            />
-          </div>
-        </div>
+
 
         {/* Right Section: Counters, Animated Delta, & Skip Action */}
         <div className="flex items-center justify-between md:justify-end gap-6 w-full md:w-auto">

@@ -2,30 +2,14 @@
 
 namespace App\Services\GamesListServices\Bingo\BingoGame;
 
-use App\DTOs\GameEngine\GameEntryDTO;
-use App\DTOs\GameEngine\GameInstanceDTO;
-use App\DTOs\GameEngine\GameResultDTO;
 use App\DTOs\GamesList\Bingo\BingoGameDTO;
-use App\Models\GameEngine\Game;
-use App\Models\GameEngine\GameEntry;
-use App\Models\GameEngine\GameResult;
-use App\Models\GamesList\Bingo\BingoCondition;
 use App\Models\GamesList\Bingo\BingoGame;
-use App\Models\GamesList\Bingo\BingoMatch;
 use App\Models\User;
-use App\Services\GameEngine\GameEntries\IGameEntryService;
-use App\Services\GameEngine\GameInstances\IGameInstanceService;
-use App\Services\GameEngine\GameResults\IGameResultService;
 use App\Services\GamesListServices\Bingo\BingoCondition\IBingoConditionService;
 use App\Services\GamesListServices\Bingo\BingoMatch\IBingoMatchService;
 use App\Services\Pagination\IPaginationService;
-use App\Enums\GameEngine\GameStatus;
-use App\Enums\GameEngine\GameResultStatus;
 use Illuminate\Support\Facades\DB;
-use App\DTOs\GamesList\TopList\TopListGameDTO;
 use App\DTOs\Pagination\PaginationDTO;
-use App\Models\GamesList\TopList\TopListGame;
-use App\Models\GamesList\TopList\TopListItem;
 use App\Enums\GameEngine\GameDifficulty;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 class BingoGameService implements IBingoGameService
