@@ -11,16 +11,16 @@ import { useAuth } from 'react-oidc-context';
 const ProtectedRoute = () => {
   const auth = useAuth();
   const isRedirecting = useRef(false);
+  const isGuest = typeof window !== 'undefined' && !!localStorage.getItem('guest_access_token');
+  const isAuthenticated = auth.isAuthenticated || isGuest;
 
   useEffect(() => {
-    // 1. Listen for silent renew failures (e.g., revoked/invalid refresh tokens)
     const unbindSilentRenewError = auth.events.addSilentRenewError((error) => {
       console.warn("Silent renew failed:", error);
-      auth.removeUser(); // Clear dead session state from localStorage
     });
 
-    // 2. Safely trigger signinRedirect ONLY ONCE if not loading and not authenticated
-    if (!auth.isLoading && !auth.isAuthenticated && !auth.error && !isRedirecting.current) {
+    // Safely trigger signinRedirect ONLY ONCE if not loading, not authenticated, and no guest token
+    if (!auth.isLoading && !isAuthenticated && !auth.error && !isRedirecting.current) {
       isRedirecting.current = true;
       auth.signinRedirect();
     }
@@ -28,10 +28,10 @@ const ProtectedRoute = () => {
     return () => {
       unbindSilentRenewError();
     };
-  }, [auth.isLoading, auth.isAuthenticated, auth.error, auth]);
+  }, [auth.isLoading, isAuthenticated, auth.error, auth]);
 
-  // Loading state (during initial check or silent renew)
-  if (auth.isLoading) {
+  // Loading state (during initial check)
+  if (auth.isLoading && !isGuest) {
     return (
       <div className="bg-surface min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"></div>
@@ -39,8 +39,8 @@ const ProtectedRoute = () => {
     );
   }
 
-  // Handle authentication errors (e.g., invalid_grant) cleanly
-  if (auth.error) {
+  // Handle fatal authentication errors only if user is NOT authenticated
+  if (auth.error && !isAuthenticated) {
     return (
       <div className="bg-surface min-h-screen flex flex-col items-center justify-center gap-4">
         <p className="text-red-500 font-medium">{auth.error?.message} : Session expired or authorization failed.</p>
@@ -57,7 +57,7 @@ const ProtectedRoute = () => {
     );
   }
 
-  if (!auth.isAuthenticated) {
+  if (!isAuthenticated) {
     return null;
   }
 

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useAuth } from 'react-oidc-context';
 import { useAppDispatch } from '@/store/hooks';
-import { setUser } from '@/store/slices/authSlice';
+import { setUser, clearAuth } from '@/store/slices/authSlice';
 
 /**
  * AuthSync handles the synchronization between react-oidc-context and Redux.
@@ -20,7 +20,26 @@ const AuthSync = () => {
     }
   }, [auth.user, auth.isLoading, dispatch]);
 
+  useEffect(() => {
+    const handleUserLoaded = (user: any) => {
+      dispatch(setUser(user));
+    };
+
+    const handleUserUnloaded = () => {
+      dispatch(clearAuth());
+    };
+
+    auth.events.addUserLoaded(handleUserLoaded);
+    auth.events.addUserUnloaded(handleUserUnloaded);
+
+    return () => {
+      auth.events.removeUserLoaded(handleUserLoaded);
+      auth.events.removeUserUnloaded(handleUserUnloaded);
+    };
+  }, [auth.events, dispatch]);
+
   return null;
 };
 
 export default AuthSync;
+

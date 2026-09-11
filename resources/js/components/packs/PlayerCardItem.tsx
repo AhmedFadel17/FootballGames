@@ -198,28 +198,29 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
 
                     {/* Bottom Section: Translucent Backdrop (Low Opacity) */}
                     <div className="relative z-30 w-full py-2 px-4 flex flex-col items-center justify-center gap-1 mt-auto">
-                        <span className={`w-full text-center uppercase tracking-wider truncate ${layoutStyles.playerName}`}>
-                            {playerName}
-                        </span>
+
 
                         {size !== 'pitch' && (
-                            <div className="flex items-center justify-center gap-2.5">
-
-                                <div className={`${layoutStyles.countryBadge} rounded overflow-hidden border border-white/30 flex items-center justify-center`}>
-                                    <img src={countryFlagUrl} alt={countryCode} className="w-full h-full object-cover" />
-                                </div>
-
-                                {competitionUrl && (
-                                    <div className={`${layoutStyles.clubBadge}  flex items-center justify-center overflow-hidden`}>
-                                        <img src={competitionUrl} alt="Competition" className="w-full h-full object-contain" />
-                                    </div>
-                                )
-                                }
-                                <div className={`${layoutStyles.clubBadge} flex items-center justify-center overflow-hidden`}>
-                                    <img src={clubBadgeUrl} alt="Club" className="w-full h-full object-contain" />
-                                </div>
-                            </div>
+                            <span className={`w-full text-center uppercase tracking-wider truncate ${layoutStyles.playerName}`}>
+                                {playerName}
+                            </span>
                         )}
+                        <div className="flex items-center justify-center gap-2.5">
+
+                            <div className={`${layoutStyles.countryBadge} rounded overflow-hidden border border-white/30 flex items-center justify-center`}>
+                                <img src={countryFlagUrl} alt={countryCode} className="w-full h-full object-cover" />
+                            </div>
+
+                            {competitionUrl && (
+                                <div className={`${layoutStyles.clubBadge}  flex items-center justify-center overflow-hidden`}>
+                                    <img src={competitionUrl} alt="Competition" className="w-full h-full object-contain" />
+                                </div>
+                            )
+                            }
+                            <div className={`${layoutStyles.clubBadge} flex items-center justify-center overflow-hidden`}>
+                                <img src={clubBadgeUrl} alt="Club" className="w-full h-full object-contain" />
+                            </div>
+                        </div>
                     </div>
 
                     {/* Quantity Badge */}

@@ -1,10 +1,10 @@
-import { WebStorageStateStore } from "oidc-client-ts";
-import type { AuthProviderProps } from "react-oidc-context";
+import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import type { AuthProviderUserManagerProps } from "react-oidc-context";
 
 const rawAppUrl = import.meta.env.VITE_APP_URL ?? "http://localhost:8000";
 const appUrl = rawAppUrl.replace(/\/+$/, "");
 
-export const oidcConfig: AuthProviderProps = {
+export const userManager = new UserManager({
     authority: appUrl,
     client_id: import.meta.env.VITE_PASSPORT_CLIENT_ID ?? "",
     redirect_uri: `${window.location.origin}/auth/callback`,
@@ -29,4 +29,8 @@ export const oidcConfig: AuthProviderProps = {
         revocation_endpoint: `${appUrl}/oauth/tokens/revoke`,
         jwks_uri: `${appUrl}/oauth/jwks`,
     },
+});
+
+export const oidcConfig: AuthProviderUserManagerProps = {
+    userManager,
 };

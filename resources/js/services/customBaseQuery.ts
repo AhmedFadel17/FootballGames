@@ -1,69 +1,74 @@
-// import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-// import { BaseQueryFn } from "@reduxjs/toolkit/query";
-// import { UserManager, WebStorageStateStore } from "oidc-client-ts";
+import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import type { BaseQueryFn, FetchArgs, FetchBaseQueryError } from "@reduxjs/toolkit/query";
+import { userManager } from "@/api/authConfig";
+import { setUser, clearAuth } from "@/store/slices/authSlice";
+import type { User } from "oidc-client-ts";
 
-// const appUrl = import.meta.env.VITE_APP_URL ?? "/";
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: import.meta.env.VITE_API_URL,
+  prepareHeaders: (headers, { getState }) => {
+    headers.set("Accept", "application/json");
 
-// /**
-//  * A UserManager instance used only to read tokens from localStorage.
-//  * react-oidc-context manages the actual OIDC session; this is just
-//  * a lightweight reader so RTK Query can attach the Bearer token.
-//  *
-//  * It shares the same storage key as the AuthProvider (oidc-client-ts
-//  * stores users under `oidc.user:<authority>:<client_id>`).
-//  */
-// const userManager = new UserManager({
-//     authority: appUrl,
-//     client_id: import.meta.env.VITE_PASSPORT_CLIENT_ID ?? "",
-//     redirect_uri: `${window.location.origin}/callback`,
-//     userStore: new WebStorageStateStore({ store: window.localStorage }),
-// });
+    const stateToken = (getState() as any).auth?.token;
+    const token = stateToken || localStorage.getItem("guest_access_token");
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+    return headers;
+  },
+});
 
-// const baseQuery = fetchBaseQuery({
-//     baseUrl: appUrl,
-//     prepareHeaders: async (headers) => {
-//         // Primary: get the token from the active OIDC session (react-oidc-context)
-//         let token: string | null = null;
+let refreshPromise: Promise<User | null> | null = null;
 
-//         const user = await userManager.getUser();
-//         if (user?.access_token) {
-//             token = user.access_token;
-//         }
+/**
+ * Custom RTK Query base query that:
+ *  1. Attaches the Bearer access token to every outgoing request.
+ *  2. Catches 401 Unauthorized responses.
+ *  3. Uses a shared promise lock to perform a silent refresh via userManager.signinSilent().
+ *  4. Syncs the renewed access token into the Redux auth state.
+ *  5. Automatically retries the failed request with the new token.
+ *  6. If renewal fails, dispatches clearAuth().
+ */
+export const customBaseQuery: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
+  let result = await rawBaseQuery(args, api, extraOptions);
 
-//         // Fallback: guest login token (non-OIDC path)
-//         if (!token) {
-//             token = localStorage.getItem("guest_access_token");
-//         }
+  if (result.error && result.error.status === 401) {
+    const user = await userManager.getUser();
 
-//         if (token) {
-//             headers.set("Authorization", `Bearer ${token}`);
-//         }
-//         return headers;
-//     },
-// });
+    // Only attempt silent renewal if there is an OIDC user with a refresh token
+    if (user?.refresh_token) {
+      if (!refreshPromise) {
+        refreshPromise = userManager
+          .signinSilent()
+          .catch((err) => {
+            console.warn("Silent token renewal failed:", err);
+            return null;
+          })
+          .finally(() => {
+            refreshPromise = null;
+          });
+      }
 
-// /**
-//  * Custom RTK Query base query that:
-//  *  1. Attaches the Passport JWT access token to every request
-//  *  2. On 401, attempts a silent token refresh via oidc-client-ts
-//  *  3. Retries the original request with the new token
-//  *  4. If refresh fails, triggers signinRedirect to re-authenticate
-//  */
-// export const customBaseQuery: BaseQueryFn = async (args, api, extraOptions) => {
-//     let result = await baseQuery(args, api, extraOptions);
+      const renewedUser = await refreshPromise;
 
-//     if (result.error && result.error.status === 401) {
-//         try {
-//             // Attempt silent token renewal (uses refresh token from storage)
-//             await userManager.signinSilent();
+      if (renewedUser?.access_token) {
+        // Sync renewed user to Redux store
+        api.dispatch(setUser(renewedUser));
 
-//             // Retry the original request with the refreshed token
-//             result = await baseQuery(args, api, extraOptions);
-//         } catch {
-//             // Silent refresh failed — redirect user to login
-//             await userManager.signinRedirect();
-//         }
-//     }
+        // Retry the original request with the fresh token
+        result = await rawBaseQuery(args, api, extraOptions);
+      } else {
+        // Renewal failed - clean up auth state
+        api.dispatch(clearAuth());
+      }
+    } else if (user) {
+      api.dispatch(clearAuth());
+    }
+  }
 
-//     return result;
-// };
+  return result;
+};

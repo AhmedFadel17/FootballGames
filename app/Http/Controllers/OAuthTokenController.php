@@ -105,8 +105,6 @@ class OAuthTokenController extends PassportAccessTokenController
         $appUrl = rtrim(config('app.url'), '/');
         $parsedBody = $psrRequest->getParsedBody();
 
-        $authTime = $accessTokenPayload['auth_time'] ?? $accessTokenPayload['iat'] ?? time();
-
         $header = [
             'alg' => 'RS256',
             'typ' => 'JWT',
@@ -119,7 +117,6 @@ class OAuthTokenController extends PassportAccessTokenController
             'aud' => $accessTokenPayload['aud'] ?? '',
             'exp' => $accessTokenPayload['exp'] ?? (time() + 3600),
             'iat' => $accessTokenPayload['iat'] ?? time(),
-            'auth_time' => (int) $authTime,
         ];
 
         $headerEncoded = $this->base64UrlEncode(json_encode($header));
