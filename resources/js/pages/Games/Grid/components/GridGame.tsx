@@ -14,7 +14,7 @@ import {
   updateGridCellAnswer,
 } from "@/store/slices/games/gridGameSlice";
 import PlayerSearchModal from "./PlayerSearchModal";
-import BingoResultModal from "@/components/ui/Modals/BingoResultModal";
+import BingoResultModal from "@/components/ui/Modals/GameResultModal";
 import GridGameGrid from "./GridGameGrid";
 
 interface GridGameProps {

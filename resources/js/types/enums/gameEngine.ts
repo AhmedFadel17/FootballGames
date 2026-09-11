@@ -38,10 +38,10 @@ export const GameDifficultyHelper = {
     },
 };
 export enum GameStatus {
-    PENDING = 'pending',
-    ACTIVE = 'active',
-    COMPLETED = 'completed',
-    CANCELLED = 'cancelled',
+    PENDING = 0,
+    ACTIVE = 1,
+    COMPLETED = 2,
+    CANCELLED = 3,
 }
 
 export enum GameResultStatus {

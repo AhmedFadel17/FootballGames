@@ -14,6 +14,8 @@ use App\Models\GameEngine\GameInstance;
 use App\Models\GamesList\Career\CareerGame;
 use App\Models\GamesList\Career\CareerGameInstance;
 use App\Models\User;
+use App\Resources\Core\PlayerResource;
+use App\Resources\GamesList\Career\CareerGameInstanceResource;
 use App\Services\GameEngine\GameInstances\IGameInstanceService;
 use App\Services\GamesListServices\Career\CareerGame\ICareerGameService;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +44,7 @@ class CareerGameInstanceService implements ICareerGameInstanceService
     {
         return DB::transaction(function () use ($user, $dto) {
             $game = Game::where('slug', self::SLUG)->firstOrFail();
-            $difficulty = GameDifficulty::tryFrom($dto->difficulty) ?? GameDifficulty::EASY;
+            $difficulty = GameDifficulty::tryFrom($dto->difficulty) ?? GameDifficulty::BEGINNER;
 
             $careerGame = $this->careerGameService->getRandom($user, $difficulty);
             if ($careerGame === null) {
@@ -107,7 +109,8 @@ class CareerGameInstanceService implements ICareerGameInstanceService
                     'score' => $scoreData['total_score'],
                     'base_score' => $scoreData['base_score'],
                     'bonus' => $scoreData['bonus'],
-                    'player' => $careerGame->player,
+                    'player' => new PlayerResource($careerGame->careerGame->player),
+                    'game' => new CareerGameInstanceResource($careerGame->fresh(['careerGame.player.teamPeriods.team', 'gameInstance'])),
                 ];
             }
 
@@ -126,6 +129,8 @@ class CareerGameInstanceService implements ICareerGameInstanceService
             return [
                 'correct' => false,
                 'attempts_left' => $careerGame->attempts_left,
+                'player' => $careerGame->attempts_left <= 0 ? new PlayerResource($careerGame->careerGame->player) : null,
+                'game' => $careerGame->attempts_left <= 0 ? new CareerGameInstanceResource($careerGame->fresh(['careerGame.player.teamPeriods.team', 'gameInstance'])) : null,
             ];
         });
     }
@@ -156,7 +161,7 @@ class CareerGameInstanceService implements ICareerGameInstanceService
         int $score
     ): void {
         $now = now();
-        $durationSeconds = (int) $now->diffInSeconds($gameInstance->start_at);
+        $durationSeconds = (int) $now->diffInSeconds($gameInstance->start_at, true);
 
         // Pass calculated metrics to GameInstanceService to store results and update player progress/XP
         $this->gameInstanceService->finishSession(

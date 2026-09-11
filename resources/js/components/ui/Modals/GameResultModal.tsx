@@ -16,7 +16,7 @@ import {
     TrendingUp,
     AlertCircle,
 } from "lucide-react";
-import { GameResultStatus } from "@/types";
+import { GameResultStatus, Player, PlayerPosition } from "@/types";
 
 export interface BingoResultData {
     id?: number;
@@ -38,6 +38,7 @@ interface BingoResultModalProps {
     error?: any;
     results?: BingoResultData | null;
     gameTitle?: string;
+    player?: Player | null;
     onPlayAgain: () => void;
     onExploreGames?: () => void;
     onClose?: () => void;
@@ -50,12 +51,13 @@ const formatDuration = (seconds?: number | null): string => {
     return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 };
 
-export default function BingoResultModal({
+export default function GameResultModal({
     isOpen,
     isLoading,
     error,
     results,
-    gameTitle = "Football Bingo",
+    gameTitle = "Football Game",
+    player,
     onPlayAgain,
     onExploreGames,
     onClose,
@@ -214,14 +216,48 @@ export default function BingoResultModal({
                                             : "text-on-surface"
                                             }`}
                                     >
-                                        {isWon ? "Bingo Victory!" : "Full Time"}
+                                        {isWon ? `${gameTitle} Won!` : "Full Time"}
                                     </motion.h2>
                                     <p className="text-xs sm:text-sm text-on-surface-variant font-medium">
                                         {isWon
-                                            ? "Incredible match! All conditions achieved."
-                                            : "No remaining moves. Better luck next time!"}
+                                            ? "Incredible match! Challenge completed successfully."
+                                            : "No remaining attempts. Better luck next time!"}
                                     </p>
                                 </div>
+
+                                {/* Target Player Reveal Card (if provided) */}
+                                {player && (
+                                    <motion.div
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{ delay: 0.12 }}
+                                        className="w-full flex items-center gap-3 p-3 rounded-2xl bg-surface-container-high/80 border border-outline/30 text-left shadow-sm"
+                                    >
+                                        <div className="relative w-14 h-14 rounded-full bg-surface-container-highest border-2 border-primary/50 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
+                                            <img
+                                                src={player.img_src || "https://via.placeholder.com/150/171f33/00F2FF?text=Player"}
+                                                alt={player.name || "Player"}
+                                                className="w-full h-full object-cover"
+                                                onError={(e) => {
+                                                    (e.target as HTMLImageElement).src = "https://via.placeholder.com/150/171f33/00F2FF?text=Player";
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block">
+                                                Target Player
+                                            </span>
+                                            <h3 className="text-base font-black text-on-surface truncate">
+                                                {player.name || player.fullname || "Mystery Player"}
+                                            </h3>
+                                            {player.position && (
+                                                <span className="text-[11px] text-on-surface-variant font-medium">
+                                                    Position: {PlayerPosition[player.position]}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </motion.div>
+                                )}
 
                                 {/* Rewards Strip: Coins, Points, XP */}
                                 <motion.div
@@ -366,3 +402,4 @@ export default function BingoResultModal({
         </AnimatePresence>
     );
 }
+

@@ -1,5 +1,5 @@
 import React from "react";
-import { Lock, Sparkles, ChevronRight, Loader2 } from "lucide-react";
+import { Lock, Sparkles, ChevronRight, Loader2, Shield } from "lucide-react";
 import { CareerStep } from "@/types";
 
 interface CareerStepsGridProps {
@@ -11,6 +11,8 @@ interface CareerStepsGridProps {
   isFinished: boolean;
 }
 
+const TEAM_PLACEHOLDER = "https://via.placeholder.com/40/171f33/00F2FF?text=Team";
+
 export default function CareerStepsGrid({
   steps = [],
   revealedCount,
@@ -20,45 +22,65 @@ export default function CareerStepsGrid({
   isFinished,
 }: CareerStepsGridProps) {
   const isAllRevealed = revealedCount >= totalSteps;
-
   return (
-    <div className="space-y-6">
-      {/* Cards Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+    <div className="space-y-4 sm:space-y-5">
+      {/* Compact Cards Grid for Mobile & Desktop */}
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-3">
         {steps.map((step, index) => {
-          const isRevealed = step.is_revealed || index < revealedCount;
+          // When game is finished, reveal ALL steps!
+          const isRevealed = isFinished || step.is_revealed || index < revealedCount;
 
           return (
             <div
               key={step.step_number || index}
-              className={`relative min-h-[150px] rounded-2xl p-4 border flex flex-col items-center justify-center transition-all duration-300 ${isRevealed
-                ? "bg-surface-variant/80 border-emerald-500/40 shadow-lg shadow-emerald-950/10 scale-100"
-                : "bg-surface/40 border-outline/30 border-dashed opacity-75 scale-95"
+              className={`relative min-h-[95px] sm:min-h-[110px] rounded-xl sm:rounded-2xl p-2 sm:p-3 border flex flex-col items-center justify-between transition-all duration-200 overflow-hidden ${isRevealed
+                ? "bg-surface-container/90 border-emerald-500/40 shadow-sm hover:border-emerald-400"
+                : "bg-surface-container-low/40 border-outline/30 border-dashed opacity-60"
                 }`}
             >
               {/* Step Number Badge */}
-              <span className="absolute top-2 left-2 text-[10px] font-bold text-on-surface-variant bg-surface px-2.5 py-0.5 rounded-full border border-outline/40">
-                #{index + 1}
-              </span>
+              <div className="w-full flex items-center justify-between">
+                <span className="text-[9px] sm:text-[10px] font-bold text-on-surface-variant bg-surface/80 px-1.5 py-0.5 rounded-md border border-outline/20">
+                  #{index + 1}
+                </span>
+                {step.is_loan && step.is_revealed && (
+                  <span className="text-[8px] sm:text-[9px] font-extrabold uppercase text-amber-400">
+                    Loan
+                  </span>
+                )}
+
+                {isFinished && !step.is_revealed && index >= revealedCount && (
+                  <span className="text-[8px] sm:text-[9px] font-extrabold uppercase text-amber-400">
+                    Revealed
+                  </span>
+                )}
+              </div>
 
               {isRevealed && step.team ? (
-                <div className="flex flex-col items-center text-center space-y-2 mt-2">
-                  <img
-                    src={step.team.img_src}
-                    alt={step.team.name}
-                    className="w-12 h-12 object-contain rounded-full bg-surface p-1 border border-outline/20"
-                  />
-                  <span className="text-xs font-bold text-on-surface line-clamp-1">
+                <div className="flex flex-col items-center text-center w-full my-auto py-1">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface-container-highest p-1 border border-outline/30 flex items-center justify-center shrink-0 mb-1">
+                    <img
+                      src={step.team.img_src || TEAM_PLACEHOLDER}
+                      alt={step.team.name}
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = TEAM_PLACEHOLDER;
+                      }}
+                    />
+                  </div>
+                  <span className="text-[10px] sm:text-xs font-black text-on-surface truncate w-full leading-tight">
                     {step.team.name}
                   </span>
-                  <span className="text-[10px] text-on-surface-variant font-mono">
-                    {step.start_year || "---"} - {step.end_year || "Present"}
+                  <span className="text-[9px] sm:text-[10px] text-on-surface-variant font-mono mt-0.5">
+                    {step.start_year || "—"} - {step.end_year || "Present"}
                   </span>
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center text-on-surface-variant/60 space-y-2">
-                  <Lock className="w-7 h-7 stroke-[1.5]" />
-                  <span className="text-[11px] font-medium">Locked Step</span>
+                <div className="flex flex-col items-center justify-center text-on-surface-variant/50 space-y-1 my-auto py-1">
+                  <Lock className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.8]" />
+                  <span className="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase">
+                    Locked
+                  </span>
                 </div>
               )}
             </div>
@@ -66,13 +88,14 @@ export default function CareerStepsGrid({
         })}
       </div>
 
-      {/* Reveal Action Button */}
-      {!isFinished && (
-        <div className="flex justify-center">
+      {/* Reveal Next Club Action Button */}
+      {!isFinished && !isAllRevealed && (
+        <div className="flex justify-center pt-1">
           <button
+            type="button"
             onClick={onReveal}
-            disabled={isAllRevealed || isRevealing}
-            className="flex items-center gap-2 bg-secondary hover:bg-secondary/90 disabled:opacity-40 text-on-secondary px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md cursor-pointer disabled:cursor-not-allowed"
+            disabled={isRevealing}
+            className="flex items-center gap-2 bg-gradient-to-r from-primary to-orange-500 hover:brightness-110 disabled:opacity-50 text-slate-950 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all shadow-md cursor-pointer disabled:cursor-not-allowed border border-primary-fixed/40"
           >
             {isRevealing ? (
               <>
@@ -82,12 +105,8 @@ export default function CareerStepsGrid({
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                <span>
-                  {isAllRevealed
-                    ? "All Clubs Revealed"
-                    : "Reveal Next Club (-15 pts)"}
-                </span>
-                {!isAllRevealed && <ChevronRight className="w-4 h-4" />}
+                <span>Reveal Next Club</span>
+                <ChevronRight className="w-4 h-4" />
               </>
             )}
           </button>

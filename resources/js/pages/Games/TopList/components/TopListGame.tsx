@@ -16,7 +16,7 @@ import {
 } from "@/store/slices/topListGameSlice";
 import TopListItemComponent from "./TopListItem";
 import TopListSearchModal from "./TopListSearchModal";
-import BingoResultModal from "@/components/ui/Modals/BingoResultModal";
+import BingoResultModal from "@/components/ui/Modals/GameResultModal";
 import { TopListItemstype } from "@/types";
 
 interface TopListGameProps {

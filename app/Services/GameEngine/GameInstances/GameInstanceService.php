@@ -114,15 +114,9 @@ class GameInstanceService implements IGameInstanceService
             }
             // Scenario 2: Leaving an IN_PROGRESS game
             elseif ($room->status === GameStatus::ACTIVE) {
-                // Mark user's entry as left/cancelled
-                $userEntry->update([
-                    'status' => GameStatus::CANCELLED,
-                    'left_at' => now(),
-                ]);
 
                 $remainingActiveCount = GameEntry::where('game_instance_id', $room->id)
                     ->where('user_id', '!=', $memberId)
-                    ->where('status', '!=', GameStatus::CANCELLED)
                     ->count();
 
                 // If no active players remain, cancel room
@@ -141,7 +135,7 @@ class GameInstanceService implements IGameInstanceService
 
         $gameInstance = GameInstance::create([
             'game_id' => $game->id,
-            'status' => GameStatus::ACTIVE->value,
+            'status' => GameStatus::ACTIVE,
             'max_players' => $game->max_players,
             'start_at' => now(),
         ]);
@@ -184,7 +178,7 @@ class GameInstanceService implements IGameInstanceService
 
             // 2. Mark GameInstance session as finished
             $gameInstance->update([
-                'status' => GameStatus::FINISHED->value,
+                'status' => GameStatus::FINISHED,
                 'end_at' => now(),
             ]);
 

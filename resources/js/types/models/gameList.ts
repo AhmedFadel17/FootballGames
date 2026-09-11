@@ -64,6 +64,7 @@ export interface CareerGame extends BaseEntity {
 export interface CareerStep {
     step_number: number;
     is_revealed: boolean;
+    is_loan: boolean;
     team: Team | null;
     start_year: string;
     end_year: string;

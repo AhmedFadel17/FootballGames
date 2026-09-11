@@ -1,20 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-
-// Custom Redux Hooks & Store
+import { GameResultStatus, Player } from "@/types";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { store } from "@/store";
 
-// RTK Query API Hooks
 import {
   useGetCareerGameByIdQuery,
   useRevealNextCareerGameStepMutation,
   useGuessCareerGameStepMutation,
   useGameInstanceResultsMutation,
+  useLeaveGameInstanceMutation,
 } from "@/store/apis";
 
-// Redux Slice Actions
 import {
   setCareerGame,
   revealNextStep,
@@ -23,10 +19,12 @@ import {
   resetCareerGame,
 } from "@/store/slices/games/careerGameSlice";
 
-// Components
+import CareerHeader from "./CareerHeader";
 import CareerStepsGrid from "./CareerStepsGrid";
 import CareerGuessInput from "./CareerGuessInput";
-import CareerResultModal from "@/components/ui/Modals/BingoResultModal";
+import CareerResult from "./CareerResult";
+import GameResultModal from "@/components/ui/Modals/GameResultModal";
+import GamesNav from "@/components/games/GamesNav";
 
 interface CareerGameProps {
   isActive: boolean;
@@ -43,17 +41,20 @@ export default function CareerGame({ isActive }: CareerGameProps) {
   const gameId = game?.id;
   const steps = game?.steps;
 
+  const [showResultModal, setShowResultModal] = useState(false);
   const [guessErrorMsg, setGuessErrorMsg] = useState<string | null>(null);
 
   // 1. Fetch initial Game Data & Career Steps
-  const { data: fetchedGameData, isLoading: isGameLoading } = useGetCareerGameByIdQuery(
-    gameId!,
-    { skip: !gameId }
-  );
+  const {
+    data: fetchedGameData,
+    isLoading: isGameLoading,
+    refetch,
+  } = useGetCareerGameByIdQuery(gameId!, { skip: !gameId });
 
   // 2. Mutations
   const [revealStep, { isLoading: isRevealing }] = useRevealNextCareerGameStepMutation();
   const [submitGuess, { isLoading: isGuessing }] = useGuessCareerGameStepMutation();
+  const [cancelGame] = useLeaveGameInstanceMutation();
   const [getResults, { data: results, isLoading: isResultsLoading, error: resultsError }] =
     useGameInstanceResultsMutation();
 
@@ -64,12 +65,13 @@ export default function CareerGame({ isActive }: CareerGameProps) {
     }
   }, [fetchedGameData, dispatch]);
 
-  // Fetch final results when game ends
+  // When game finishes, fetch results & refetch instance to ensure all steps + player are revealed
   useEffect(() => {
     if (isFinished && game?.game_instance_id) {
-      getResults(game?.game_instance_id);
+      getResults(game.game_instance_id);
+      refetch();
     }
-  }, [isFinished, game?.game_instance_id, getResults]);
+  }, [isFinished, game?.game_instance_id, getResults, refetch]);
 
   // Handle revealing the next team step
   const handleRevealStep = async () => {
@@ -80,6 +82,19 @@ export default function CareerGame({ isActive }: CareerGameProps) {
       dispatch(revealNextStep(response.data));
     } catch (error) {
       console.error("Failed to reveal next step:", error);
+    }
+  };
+
+  // Handle cancelling / ending game early
+  const handleCancelClick = async () => {
+    try {
+      if (game?.game_instance_id) {
+        await cancelGame(game.game_instance_id).unwrap();
+      }
+      dispatch(finishCareerGame());
+    } catch (error) {
+      console.error("Failed to cancel career game:", error);
+      dispatch(finishCareerGame());
     }
   };
 
@@ -107,6 +122,12 @@ export default function CareerGame({ isActive }: CareerGameProps) {
     }
   };
 
+  // Determine if winner
+  const isWinner =
+    results?.data?.is_winner === true ||
+    results?.data?.status === GameResultStatus.WON ||
+    (isFinished && attemptsLeft > 0);
+
   // Fallback inactive state
   if (!isActive || !game) {
     return (
@@ -118,26 +139,26 @@ export default function CareerGame({ isActive }: CareerGameProps) {
 
   return (
     <>
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-20 py-6">
-        {/* Top Header Controls (Attempts & Order Info) */}
-        <div className="flex justify-between items-center mb-6 bg-surface-variant p-4 rounded-xl border border-outline">
-          <div>
-            <span className="text-xs uppercase font-bold text-on-surface-variant block">
-              Order Type
-            </span>
-            <span className="text-sm font-semibold text-primary">
-              Oldest ➔ Newest
-            </span>
-          </div>
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-20 py-4 sm:py-6">
+        <div className="mb-6">
+          {/* Ongoing Header: Bingo-style card with hearts/lives */}
+          {!isFinished && (
+            <CareerHeader
+              attemptsLeft={attemptsLeft}
+              maxAttempts={3}
+              onCancelGame={handleCancelClick}
+            />
+          )}
 
-          <div className="text-right">
-            <span className="text-xs uppercase font-bold text-on-surface-variant block">
-              Attempts Remaining
-            </span>
-            <span className="text-base font-bold text-error">
-              {attemptsLeft} / 3
-            </span>
-          </div>
+          {/* Finished Header Result: Compact, creative banner like BingoResult */}
+          {isFinished && (
+            <CareerResult
+              isWinner={isWinner}
+              player={game?.player}
+              isResultsLoading={isResultsLoading}
+              setShowResultModal={setShowResultModal}
+            />
+          )}
         </div>
 
         {/* Steps Grid */}
@@ -157,30 +178,47 @@ export default function CareerGame({ isActive }: CareerGameProps) {
             />
 
             {/* Guess Input Component */}
-            {!isFinished && (
-              <div className="mt-8">
+            {!isFinished ? (
+              <div className="mt-6 sm:mt-8 relative z-40">
                 <CareerGuessInput
                   onGuess={handleGuessSubmit}
                   isLoading={isGuessing}
                   errorMessage={guessErrorMsg}
                 />
               </div>
+            ) : (
+              <GamesNav onPlayAgain={() => {
+                setShowResultModal(false);
+                dispatch(resetCareerGame());
+              }}
+                onExploreGames={() => {
+                  setShowResultModal(false);
+                  dispatch(resetCareerGame());
+                  navigate("/dashboard");
+                }} />
             )}
           </div>
         )}
       </div>
 
-      {/* Result Modal */}
-      <CareerResultModal
-        isOpen={isFinished}
+      {/* Generic Result Modal (opened from header button or end of match) */}
+      <GameResultModal
+        isOpen={showResultModal}
         isLoading={isResultsLoading}
         error={resultsError}
         results={results?.data}
-        onPlayAgain={() => dispatch(resetCareerGame())}
+        player={game?.player}
+        gameTitle="Player Career"
+        onPlayAgain={() => {
+          setShowResultModal(false);
+          dispatch(resetCareerGame());
+        }}
         onExploreGames={() => {
+          setShowResultModal(false);
           dispatch(resetCareerGame());
           navigate("/dashboard");
         }}
+        onClose={() => setShowResultModal(false)}
       />
     </>
   );

@@ -41,6 +41,7 @@ const careerSlice = createSlice({
     },
     finishCareerGame: (state) => {
       state.isFinished = true;
+      state.isActive = false;
     },
   },
   extraReducers: (builder) => {
@@ -77,6 +78,11 @@ const careerSlice = createSlice({
         (state, { payload }) => {
           if (payload.data) {
             state.attemptsLeft = payload.data.attempts_left;
+            if (payload.data.game) {
+              state.game = payload.data.game;
+            } else if (payload.data.player && state.game) {
+              state.game.player = payload.data.player;
+            }
             if (payload.data.correct || payload.data.attempts_left <= 0) {
               state.isFinished = true;
             }

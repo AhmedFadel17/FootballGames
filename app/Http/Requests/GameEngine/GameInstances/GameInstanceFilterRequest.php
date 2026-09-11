@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\GameEngine\GameInstances;
 
+use App\Enums\GameEngine\GameStatus;
 use App\Http\Requests\Shared\BaseFilterRequest;
+use Illuminate\Validation\Rule;
 
 class GameInstanceFilterRequest extends BaseFilterRequest
 {
@@ -15,7 +17,7 @@ class GameInstanceFilterRequest extends BaseFilterRequest
     {
         return [
             'game_id' => 'nullable|integer|exists:games,id',
-            'status' => 'nullable|string|in:active,inactive,completed,cancelled',
+            'status' => ['nullable', Rule::enum(GameStatus::class)],
         ];
     }
 

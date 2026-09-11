@@ -18,6 +18,8 @@ export interface GuessCareerResponse {
     attempts_left: number;
     score?: number;
     bonus?: number;
+    player?: any;
+    game?: CareerGame | null;
 }
 
 export interface CareerGameFilter extends PaginationFilter {

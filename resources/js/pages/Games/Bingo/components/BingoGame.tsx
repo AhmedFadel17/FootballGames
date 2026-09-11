@@ -20,9 +20,10 @@ import {
 } from "@/store/slices/games/bingoSlice";
 import BingoGrid from "./BingoGrid";
 import BingoSelector from "./BingoSelector";
-import BingoResultModal from "@/components/ui/Modals/BingoResultModal";
+import BingoResultModal from "@/components/ui/Modals/GameResultModal";
 import { GameResultStatus } from "@/types";
 import BingoResult from "./BingoResult";
+import GamesNav from "@/components/games/GamesNav";
 
 interface BingoGameProps {
   isActive: boolean;
@@ -153,7 +154,9 @@ export default function BingoGame({ isActive }: BingoGameProps) {
   };
   const handleCancelClick = async () => {
     try {
-      await cancelGame(instanceId!).unwrap();
+      if (bingoInstance?.game_instance_id) {
+        await cancelGame(bingoInstance.game_instance_id).unwrap();
+      }
       dispatch(finishGame());
     } catch (error) {
       console.error(
@@ -210,7 +213,11 @@ export default function BingoGame({ isActive }: BingoGameProps) {
           {!isFinished && !isMatchLoading && currentMatch?.player && (
             <>
               <div className="flex justify-end mb-2">
-                <button className="btn btn-error btn-sm underline cursor-pointer" onClick={() => handleCancelClick()}>
+                <button
+                  type="button"
+                  onClick={handleCancelClick}
+                  className="btn btn-error btn-sm underline text-xs font-bold text-red-400 hover:text-red-300 transition-colors cursor-pointer bg-transparent border-none p-0"
+                >
                   End Game
                 </button>
               </div>
@@ -253,6 +260,16 @@ export default function BingoGame({ isActive }: BingoGameProps) {
             onCellClick={handleCellClick}
           />
         )}
+
+        {isFinished && <GamesNav onPlayAgain={() => {
+          setShowResultModal(false);
+          dispatch(resetBingo());
+        }}
+          onExploreGames={() => {
+            setShowResultModal(false);
+            dispatch(resetBingo());
+            navigate("/dashboard");
+          }} />}
 
       </div >
 
