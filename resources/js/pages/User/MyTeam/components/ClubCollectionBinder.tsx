@@ -188,8 +188,8 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5">
                             {filteredCards.map((playerCard) => (
-                                <div key={playerCard.user_card_id} className="flex justify-center">
-                                    <PlayerCardItem playerCard={playerCard} size="pitch" showQuantity />
+                                <div key={playerCard.id} className="flex justify-center">
+                                    <PlayerCardItem card={playerCard.card} quantity={playerCard.quantity} size="sm" showQuantity={true} />
                                 </div>
                             ))}
                         </div>

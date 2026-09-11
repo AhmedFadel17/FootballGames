@@ -7,7 +7,7 @@ import ConfirmationDialog from "@/components/ui/Feedback/ConfirmationDialog";
 import { GenericTable } from "@/components/ui/Tables/GenericTable";
 import { ErrorScreen, LoadingScreen } from "@/components/ui/Feedback/StatusScreens";
 import { PlayerCard } from "@/types";
-import { useDeletePlayerCardMutation, useGetPlayerCardsQuery, useUpdatePlayerCardMutation } from "@/store/apis";
+import { useDeletePlayerCardMutation, useGetCountriesLookupQuery, useGetPlayerCardsQuery, useGetTeamsLookupQuery, useUpdatePlayerCardMutation } from "@/store/apis";
 import { showToast } from "@/utils/toast";
 import AddPlayerCardModal from "./components/AddPlayerCardModal";
 import { FilterGroupConfig } from "@/components/ui/Grids/GenericDataGrid";
@@ -26,6 +26,18 @@ export default function PlayerCardsPage() {
     orderBy: 'created_at' as string | undefined,
     sortOrder: 'desc' as 'asc' | 'desc' | undefined,
   });
+  const [teamsSearch, setTeamsSearch] = useState("");
+  const [countrySearch, setCountrySearch] = useState("");
+  const { data: teamssLookup, isLoading: isTeamsLoading } =
+    useGetTeamsLookupQuery({
+      query: teamsSearch,
+      limit: 100,
+    });
+  const { data: countriesLookup, isLoading: isCountriesLoading } =
+    useGetCountriesLookupQuery({
+      query: countrySearch,
+      limit: 100,
+    });
 
   const { data: response, isLoading, isError, refetch } = useGetPlayerCardsQuery({
     page,
@@ -34,6 +46,14 @@ export default function PlayerCardsPage() {
     sort_by: queryState.orderBy,
     sort_order: queryState.sortOrder,
     search: searchTerm,
+    team_id:
+      queryState.filters.current_team_id !== "all"
+        ? queryState.filters.team_id
+        : undefined,
+    country_id:
+      queryState.filters.country_id !== "all"
+        ? queryState.filters.country_id
+        : undefined,
   });
 
   const [deletePlayerCard, { isLoading: isDeleting }] = useDeletePlayerCardMutation();
@@ -80,7 +100,40 @@ export default function PlayerCardsPage() {
     }
   };
 
-  const filterFields: FilterGroupConfig[] = [];
+  const filterFields: FilterGroupConfig[] = [
+    {
+      id: "team_id",
+      label: "Team",
+      type: "select",
+      searchable: true,
+      isLoading: isTeamsLoading,
+      onSearch: (searchTerm) => {
+        if (searchTerm.trim().length === 0 || searchTerm.trim().length >= 2) {
+          setTeamsSearch(searchTerm.trim());
+        }
+      },
+      options: [
+        { label: "All Teams", value: "all" },
+        ...(teamssLookup?.data || []),
+      ],
+    },
+    {
+      id: "country_id",
+      label: "Country",
+      type: "select",
+      searchable: true,
+      isLoading: isCountriesLoading,
+      onSearch: (searchTerm) => {
+        if (searchTerm.trim().length === 0 || searchTerm.trim().length >= 2) {
+          setCountrySearch(searchTerm.trim());
+        }
+      },
+      options: [
+        { label: "All Countries", value: "all" },
+        ...(countriesLookup?.data || []),
+      ],
+    },
+  ];
 
   if (isLoading) return <LoadingScreen message="Loading player cards..." />;
   if (isError) return <ErrorScreen title="Failed to fetch player cards" message="Please try again." />;

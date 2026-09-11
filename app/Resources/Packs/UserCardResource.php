@@ -10,7 +10,7 @@ class UserCardResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'user_card_id' => $this->id,
+            'id' => $this->id,
             'quantity' => $this->quantity,
             'obtained_at' => $this->obtained_at?->toIso8601String(),
             'card' => $this->when(

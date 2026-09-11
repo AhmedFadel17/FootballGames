@@ -20,10 +20,31 @@ class PlayerCardService implements IPlayerCardService
 
     public function getAll(PaginationDTO $dto): LengthAwarePaginator
     {
+        $query = PlayerCard::query()->with(['player.country', 'event', 'team']);
+
+        if (isset($dto->filters['country_id'])) {
+            $query->whereHas('player', fn($q) => $q->where('country_id', $dto->filters['country_id']));
+        }
+
         return $this->_paginationService
-            ->for(PlayerCard::query()->with(['player', 'event']), $dto)
-            ->allowFilters(['id', 'player_id', 'event_id', 'rating', 'rarity', 'position'])
-            ->allowSorts(['id', 'rating', 'rarity', 'created_at'])
+            ->for($query, $dto)
+            ->allowFilters([
+                'id',
+                'player_id',
+                'event_id',
+                'team_id',
+                'rating',
+                'rarity',
+                'position',
+                'is_packable',
+            ])
+            ->allowSorts([
+                'id',
+                'rating',
+                'rarity',
+                'team_id',
+                'created_at',
+            ])
             ->searchable(['player.name'])
             ->paginate();
     }

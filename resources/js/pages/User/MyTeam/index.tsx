@@ -104,11 +104,10 @@ export const MyTeamPage: React.FC = () => {
                 <div className="max-w-7xl mx-auto mt-8 flex items-center gap-2">
                     <button
                         onClick={() => setActiveTab('pitch')}
-                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${
-                            activeTab === 'pitch'
-                                ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
-                                : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                        }`}
+                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'pitch'
+                            ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
+                            : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                            }`}
                     >
                         <span className="material-symbols-outlined text-base">sports_soccer</span>
                         <span>STARTING 11 (PITCH)</span>
@@ -116,11 +115,10 @@ export const MyTeamPage: React.FC = () => {
 
                     <button
                         onClick={() => setActiveTab('binder')}
-                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${
-                            activeTab === 'binder'
-                                ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
-                                : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-                        }`}
+                        className={`font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'binder'
+                            ? 'bg-primary text-black shadow-[0_0_20px_rgba(20,241,149,0.4)]'
+                            : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
+                            }`}
                     >
                         <span className="material-symbols-outlined text-base">collections_bookmark</span>
                         <span>CLUB COLLECTION ({cards.length})</span>

@@ -1,12 +1,11 @@
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
-import { PlayerCard, CardRarity } from "@/types";
+import { PlayerCard, CardRarity, PlayerSubPosition } from "@/types";
 
 const rarityColors: Record<number, string> = {
-    [CardRarity.COMMON]: "bg-slate-500/10 text-slate-300 border-slate-500/20",
-    [CardRarity.RARE]: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    [CardRarity.EPIC]: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    [CardRarity.LEGENDARY]: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    [CardRarity.ICON]: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+    [CardRarity.BASE]: "bg-slate-500/10 text-slate-300 border-slate-500/20",
+    [CardRarity.ICONIC]: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+    [CardRarity.HERO]: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+    [CardRarity.SPECIAL]: "bg-blue-500/10 text-blue-400 border-blue-500/20",
 };
 
 export const getPlayerCardTableColumns = (): TableColumn<PlayerCard>[] => [
@@ -16,8 +15,8 @@ export const getPlayerCardTableColumns = (): TableColumn<PlayerCard>[] => [
         align: "left",
         render: (card) => (
             <div className="flex items-center gap-3">
-                {card.player?.image_src ? (
-                    <img src={card.player.image_src} alt={card.player.name} className="w-8 h-8 rounded-full object-cover bg-white/5" />
+                {card.img_src ? (
+                    <img src={card.img_src} alt={card.player?.name} className="w-8 h-8 rounded-full object-cover bg-white/5" />
                 ) : (
                     <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-white/60">
                         {card.player?.name?.substring(0, 2).toUpperCase() || 'PL'}
@@ -25,9 +24,9 @@ export const getPlayerCardTableColumns = (): TableColumn<PlayerCard>[] => [
                 )}
                 <div>
                     <span className="font-semibold text-white/90">{card.player?.name || `Player #${card.player_id}`}</span>
-                    {card.player?.full_name && (
+                    {/* {card.player?.full_name && (
                         <span className="block text-xs text-white/40">{card.player.full_name}</span>
-                    )}
+                    )} */}
                 </div>
             </div>
         ),
@@ -59,9 +58,8 @@ export const getPlayerCardTableColumns = (): TableColumn<PlayerCard>[] => [
         align: "left",
         sortable: true,
         render: (card) => {
-            const rarityNum = Number(card.rarity);
-            const label = CardRarity[rarityNum as keyof typeof CardRarity] || `Rarity ${card.rarity}`;
-            const colorClass = rarityColors[rarityNum] || "bg-white/10 text-white/80 border-white/10";
+            const label = CardRarity[card.rarity as keyof typeof CardRarity] || `Rarity ${card.rarity}`;
+            const colorClass = rarityColors[card.rarity] || "bg-white/10 text-white/80 border-white/10";
             return (
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${colorClass}`}>
                     {label}
@@ -86,21 +84,33 @@ export const getPlayerCardTableColumns = (): TableColumn<PlayerCard>[] => [
     },
     {
         key: "position",
-        header: "Pos",
+        header: "Position",
         align: "left",
-        render: (card) => (
-            <span className="inline-block px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-white/5 text-white/80 border border-white/10">
-                {card.position || card.player?.position || '-'}
+        sortable: true,
+        render: (player) => (
+            <span className="font-medium text-white/80">
+                {player.position != null && PlayerSubPosition[player.position]
+                    ? PlayerSubPosition[player.position]
+                    : 'N/A'}
             </span>
-        ),
-        editRender: (card, onChange) => (
-            <input
-                type="text"
-                value={card.position || ''}
-                onChange={(e) => onChange({ position: e.target.value })}
-                placeholder="ST, CM..."
-                className="w-16 bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1 text-xs text-white uppercase focus:outline-none"
-            />
+        ), editRender: (player, onChange) => (
+            <select
+                value={player.position || ''}
+                onChange={(e) => onChange({ position: Number(e.target.value) })}
+                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors [&>option]:bg-gray-900 [&>option]:text-white"
+            >
+                <option value="" disabled>
+                    Select Position
+                </option>
+
+                {Object.entries(PlayerSubPosition)
+                    .filter(([key]) => isNaN(Number(key)))
+                    .map(([key, value]) => (
+                        <option key={value} value={value}>
+                            {key}
+                        </option>
+                    ))}
+            </select>
         ),
     },
     {
@@ -116,22 +126,23 @@ export const getPlayerCardTableColumns = (): TableColumn<PlayerCard>[] => [
         ),
     },
     {
-        key: "img_src",
-        header: "Card Art",
+        key: "current_team_id",
+        header: "Current Team",
         align: "left",
-        render: (card) => card.img_src ? (
-            <img src={card.img_src} alt="Card art" className="w-9 h-12 object-contain rounded bg-white/5 border border-white/10" />
+        render: (card) => card.team ? (
+            <img src={card.team?.img_src} alt="Team logo" className="w-9 h-12 object-contain rounded bg-white/5 border border-white/10" />
         ) : (
             <span className="text-white/30 text-xs italic">Default</span>
         ),
-        editRender: (card, onChange) => (
-            <input
-                type="text"
-                value={card.img_src || ''}
-                onChange={(e) => onChange({ img_src: e.target.value })}
-                placeholder="Art URL"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none"
-            />
+    },
+    {
+        key: "country_id",
+        header: "Country",
+        align: "left",
+        render: (card) => card.country ? (
+            <img src={card.country?.img_src} alt="Country flag" className="w-9 h-12 object-contain" />
+        ) : (
+            <span className="text-white/30 text-xs italic">Unknown</span>
         ),
     },
     {
@@ -161,16 +172,16 @@ export const getPlayerCardTableColumns = (): TableColumn<PlayerCard>[] => [
 export const getPlayerCardTableActions = (
     onDelete: (card: PlayerCard) => void
 ): TableAction<PlayerCard>[] => [
-    {
-        label: "Edit",
-        icon: "edit",
-        isEditAction: true,
-        className: "text-primary-600 dark:text-primary-300",
-    },
-    {
-        label: "Delete",
-        icon: "delete",
-        onClick: onDelete,
-        className: "text-red-500",
-    },
-];
+        {
+            label: "Edit",
+            icon: "edit",
+            isEditAction: true,
+            className: "text-primary-600 dark:text-primary-300",
+        },
+        {
+            label: "Delete",
+            icon: "delete",
+            onClick: onDelete,
+            className: "text-red-500",
+        },
+    ];

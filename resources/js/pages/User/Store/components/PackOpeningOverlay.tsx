@@ -213,7 +213,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                             const isRevealed = revealedIndices.has(index);
                             const rarity = getItemRarity(item);
                             const glowClass = getRarityGlow(rarity);
-
+                            console.log(item)
                             return (
                                 <div key={index} className="relative flex flex-col items-center">
                                     <AnimatePresence mode="wait">
@@ -228,44 +228,38 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                                 whileHover={{ scale: 1.06, y: -6 }}
                                                 whileTap={{ scale: 0.96 }}
                                                 onClick={() => handleRevealCard(index)}
-                                                className={`relative w-44 h-64 md:w-52 md:h-76 rounded-2xl p-[3px] cursor-pointer transition-all duration-300 border-2 ${glowClass} bg-gradient-to-b from-stone-900 via-neutral-900 to-black group`}
+                                                className={`relative w-44 h-64 md:w-52 md:h-76 p-[3px] cursor-pointer transition-all duration-300 group`}
                                             >
-                                                <div className="w-full h-full rounded-[13px] bg-gradient-to-b from-zinc-900 via-neutral-950 to-stone-950 p-4 flex flex-col items-center justify-between relative overflow-hidden border border-white/10">
+                                                <div
+                                                    className={`w-full h-full bg-center bg-cover z-0`}
+                                                    style={{
+                                                        // boxShadow: `0 0 20px ${styles.glow}`,
+                                                        backgroundImage: `url('/images/pack-cards/card-concept.png')`
+                                                    }}
+                                                >
+                                                    {/* <div className="w-full h-full rounded-[13px] bg-gradient-to-b from-zinc-900 via-neutral-950 to-stone-950 p-4 flex flex-col items-center justify-between relative overflow-hidden border border-white/10"> */}
                                                     {/* Shimmering Foil Effect */}
-                                                    <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent pointer-events-none animate-pulse" />
 
-                                                    {/* Card Top Logo */}
-                                                    <div className="w-full flex items-center justify-between text-white/40">
-                                                        <span className="text-[10px] font-mono font-bold tracking-wider uppercase">
-                                                            {pack?.slug?.toUpperCase() || 'ARENA'}
-                                                        </span>
-                                                        <span className="material-symbols-outlined text-sm text-amber-400/80">
-                                                            lock
-                                                        </span>
-                                                    </div>
+
 
                                                     {/* Mysterious Center Shield */}
-                                                    <div className="relative flex flex-col items-center justify-center my-auto">
+                                                    <div className="relative w-full h-full flex flex-col items-center justify-center my-auto">
                                                         <motion.div
                                                             animate={{ scale: [1, 1.08, 1] }}
                                                             transition={{ repeat: Infinity, duration: 2 }}
-                                                            className="w-20 h-20 rounded-full border border-white/20 flex items-center justify-center bg-white/5 shadow-inner"
+                                                            className="  flex items-center justify-center  shadow-inner"
                                                         >
                                                             <span className="font-headline font-black text-4xl text-amber-400 drop-shadow-[0_0_15px_rgba(251,191,36,0.6)]">
                                                                 ?
                                                             </span>
                                                         </motion.div>
-                                                        <span className="mt-2 text-[11px] font-headline font-bold text-white/70 uppercase tracking-wider group-hover:text-primary transition-colors">
+                                                        <span className="mt-2 text-base font-headline font-bold text-white/70 uppercase tracking-wider group-hover:text-primary transition-colors">
                                                             Tap to Reveal
                                                         </span>
                                                     </div>
 
                                                     {/* Bottom Subtle Rarity Hint */}
-                                                    <div className="w-full text-center py-1 bg-white/5 rounded-lg border border-white/5">
-                                                        <span className="text-[10px] font-mono font-semibold text-white/40 uppercase tracking-widest">
-                                                            {item.item_type.replace('_', ' ')}
-                                                        </span>
-                                                    </div>
+
                                                 </div>
                                             </motion.div>
                                         ) : (
@@ -279,10 +273,11 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                             >
                                                 {item.item_type === 'player_card' && item.data ? (
                                                     <PlayerCardItem
-                                                        playerCard={item.data}
+                                                        card={item.data}
                                                         size="md"
                                                         className="shadow-2xl"
                                                     />
+
                                                 ) : item.item_type === 'coins' ? (
                                                     /* COINS REWARD CARD */
                                                     <div className="w-44 h-64 md:w-52 md:h-76 rounded-2xl p-[3px] bg-gradient-to-b from-amber-400 via-yellow-600 to-amber-950 border-2 border-amber-400 shadow-[0_0_30px_rgba(251,191,36,0.6)]">

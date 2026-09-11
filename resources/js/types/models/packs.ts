@@ -120,8 +120,7 @@ export interface PackOpeningResult {
     items: OpenedPackItem[];
 }
 
-export interface UserPlayerCard {
-    user_card_id: number;
+export interface UserPlayerCard extends BaseEntity {
     quantity: number;
     obtained_at?: string;
     card: PlayerCard;

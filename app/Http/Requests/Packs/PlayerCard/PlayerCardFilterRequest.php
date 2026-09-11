@@ -15,8 +15,11 @@ class PlayerCardFilterRequest extends BaseFilterRequest
             'event_id',
             'rarity',
             'rating',
+            'position',
             'is_packable',
             'created_at',
+            'country_id',
+            'team_id',
         ];
     }
 
@@ -27,7 +30,10 @@ class PlayerCardFilterRequest extends BaseFilterRequest
             'event_id' => ['nullable', 'exists:events,id'],
             'rarity' => ['nullable', new Enum(CardRarity::class)],
             'rating' => ['nullable', 'integer', 'min:1', 'max:99'],
+            'position' => ['nullable', 'string'],
             'is_packable' => ['nullable', 'boolean'],
+            'country_id' => ['nullable', 'exists:countries,id'],
+            'team_id' => ['nullable', 'exists:teams,id'],
         ];
     }
 }

@@ -1,28 +1,29 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CardRarity, PlayerSubPosition, UserPlayerCard } from '@/types';
+import { CardRarity, PlayerCard, PlayerSubPosition, UserPlayerCard } from '@/types';
 import { Container } from 'lucide-react';
 
 interface PlayerCardItemProps {
-    playerCard: UserPlayerCard | Partial<UserPlayerCard>;
+    card: PlayerCard | Partial<PlayerCard>;
     size?: 'sm' | 'md' | 'lg' | 'pitch';
     isFlipped?: boolean;
     onClick?: () => void;
     showQuantity?: boolean;
+    quantity?: number;
     className?: string;
     isSelected?: boolean;
 }
 
 export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
-    playerCard,
+    card,
     size = 'md',
     onClick,
     showQuantity = false,
     className = '',
     isSelected = false,
+    quantity = 1,
 }) => {
-    const card = playerCard.card;
-    if (!card) return null;
+
     const rarity = Number(card.rarity ?? 1);
     const rating = card.rating ?? 75;
     const playerName = card.player?.name ?? 'Player';
@@ -63,7 +64,7 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
                 return {
                     outerBorder: 'border-blue-500/90 shadow-[0_0_20px_rgba(59,130,246,0.4)]',
                     innerBorder: 'border-sky-300/80',
-                    textAccent: 'text-[#7A583B]',
+                    textAccent: 'text-[#763700]',
                     badgeBg: 'bg-blue-950/80',
                     glow: 'rgba(59, 130, 246, 0.4)',
                 };
@@ -72,7 +73,7 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
                 return {
                     outerBorder: 'border-purple-500/90 shadow-[0_0_22px_rgba(168,85,247,0.5)]',
                     innerBorder: 'border-fuchsia-300/80',
-                    textAccent: 'text-fuchsia-300',
+                    textAccent: 'text-[#fae0ff]',
                     badgeBg: 'bg-purple-950/80',
                     glow: 'rgba(168, 85, 247, 0.5)',
                 };
@@ -101,8 +102,8 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
             case 'pitch':
                 return {
                     container: 'w-24 h-[138px] min-w-[96px] min-h-[138px]',
-                    playerImg: 'top-12 bottom-[37%]',
-                    ratingContainer: 'px-2.5 pt-3',
+                    playerImg: 'top-12 bottom-[35%]',
+                    ratingContainer: 'px-2.5 pt-2',
                     cardContainer: 'py-3',
                     ratingText: 'text-lg',
                     countryBadge: 'w-4 h-3',
@@ -120,7 +121,7 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
                     countryBadge: 'w-4 h-3',
                     clubBadge: 'w-4 h-4',
                     playerName: 'text-base',
-                    positionText: 'text-sm',
+                    positionText: 'text-xs',
                 };
             case 'md':
                 return {
@@ -175,7 +176,7 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
 
                     {/* Top Left: Centered Rating & Position directly underneath */}
                     <div className={`relative z-30 ${layoutStyles.ratingContainer} flex flex-col items-center justify-center w-max leading-none pointer-events-none`}>
-                        <span className={`${layoutStyles.ratingText} font-bold text-center`}>
+                        <span className={`${layoutStyles.ratingText} text-center`}>
                             {rating}
                         </span>
                         <span className={`uppercase tracking-widest font-bold text-center ${layoutStyles.positionText}`}>
@@ -222,9 +223,9 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
                     </div>
 
                     {/* Quantity Badge */}
-                    {showQuantity && (playerCard.quantity ?? 1) > 1 && (
+                    {showQuantity && (quantity ?? 1) > 1 && (
                         <div className="absolute top-2 right-2 z-40 bg-amber-400 text-black font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow border border-white">
-                            x{playerCard.quantity}
+                            x{quantity}
                         </div>
                     )}
                 </div>

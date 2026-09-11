@@ -104,6 +104,15 @@ class PackService implements IPackService
             $earnedCoins = 0;
             $cardsToRoll = max(1, $pack->cards_count);
 
+            // Define relationship bindings needed for PlayerCard
+            $playerCardRelations = [
+                'player',
+                'player.country',
+                'team',
+                'team.currentCompetition',
+                'event',
+            ];
+
             for ($i = 0; $i < $cardsToRoll; $i++) {
                 $selectedRule = $this->selectDropRule($dropRules);
                 $dropType = $selectedRule?->drop_type ?? 'player_card';
@@ -165,7 +174,7 @@ class PackService implements IPackService
                     }
                 } else {
                     // Default: player_card
-                    $cardQuery = PlayerCard::with(['player', 'event'])->where('is_packable', true);
+                    $cardQuery = PlayerCard::with($playerCardRelations)->where('is_packable', true);
 
                     if ($selectedRule?->event_id) {
                         $cardQuery->where('event_id', $selectedRule->event_id);
@@ -179,7 +188,7 @@ class PackService implements IPackService
 
                     // Fallback to any packable player card if strict match isn't found
                     if (!$card) {
-                        $card = PlayerCard::with(['player', 'event'])
+                        $card = PlayerCard::with($playerCardRelations)
                             ->where('is_packable', true)
                             ->inRandomOrder()
                             ->first();

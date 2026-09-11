@@ -23,6 +23,8 @@ export interface PlayerCardFilter extends PaginationFilter {
     event_id?: number;
     rarity?: string;
     position?: string;
+    country_id?: number;
+    team_id?: number;
 }
 
 export const playerCardsApi = mainApi.injectEndpoints({

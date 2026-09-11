@@ -6,6 +6,7 @@ use App\Enums\Packs\CardRarity;
 use App\Models\Core\Player;
 use App\Models\Packs\Event;
 use App\Models\Packs\PlayerCard;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -18,6 +19,11 @@ class PlayerImageBackgroundSeeder extends Seeder
      */
     public function run(): void
     {
+        $user = User::findOrFail(59);
+        $user->update([
+            'coins' => 50000,
+        ]);
+        return;
         $this->command->info('🚀 Starting Player Image Processing Seeder...');
         $scriptPath = storage_path('app/public/python/test.py');
         $pythonBinary = 'python';
@@ -32,9 +38,13 @@ class PlayerImageBackgroundSeeder extends Seeder
         }
 
         // 2. Query target players
-        $players = Player::where('rating', '>=', 80)
-            ->where('rating', '<', 90)
-            ->whereNotNull('img_src')
+        $players = Player::with('currentTeam.currentCompetition')
+            ->where('rating', '<', 80)
+            ->where('is_retired', false)
+            ->whereNotNull('current_team_id')
+            ->whereHas('currentTeam.currentCompetition', function ($query) {
+                $query->where('popularity', '>', 40);
+            })
             ->get();
 
         $this->command->info("Found {$players->count()} players to process.");

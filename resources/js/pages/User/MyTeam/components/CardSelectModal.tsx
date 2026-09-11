@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { UserPlayerCard } from '@/types';
+import { PlayerSubPosition, UserPlayerCard } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
 
 interface CardSelectModalProps {
     isOpen: boolean;
     slotId: string | null;
-    slotPosition: string | null;
+    slotPosition: PlayerSubPosition | "all";
     cards: UserPlayerCard[];
     onSelectCard: (card: UserPlayerCard) => void;
     onClose: () => void;
@@ -21,20 +21,30 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
     onClose,
 }) => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedPositionFilter, setSelectedPositionFilter] = useState<string>('ALL');
+    const [selectedPositionFilter, setSelectedPositionFilter] = useState<PlayerSubPosition | "all">(slotPosition);
+
+    // Sync state whenever modal opens or slotPosition prop changes
+    useEffect(() => {
+        if (isOpen) {
+            setSelectedPositionFilter(slotPosition);
+        }
+    }, [slotPosition, isOpen]);
 
     if (!isOpen || !slotId) return null;
 
+    // Filter position enum entries to avoid duplicate reverse-mapping keys in TypeScript numeric enums
+    const positionOptions = Object.entries(PlayerSubPosition).filter(([key]) => isNaN(Number(key)));
+
     // Filter cards
     const filteredCards = cards.filter((card) => {
-        const name = card.player?.name?.toLowerCase() || '';
+        const name = card.card.player?.name?.toLowerCase() || '';
         const matchesSearch = name.includes(searchQuery.toLowerCase());
 
-        const pos = card.position || (typeof card.player?.position === 'string' ? card.player.position : '');
+        const pos = card.card.position;
         let matchesPosition = true;
 
-        if (selectedPositionFilter !== 'ALL') {
-            matchesPosition = pos.toUpperCase() === selectedPositionFilter;
+        if (selectedPositionFilter !== 'all') {
+            matchesPosition = Number(pos) === Number(selectedPositionFilter);
         }
 
         return matchesSearch && matchesPosition;
@@ -53,11 +63,11 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                     <div className="flex items-center justify-between pb-4 border-b border-white/10">
                         <div className="flex items-center gap-3">
                             <span className="w-10 h-10 rounded-xl bg-primary/20 text-primary border border-primary/40 flex items-center justify-center font-headline font-black">
-                                {slotPosition || slotId}
+                                {selectedPositionFilter !== 'all' ? PlayerSubPosition[selectedPositionFilter] : slotId}
                             </span>
                             <div>
                                 <h2 className="font-headline font-black text-xl text-white">
-                                    Assign to {slotPosition || slotId}
+                                    Assign to {selectedPositionFilter !== 'all' ? PlayerSubPosition[selectedPositionFilter] : slotId}
                                 </h2>
                                 <p className="text-xs text-white/50">
                                     Choose a card from your club collection to place on the pitch
@@ -87,21 +97,25 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                             />
                         </div>
 
-                        {/* Filter pills */}
-                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                            {['ALL', 'FWD', 'MID', 'DEF', 'GK'].map((filter) => (
-                                <button
-                                    key={filter}
-                                    onClick={() => setSelectedPositionFilter(filter)}
-                                    className={`text-[10px] font-headline font-bold px-3 py-1.5 rounded-lg transition-all ${
-                                        selectedPositionFilter === filter
-                                            ? 'bg-primary text-black'
-                                            : 'bg-white/5 text-white/60 hover:text-white'
-                                    }`}
-                                >
-                                    {filter}
-                                </button>
-                            ))}
+                        {/* Position Dropdown Filter */}
+                        <div className="flex items-center gap-1.5 pb-1">
+                            <select
+                                value={selectedPositionFilter.toString()}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    setSelectedPositionFilter(val === 'all' ? 'all' : (Number(val) as PlayerSubPosition));
+                                }}
+                                className="text-[10px] font-headline font-bold px-3 py-1.5 rounded-lg transition-all bg-white/5 text-white border border-white/10 focus:outline-none focus:border-primary cursor-pointer"
+                            >
+                                <option value="all" className="bg-neutral-900 text-white">
+                                    All Positions
+                                </option>
+                                {positionOptions.map(([key, value]) => (
+                                    <option key={key} value={value} className="bg-neutral-900 text-white">
+                                        {key}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                     </div>
 
@@ -126,7 +140,7 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                                         }}
                                         className="flex flex-col items-center cursor-pointer transform hover:scale-105 transition-transform"
                                     >
-                                        <PlayerCardItem card={card} size="sm" showQuantity />
+                                        <PlayerCardItem card={card.card} size="sm" />
                                         <button className="mt-2 text-[10px] font-headline font-black px-3 py-1 rounded-lg bg-primary/20 text-primary hover:bg-primary hover:text-black border border-primary/40 transition-colors">
                                             SELECT
                                         </button>

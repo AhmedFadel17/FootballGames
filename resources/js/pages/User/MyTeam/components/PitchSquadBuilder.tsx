@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { UserPlayerCard, SquadLineup } from '@/types';
+import { UserPlayerCard, SquadLineup, PlayerCard, PlayerSubPosition } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
 import { CardSelectModal } from './CardSelectModal';
 import toast from 'react-hot-toast';
@@ -15,20 +15,20 @@ interface PitchSquadBuilderProps {
 // 4-3-3 Formation Slot Definitions with percentage coordinates on pitch
 const PITCH_SLOTS = [
     // Attackers
-    { id: 'LW', label: 'LW', position: 'LW', x: 20, y: 14 },
-    { id: 'ST', label: 'ST', position: 'ST', x: 50, y: 10 },
-    { id: 'RW', label: 'RW', position: 'RW', x: 80, y: 14 },
+    { id: 'LW', label: 'LW', position: PlayerSubPosition.LW, x: 20, y: 14 },
+    { id: 'ST', label: 'ST', position: PlayerSubPosition.ST, x: 50, y: 10 },
+    { id: 'RW', label: 'RW', position: PlayerSubPosition.RW, x: 80, y: 14 },
     // Midfielders
-    { id: 'LCM', label: 'CM', position: 'CM', x: 25, y: 38 },
-    { id: 'CAM', label: 'CAM', position: 'CAM', x: 50, y: 32 },
-    { id: 'RCM', label: 'CM', position: 'CM', x: 75, y: 38 },
+    { id: 'LCM', label: 'CM', position: PlayerSubPosition.CM, x: 25, y: 38 },
+    { id: 'CAM', label: 'CAM', position: PlayerSubPosition.CAM, x: 50, y: 32 },
+    { id: 'RCM', label: 'CM', position: PlayerSubPosition.CM, x: 75, y: 38 },
     // Defenders
-    { id: 'LB', label: 'LB', position: 'LB', x: 16, y: 64 },
-    { id: 'LCB', label: 'CB', position: 'CB', x: 38, y: 68 },
-    { id: 'RCB', label: 'CB', position: 'CB', x: 62, y: 68 },
-    { id: 'RB', label: 'RB', position: 'RB', x: 84, y: 64 },
+    { id: 'LB', label: 'LB', position: PlayerSubPosition.LB, x: 16, y: 64 },
+    { id: 'LCB', label: 'CB', position: PlayerSubPosition.CB, x: 38, y: 68 },
+    { id: 'RCB', label: 'CB', position: PlayerSubPosition.CB, x: 62, y: 68 },
+    { id: 'RB', label: 'RB', position: PlayerSubPosition.RB, x: 84, y: 64 },
     // Goalkeeper
-    { id: 'GK', label: 'GK', position: 'GK', x: 50, y: 88 },
+    { id: 'GK', label: 'GK', position: PlayerSubPosition.GK, x: 50, y: 88 },
 ];
 
 export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
@@ -56,7 +56,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
         );
     });
 
-    const [activeSlotModal, setActiveSlotModal] = useState<{ id: string; position: string } | null>(null);
+    const [activeSlotModal, setActiveSlotModal] = useState<{ id: string; position: PlayerSubPosition } | null>(null);
 
     // Compute squad stats
     const assignedCards = Object.values(slots).filter((c): c is UserPlayerCard => c !== null);
@@ -98,14 +98,14 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
         // Check if card is already assigned elsewhere and swap if needed
         const newSlots = { ...slots };
         Object.keys(newSlots).forEach((k) => {
-            if (newSlots[k]?.user_card_id === card.user_card_id) {
+            if (newSlots[k]?.id === card.id) {
                 newSlots[k] = null;
             }
         });
 
         newSlots[activeSlotModal.id] = card;
         setSlots(newSlots);
-        toast.success(`${card.card.player?.name || 'Player'} placed at ${activeSlotModal.position || activeSlotModal.id}`);
+        toast.success(`${card.card?.player?.name || 'Player'} placed at ${activeSlotModal.position || activeSlotModal.id}`);
     };
 
     // Remove player from slot
@@ -129,21 +129,18 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
         PITCH_SLOTS.forEach((slot) => {
             // Find highest rated card matching position if possible
             const matching = sorted.find(
-                (c) =>
-                    !usedIds.has(c.user_card_id) &&
-                    (c.card.position?.toString().toUpperCase() === slot.position.toUpperCase() ||
-                        c.card.player?.position?.toString().toUpperCase() === slot.position.toUpperCase())
+                (c) => !usedIds.has(c.id) && c.card.position === slot.position
             );
 
             if (matching) {
                 newSlots[slot.id] = matching;
-                usedIds.add(matching.user_card_id);
+                usedIds.add(matching.id);
             } else {
                 // Pick highest remaining card
-                const bestAvailable = sorted.find((c) => !usedIds.has(c.user_card_id));
+                const bestAvailable = sorted.find((c) => !usedIds.has(c.id));
                 if (bestAvailable) {
                     newSlots[slot.id] = bestAvailable;
-                    usedIds.add(bestAvailable.user_card_id);
+                    usedIds.add(bestAvailable.id);
                 } else {
                     newSlots[slot.id] = null;
                 }
@@ -298,11 +295,11 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                                 }}
                                 className="absolute z-20 flex flex-col items-center"
                             >
-                                {card ? (
+                                {(card && card?.card) ? (
                                     /* Assigned Player Card on Pitch */
                                     <div className="relative group flex flex-col items-center">
                                         <PlayerCardItem
-                                            playerCard={card}
+                                            card={card?.card}
                                             size="pitch"
                                             onClick={() =>
                                                 setActiveSlotModal({ id: slot.id, position: slot.position })
@@ -351,7 +348,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
             <CardSelectModal
                 isOpen={!!activeSlotModal}
                 slotId={activeSlotModal?.id || null}
-                slotPosition={activeSlotModal?.position || null}
+                slotPosition={activeSlotModal?.position ?? PlayerSubPosition.ST}
                 cards={availableCards}
                 onSelectCard={handleSelectCard}
                 onClose={() => setActiveSlotModal(null)}
