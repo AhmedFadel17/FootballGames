@@ -31,15 +31,21 @@ class ExecuteScraperJob implements ShouldQueue
             return;
         }
 
+        // Skip execution if cancelled while pending in queue
+        if ($jobRecord->status === 'cancelled') {
+            return;
+        }
+
         $jobRecord->update([
             'status' => 'running',
             'stage' => 'starting',
             'progress' => 5,
         ]);
-        ScraperProgressUpdated::dispatch($jobRecord->job_uuid, 5, 'starting', 'Process initialized');
+        $this->safeBroadcast($jobRecord->job_uuid, 5, 'starting', 'Process initialized');
 
-        $projectPath = env('SCRAPER_PROJECT_PATH', base_path('../FootballDB'));
-        $pythonBinary = env('SCRAPER_PYTHON_PATH', 'python');
+        $projectPath = (string) config('scraper.project_path', base_path('../FootballDB'));
+        $pythonBinary = (string) config('scraper.python_path', 'python');
+        $usePlaywright = (bool) config('scraper.use_playwright', false);
 
         // Build CLI command arguments
         $cmd = [
@@ -49,6 +55,10 @@ class ExecuteScraperJob implements ShouldQueue
             '--target', $jobRecord->target_type,
             '--json-events',
         ];
+
+        if ($usePlaywright) {
+            $cmd[] = '--playwright';
+        }
 
         if ($jobRecord->target_identifier) {
             $cmd[] = '--slug';
@@ -81,8 +91,7 @@ class ExecuteScraperJob implements ShouldQueue
             $cmd[] = '--auto-format';
         }
 
-        $cmdString = implode(' ', array_map('escapeshellarg', $cmd));
-        Log::info("Executing scraper CLI: {$cmdString}");
+        Log::info('Executing scraper CLI: ' . implode(' ', $cmd));
 
         $descriptorSpec = [
             0 => ['pipe', 'r'],
@@ -90,17 +99,26 @@ class ExecuteScraperJob implements ShouldQueue
             2 => ['pipe', 'w'],
         ];
 
-        $process = proc_open($cmdString, $descriptorSpec, $pipes, $projectPath);
+        $process = proc_open($cmd, $descriptorSpec, $pipes, $projectPath);
         if (!is_resource($process)) {
             $jobRecord->update([
                 'status' => 'failed',
+                'stage' => 'failed',
+                'process_pid' => null,
                 'error_message' => 'Could not initiate proc_open for scraper',
             ]);
+            $this->safeBroadcast($jobRecord->job_uuid, 100, 'failed', 'Could not initiate scraper subprocess');
             return;
+        }
+
+        $procStatus = proc_get_status($process);
+        if (!empty($procStatus['pid'])) {
+            $jobRecord->update(['process_pid' => (int) $procStatus['pid']]);
         }
 
         fclose($pipes[0]);
         $logOutput = '';
+        $recordsScraped = 0;
 
         while (!feof($pipes[1])) {
             $line = fgets($pipes[1]);
@@ -113,53 +131,102 @@ class ExecuteScraperJob implements ShouldQueue
             // Check for JSON event delimiter
             if (preg_match('/__JSON_EVENT__(.*?)__END_EVENT__/', $line, $matches)) {
                 $eventData = json_decode($matches[1], true);
-                if ($eventData && isset($eventData['progress'])) {
-                    $jobRecord->update([
-                        'progress' => (int) $eventData['progress'],
-                        'stage' => $eventData['stage'] ?? $jobRecord->stage,
-                    ]);
+                if (is_array($eventData)) {
+                    if (isset($eventData['data']['records_scraped'])) {
+                        $recordsScraped = (int) $eventData['data']['records_scraped'];
+                    }
 
-                    ScraperProgressUpdated::dispatch(
-                        $jobRecord->job_uuid,
-                        (int) $eventData['progress'],
-                        $eventData['stage'] ?? 'running',
-                        $eventData['message'] ?? '',
-                        $eventData['data'] ?? null
-                    );
+                    if (isset($eventData['progress'])) {
+                        $jobRecord->refresh();
+                        if ($jobRecord->status !== 'cancelled') {
+                            $jobRecord->update([
+                                'progress' => (int) $eventData['progress'],
+                                'stage' => $eventData['stage'] ?? $jobRecord->stage,
+                                'records_scraped' => $recordsScraped,
+                            ]);
+
+                            $this->safeBroadcast(
+                                $jobRecord->job_uuid,
+                                (int) $eventData['progress'],
+                                $eventData['stage'] ?? 'running',
+                                $eventData['message'] ?? '',
+                                $eventData['data'] ?? null
+                            );
+                        }
+                    }
                 }
             }
         }
 
-        $stderr = stream_get_contents($pipes[2]);
+        $stderr = stream_get_contents($pipes[2]) ?: '';
         fclose($pipes[1]);
         fclose($pipes[2]);
 
         $exitCode = proc_close($process);
 
+        // Refresh from DB to respect any external cancellation during execution
+        $jobRecord->refresh();
+        if ($jobRecord->status === 'cancelled') {
+            $jobRecord->update([
+                'process_pid' => null,
+                'records_scraped' => $recordsScraped,
+                'log_output' => $logOutput . ($stderr !== '' ? "\nSTDERR:\n" . $stderr : ''),
+            ]);
+            return;
+        }
+
         if ($exitCode === 0) {
+            $syncSummary = null;
             // If auto-sync requested, ingest to database
             if ($jobRecord->auto_sync) {
-                ScraperProgressUpdated::dispatch($jobRecord->job_uuid, 90, 'syncing', 'Syncing formatted records to PostgreSQL...');
-                $ingestionService->syncAll();
+                $jobRecord->update([
+                    'progress' => 90,
+                    'stage' => 'syncing',
+                    'process_pid' => null,
+                ]);
+                $this->safeBroadcast($jobRecord->job_uuid, 90, 'syncing', 'Syncing formatted records to PostgreSQL...');
+                $syncSummary = method_exists($ingestionService, 'syncTarget')
+                    ? $ingestionService->syncTarget(
+                        $jobRecord->mode === 'specific' ? $jobRecord->target_type : 'all',
+                        $jobRecord->mode === 'specific' ? $jobRecord->target_identifier : null
+                    )
+                    : $ingestionService->syncAll();
             }
 
             $jobRecord->update([
                 'status' => 'completed',
                 'progress' => 100,
                 'stage' => 'completed',
+                'process_pid' => null,
+                'records_scraped' => $recordsScraped,
+                'sync_summary' => $syncSummary,
                 'log_output' => $logOutput,
             ]);
 
-            ScraperProgressUpdated::dispatch($jobRecord->job_uuid, 100, 'completed', 'Scraper job completed successfully');
+            $this->safeBroadcast($jobRecord->job_uuid, 100, 'completed', 'Scraper job completed successfully', [
+                'records_scraped' => $recordsScraped,
+                'sync_summary' => $syncSummary,
+            ]);
         } else {
             $jobRecord->update([
                 'status' => 'failed',
                 'stage' => 'failed',
+                'process_pid' => null,
+                'records_scraped' => $recordsScraped,
                 'log_output' => $logOutput . "\nSTDERR:\n" . $stderr,
                 'error_message' => "Process exited with code {$exitCode}: {$stderr}",
             ]);
 
-            ScraperProgressUpdated::dispatch($jobRecord->job_uuid, 100, 'failed', "Process failed: {$stderr}");
+            $this->safeBroadcast($jobRecord->job_uuid, 100, 'failed', "Process failed: {$stderr}");
+        }
+    }
+
+    protected function safeBroadcast(string $jobUuid, int $progress, string $stage, string $message, ?array $payload = null): void
+    {
+        try {
+            ScraperProgressUpdated::dispatch($jobUuid, $progress, $stage, $message, $payload);
+        } catch (\Throwable $e) {
+            Log::warning("ScraperProgressUpdated broadcast skipped: {$e->getMessage()}");
         }
     }
 }

@@ -6,9 +6,10 @@ import { showToast } from "@/utils/toast";
 interface Props {
   job: ScrapingJobItem;
   onRefresh?: () => void;
+  onJobUpdated?: (job: ScrapingJobItem) => void;
 }
 
-export const JobProgressCard: React.FC<Props> = ({ job, onRefresh }) => {
+export const JobProgressCard: React.FC<Props> = ({ job, onRefresh, onJobUpdated }) => {
   const [cancelJob, { isLoading: isCancelling }] = useCancelScraperJobMutation();
   const logEndRef = useRef<HTMLDivElement>(null);
 
@@ -18,11 +19,14 @@ export const JobProgressCard: React.FC<Props> = ({ job, onRefresh }) => {
 
   const handleCancel = async () => {
     try {
-      await cancelJob(job.job_uuid).unwrap();
-      showToast("Job cancellation requested", "info");
+      const res = await cancelJob(job.job_uuid).unwrap();
+      showToast.info(res.message || "Job cancelled");
+      if (res.job && onJobUpdated) {
+        onJobUpdated(res.job);
+      }
       onRefresh?.();
     } catch (err: any) {
-      showToast(err?.data?.message || "Failed to cancel job", "error");
+      showToast.error(err?.data?.message || "Failed to cancel job");
     }
   };
 
@@ -61,9 +65,10 @@ export const JobProgressCard: React.FC<Props> = ({ job, onRefresh }) => {
     }
   };
 
+  const canCancel = job.status === "running" || job.status === "pending";
+
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 border border-cyan-500/30 shadow-2xl backdrop-blur-xl p-6 mb-8">
-      {/* Background glow accent */}
       <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Card Header */}
@@ -78,17 +83,18 @@ export const JobProgressCard: React.FC<Props> = ({ job, onRefresh }) => {
           <p className="text-xs text-slate-400 mt-1">
             Target: <span className="text-slate-200 font-medium capitalize">{job.target_type}</span>{" "}
             {job.target_identifier && `(${job.target_identifier})`} • Mode:{" "}
-            <span className="text-slate-200 capitalize">{job.mode}</span>
+            <span className="text-slate-200 capitalize">{job.mode}</span> • Records:{" "}
+            <span className="font-mono text-cyan-300">{job.records_scraped}</span>
           </p>
         </div>
 
-        {job.status === "running" && (
+        {canCancel && (
           <button
             onClick={handleCancel}
             disabled={isCancelling}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-all cursor-pointer disabled:opacity-50"
           >
-            <FaTimes size={12} /> Cancel Task
+            <FaTimes size={12} /> {isCancelling ? "Cancelling..." : "Cancel Task"}
           </button>
         )}
       </div>
@@ -109,6 +115,13 @@ export const JobProgressCard: React.FC<Props> = ({ job, onRefresh }) => {
         </div>
       </div>
 
+      {/* Error Message Banner */}
+      {job.error_message && (
+        <div className="mb-4 rounded-xl bg-rose-950/50 border border-rose-500/30 p-3 text-xs text-rose-300 font-mono whitespace-pre-wrap">
+          {job.error_message}
+        </div>
+      )}
+
       {/* Live Terminal Output */}
       <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-slate-300">
         <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 text-slate-400 text-[11px]">
@@ -122,7 +135,15 @@ export const JobProgressCard: React.FC<Props> = ({ job, onRefresh }) => {
             job.log_output.split("\n").map((line, idx) => (
               <div key={idx} className="leading-relaxed font-mono">
                 {line.includes("__JSON_EVENT__") ? null : (
-                  <span className={line.includes("ERROR") ? "text-rose-400 font-semibold" : line.includes("WARN") ? "text-amber-300" : "text-slate-300"}>
+                  <span
+                    className={
+                      line.includes("ERROR")
+                        ? "text-rose-400 font-semibold"
+                        : line.includes("WARN")
+                        ? "text-amber-300"
+                        : "text-slate-300"
+                    }
+                  >
                     {line}
                   </span>
                 )}

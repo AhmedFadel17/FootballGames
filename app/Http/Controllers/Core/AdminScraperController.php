@@ -9,6 +9,7 @@ use App\Services\Scraper\ScraperExecutionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\ValidationException;
 
 class AdminScraperController extends Controller
 {
@@ -24,12 +25,20 @@ class AdminScraperController extends Controller
     }
 
     /**
-     * Get scraper configuration: competitions, seasons, fields.
+     * Run pre-flight diagnostics for the local FootballDB scraper runtime.
+     */
+    public function health(): JsonResponse
+    {
+        return response()->json($this->executionService->checkHealth());
+    }
+
+    /**
+     * Get scraper configuration: competitions, seasons, modes, targets, fields.
      */
     public function getConfig(): JsonResponse
     {
-        $projectPath = env('SCRAPER_PROJECT_PATH', base_path('../FootballDB'));
-        $registryFile = "{$projectPath}/scrapers/competitions_registry.json";
+        $projectPath = (string) config('scraper.project_path', base_path('../FootballDB'));
+        $registryFile = rtrim($projectPath, '/\\') . DIRECTORY_SEPARATOR . 'scrapers' . DIRECTORY_SEPARATOR . 'competitions_registry.json';
 
         $competitions = [];
         if (File::exists($registryFile)) {
@@ -39,12 +48,20 @@ class AdminScraperController extends Controller
 
         return response()->json([
             'competitions' => $competitions,
-            'default_seasons' => range(2018, 2027),
+            'default_seasons' => config('scraper.default_seasons', range(2018, 2027)),
+            'modes' => [
+                ['value' => 'specific', 'label' => 'Specific Target'],
+                ['value' => 'bulk', 'label' => 'Bulk Competition'],
+                ['value' => 'format', 'label' => 'Format Only'],
+            ],
             'target_types' => [
                 ['value' => 'player', 'label' => 'Player Profile & Career'],
                 ['value' => 'team', 'label' => 'Team Squad & Staff'],
                 ['value' => 'standings', 'label' => 'Standings & Table'],
                 ['value' => 'transfers', 'label' => 'Player Transfers'],
+                ['value' => 'competition', 'label' => 'Competition Metadata'],
+                ['value' => 'team_honours', 'label' => 'Team Honours & Trophies'],
+                ['value' => 'all', 'label' => 'Full Ecosystem Pipeline'],
             ],
             'player_fields' => [
                 ['id' => 'bio', 'label' => 'Biographical Details & Enums'],
@@ -61,21 +78,40 @@ class AdminScraperController extends Controller
     }
 
     /**
-     * Launch a scrape job (bulk or specific).
+     * Launch a scrape or format job (bulk, specific, or format).
      */
     public function run(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'mode' => 'required|in:bulk,specific,format',
-            'target_type' => 'required|string',
+            'target_type' => 'required|in:player,team,standings,transfers,competition,team_honours,all',
             'slug' => 'nullable|string',
             'competition' => 'nullable|string',
-            'start_year' => 'nullable|integer',
-            'end_year' => 'nullable|integer',
+            'start_year' => 'nullable|integer|min:1950|max:2035',
+            'end_year' => 'nullable|integer|min:1950|max:2035',
             'fields' => 'nullable|array',
             'auto_format' => 'boolean',
             'auto_sync' => 'boolean',
         ]);
+
+        if ($validated['mode'] === 'specific') {
+            $target = $validated['target_type'];
+            if ($target === 'all') {
+                throw ValidationException::withMessages([
+                    'target_type' => ['Target "all" is only supported in bulk or format mode.'],
+                ]);
+            }
+            if (in_array($target, ['player', 'team', 'transfers', 'team_honours'], true) && empty($validated['slug'])) {
+                throw ValidationException::withMessages([
+                    'slug' => ["A target slug is required for specific {$target} scrapes."],
+                ]);
+            }
+            if (in_array($target, ['standings', 'competition'], true) && empty($validated['slug']) && empty($validated['competition'])) {
+                throw ValidationException::withMessages([
+                    'competition' => ["A competition key or slug is required for specific {$target} scrapes."],
+                ]);
+            }
+        }
 
         $job = $this->executionService->dispatchJob($validated);
 
@@ -104,24 +140,37 @@ class AdminScraperController extends Controller
     }
 
     /**
-     * Cancel running job.
+     * Cancel pending or running job (terminating active OS subprocess if running).
      */
     public function cancel(string $uuid): JsonResponse
     {
         $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
-        $job->update(['status' => 'cancelled', 'stage' => 'cancelled']);
-        return response()->json(['message' => 'Job marked as cancelled.']);
+        $updated = $this->executionService->cancelJob($job);
+
+        return response()->json([
+            'message' => 'Job cancelled successfully.',
+            'job' => $updated,
+        ]);
     }
 
     /**
-     * Manual sync from formatted JSON into PostgreSQL.
+     * Queue asynchronous synchronization from formatted JSON into PostgreSQL.
      */
-    public function syncToDatabase(): JsonResponse
+    public function syncToDatabase(Request $request): JsonResponse
     {
-        $stats = $this->ingestionService->syncAll();
-        return response()->json([
-            'message' => 'Database synchronization completed.',
-            'synced' => $stats,
+        $validated = $request->validate([
+            'target_type' => 'nullable|in:all,player,team,standings,transfers,competition,team_honours',
+            'slug' => 'nullable|string',
         ]);
+
+        $job = $this->executionService->dispatchSyncJob(
+            $validated['target_type'] ?? 'all',
+            $validated['slug'] ?? null
+        );
+
+        return response()->json([
+            'message' => 'Database synchronization queued.',
+            'job' => $job,
+        ], 202);
     }
 }

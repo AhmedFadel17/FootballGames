@@ -2,90 +2,303 @@
 
 namespace App\Services\Scraper;
 
+use App\Enums\Core\CompetitionType;
 use App\Enums\Core\PlayerPosition;
 use App\Enums\Core\PlayerPreferredFoot;
 use App\Enums\Core\PlayerSubPosition;
+use App\Enums\Core\TransferType;
 use App\Models\Core\Competition;
 use App\Models\Core\CompetitionSeason;
 use App\Models\Core\Country;
 use App\Models\Core\Manager;
+use App\Models\Core\ManagerTeamPeriod;
 use App\Models\Core\Player;
+use App\Models\Core\PlayerCareerSummary;
+use App\Models\Core\PlayerSeasonStat;
+use App\Models\Core\PlayerTeamPeriod;
 use App\Models\Core\Season;
 use App\Models\Core\Standing;
 use App\Models\Core\Team;
+use App\Models\Core\Transfer;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use JsonMachine\Items;
+use JsonMachine\JsonDecoder\ExtJsonDecoder;
 
 class DataIngestionService
 {
+    /** @var array<string, string|null> */
+    protected array $lastResolvedSources = [];
+
+    /** @var array<string, int> */
+    protected array $skippedCounts = [];
+
     /**
-     * Locate formatted JSON file from storage or FootballDB/output/formatted.
+     * Resolve formatted JSON path prioritizing FootballDB/output/formatted/
+     * before optional legacy storage/app/public/data/ fallback.
      */
-    protected function getFormattedJson(string $filename): ?array
+    public function resolveFormattedPath(string $filename): ?string
     {
-        // 1. Try public storage (data/filename)
-        if (Storage::disk('public')->exists("data/{$filename}")) {
-            $content = Storage::disk('public')->get("data/{$filename}");
-            return json_decode($content, true);
+        $projectPath = rtrim((string) config('scraper.project_path', base_path('../FootballDB')), '/\\');
+        $primaryPath = $projectPath . DIRECTORY_SEPARATOR . 'output' . DIRECTORY_SEPARATOR . 'formatted' . DIRECTORY_SEPARATOR . $filename;
+
+        if (File::exists($primaryPath)) {
+            $this->lastResolvedSources[$filename] = $primaryPath;
+            return $primaryPath;
         }
 
-        // 2. Try FootballDB project output path
-        $projectPath = env('SCRAPER_PROJECT_PATH', base_path('../FootballDB'));
-        $filePath = "{$projectPath}/output/formatted/{$filename}";
-        if (File::exists($filePath)) {
-            $content = File::get($filePath);
-            return json_decode($content, true);
+        if ((bool) config('scraper.allow_legacy_fallback', false)) {
+            if (Storage::disk('public')->exists("data/{$filename}")) {
+                $legacyPath = Storage::disk('public')->path("data/{$filename}");
+                $this->lastResolvedSources[$filename] = $legacyPath;
+                return $legacyPath;
+            }
         }
 
+        $this->lastResolvedSources[$filename] = null;
         return null;
     }
 
     /**
-     * Sync all available formatted files into PostgreSQL.
+     * Stream a JSON array file item-by-item with bounded memory via JsonMachine.
      */
-    public function syncAll(): array
+    protected function streamJsonArray(string $filePath): \Generator
     {
+        if (!File::exists($filePath) || File::size($filePath) === 0) {
+            return;
+        }
+
+        $items = Items::fromFile($filePath, [
+            'decoder' => new ExtJsonDecoder(true),
+        ]);
+
+        foreach ($items as $item) {
+            if (is_array($item)) {
+                yield $item;
+            }
+        }
+    }
+
+    protected function bumpSkipped(string $bucket, int $amount = 1): void
+    {
+        $this->skippedCounts[$bucket] = ($this->skippedCounts[$bucket] ?? 0) + $amount;
+    }
+
+    /**
+     * Sync all formatted datasets in strict foreign-key dependency order.
+     */
+    public function syncAll(?callable $onProgress = null): array
+    {
+        return $this->syncTarget('all', null, $onProgress);
+    }
+
+    /**
+     * Sync either the full ecosystem ('all') or a scoped entity family.
+     */
+    public function syncTarget(?string $targetType = 'all', ?string $identifier = null, ?callable $onProgress = null): array
+    {
+        $this->lastResolvedSources = [];
+        $this->skippedCounts = [];
+
         $stats = [
+            'competitions' => 0,
             'teams' => 0,
             'players' => 0,
             'managers' => 0,
             'standings' => 0,
+            'player_season_stats' => 0,
+            'player_career_summaries' => 0,
+            'transfers' => 0,
+            'player_team_periods' => 0,
+            'manager_team_periods' => 0,
+            'honours' => 0,
         ];
 
-        $stats['teams'] = $this->syncTeams();
-        $stats['players'] = $this->syncPlayers();
-        $stats['managers'] = $this->syncManagers();
-        $stats['standings'] = $this->syncStandings();
+        $target = $targetType ?: 'all';
+        $notify = function (int $pct, string $stage, string $msg) use ($onProgress): void {
+            if ($onProgress) {
+                $onProgress($pct, $stage, $msg);
+            }
+        };
+
+        if (in_array($target, ['all', 'competition'], true)) {
+            $notify(10, 'syncing', 'Syncing competition metadata...');
+            $stats['competitions'] = $this->syncCompetitions($target === 'competition' ? $identifier : null);
+        }
+
+        if (in_array($target, ['all', 'standings', 'team'], true)) {
+            $notify(22, 'syncing', 'Syncing teams...');
+            $stats['teams'] = $this->syncTeams($target === 'team' ? $identifier : null);
+        }
+
+        if (in_array($target, ['all', 'team', 'player'], true)) {
+            $notify(36, 'syncing', 'Syncing players...');
+            $stats['players'] = $this->syncPlayers($target === 'player' ? $identifier : null);
+        }
+
+        if (in_array($target, ['all', 'team'], true)) {
+            $notify(48, 'syncing', 'Syncing managers...');
+            $stats['managers'] = $this->syncManagers();
+        }
+
+        if (in_array($target, ['all', 'standings'], true)) {
+            $notify(58, 'syncing', 'Syncing standings...');
+            $stats['standings'] = $this->syncStandings($target === 'standings' ? $identifier : null);
+        }
+
+        if (in_array($target, ['all', 'player'], true)) {
+            $notify(70, 'syncing', 'Syncing player club & national careers...');
+            $careerStats = $this->syncCareers($target === 'player' ? $identifier : null);
+            $stats['player_season_stats'] = $careerStats['player_season_stats'];
+            $stats['player_career_summaries'] = $careerStats['player_career_summaries'];
+        }
+
+        if (in_array($target, ['all', 'transfers', 'player'], true)) {
+            $notify(82, 'syncing', 'Syncing transfers...');
+            $transferStats = $this->syncTransfers(in_array($target, ['transfers', 'player'], true) ? $identifier : null);
+            $stats['transfers'] = $transferStats['transfers'];
+            $stats['player_team_periods'] += $transferStats['player_team_periods'];
+        }
+
+        if (in_array($target, ['all', 'team', 'player'], true)) {
+            $notify(90, 'syncing', 'Syncing player & manager team periods...');
+            $periodStats = $this->syncTeamPeriods($target === 'player' ? $identifier : null);
+            $stats['player_team_periods'] += $periodStats['player_team_periods'];
+            $stats['manager_team_periods'] += $periodStats['manager_team_periods'];
+        }
+
+        if (in_array($target, ['all', 'team_honours'], true)) {
+            $notify(96, 'syncing', 'Syncing team honours...');
+            $stats['honours'] = $this->syncTeamHonours($target === 'team_honours' ? $identifier : null);
+        }
+
+        $stats['skipped'] = $this->skippedCounts;
+        $stats['sources'] = $this->lastResolvedSources;
 
         return $stats;
     }
 
     /**
-     * Ingest formatted teams.
+     * Ingest formatted competition metadata.
      */
-    public function syncTeams(): int
+    public function syncCompetitions(?string $onlySlug = null): int
     {
-        $teams = $this->getFormattedJson('teams.json');
-        if (!$teams || !is_array($teams)) {
+        $path = $this->resolveFormattedPath('competitions.json');
+        if (!$path) {
             return 0;
         }
 
         $count = 0;
-        DB::transaction(function () use ($teams, &$count) {
-            foreach ($teams as $t) {
-                if (empty($t['slug'])) {
+        $buffer = [];
+        foreach ($this->streamJsonArray($path) as $c) {
+            $slug = $c['slug'] ?? $c['key'] ?? null;
+            if (empty($slug)) {
+                $this->bumpSkipped('competitions');
+                continue;
+            }
+            if ($onlySlug && $slug !== $onlySlug && ($c['key'] ?? null) !== $onlySlug) {
+                continue;
+            }
+            $buffer[] = $c;
+            if (count($buffer) >= 200) {
+                $count += $this->upsertCompetitionBatch($buffer);
+                $buffer = [];
+            }
+        }
+        if (!empty($buffer)) {
+            $count += $this->upsertCompetitionBatch($buffer);
+        }
+
+        return $count;
+    }
+
+    protected function upsertCompetitionBatch(array $batch): int
+    {
+        $count = 0;
+        DB::transaction(function () use ($batch, &$count) {
+            foreach ($batch as $c) {
+                $slug = $c['slug'] ?? $c['key'];
+                $country = $this->resolveCountry($c['country_code'] ?? null, $c['country'] ?? null);
+                $existing = Competition::where('slug', $slug)
+                    ->when(!empty($c['api_id']), fn ($q) => $q->orWhere('api_id', (int) $c['api_id']))
+                    ->first();
+
+                $countryId = $country?->id ?? $existing?->country_id;
+                if (!$countryId) {
+                    $this->bumpSkipped('competitions');
                     continue;
                 }
 
-                $country = null;
-                if (!empty($t['country_code'])) {
-                    $country = Country::where('code', strtoupper($t['country_code']))->first();
+                $type = $this->mapCompetitionType($c['type'] ?? null);
+
+                if ($existing) {
+                    $existing->update([
+                        'name' => $c['name'] ?? $existing->name,
+                        'slug' => $slug,
+                        'api_id' => !empty($c['api_id']) ? (int) $c['api_id'] : $existing->api_id,
+                        'country_id' => $countryId,
+                        'type' => $type,
+                        'tier' => $c['tier'] ?? $existing->tier,
+                    ]);
+                } else {
+                    Competition::create([
+                        'name' => $c['name'] ?? $slug,
+                        'slug' => $slug,
+                        'api_id' => !empty($c['api_id']) ? (int) $c['api_id'] : null,
+                        'country_id' => $countryId,
+                        'type' => $type,
+                        'tier' => $c['tier'] ?? null,
+                        'is_active' => true,
+                    ]);
                 }
-                if (!$country && !empty($t['country'])) {
-                    $country = Country::where('name', $t['country'])->first();
-                }
+                $count++;
+            }
+        });
+
+        return $count;
+    }
+
+    /**
+     * Ingest formatted teams.
+     */
+    public function syncTeams(?string $onlySlug = null): int
+    {
+        $path = $this->resolveFormattedPath('teams.json');
+        if (!$path) {
+            return 0;
+        }
+
+        $count = 0;
+        $buffer = [];
+        foreach ($this->streamJsonArray($path) as $t) {
+            if (empty($t['slug'])) {
+                $this->bumpSkipped('teams');
+                continue;
+            }
+            if ($onlySlug && $t['slug'] !== $onlySlug) {
+                continue;
+            }
+            $buffer[] = $t;
+            if (count($buffer) >= 500) {
+                $count += $this->upsertTeamBatch($buffer);
+                $buffer = [];
+            }
+        }
+        if (!empty($buffer)) {
+            $count += $this->upsertTeamBatch($buffer);
+        }
+
+        return $count;
+    }
+
+    protected function upsertTeamBatch(array $batch): int
+    {
+        $count = 0;
+        DB::transaction(function () use ($batch, &$count) {
+            foreach ($batch as $t) {
+                $country = $this->resolveCountry($t['country_code'] ?? null, $t['country'] ?? null);
 
                 Team::updateOrCreate(
                     ['slug' => $t['slug']],
@@ -93,7 +306,7 @@ class DataIngestionService
                         'name' => $t['name'] ?? $t['slug'],
                         'country_id' => $country?->id,
                         'img_src' => $t['image_url'] ?? null,
-                        'api_id' => $t['id'] ?? null,
+                        'api_id' => !empty($t['id']) && is_numeric($t['id']) ? (int) $t['id'] : null,
                     ]
                 );
                 $count++;
@@ -104,106 +317,151 @@ class DataIngestionService
     }
 
     /**
-     * Ingest formatted players with normalized enums and relations.
+     * Ingest formatted players with normalized enums and relations (streamed in chunks).
      */
-    public function syncPlayers(): int
+    public function syncPlayers(?string $onlySlug = null): int
     {
-        $players = $this->getFormattedJson('players.json');
-        if (!$players || !is_array($players)) {
+        $path = $this->resolveFormattedPath('players.json');
+        if (!$path) {
             return 0;
         }
 
         $count = 0;
-        // Chunk processing to avoid memory leaks
-        foreach (array_chunk($players, 500) as $chunk) {
-            DB::transaction(function () use ($chunk, &$count) {
-                foreach ($chunk as $p) {
-                    if (empty($p['slug'])) {
-                        continue;
-                    }
-
-                    $country = null;
-                    if (!empty($p['country_code'])) {
-                        $country = Country::where('code', strtoupper($p['country_code']))->first();
-                    }
-                    if (!$country && !empty($p['nationality'])) {
-                        $country = Country::where('name', $p['nationality'])->first();
-                    }
-
-                    $footInt = (int) ($p['preferred_foot'] ?? 0);
-                    $preferredFoot = PlayerPreferredFoot::tryFrom($footInt) ?? PlayerPreferredFoot::UNKNOWN;
-
-                    $posInt = (int) ($p['position_id'] ?? 2);
-                    $position = PlayerPosition::tryFrom($posInt) ?? PlayerPosition::DEFENDER;
-
-                    $subPosition = PlayerSubPosition::fromCode($p['sub_position'] ?? null);
-
-                    $dob = (!empty($p['date_of_birth']) && strtolower($p['date_of_birth']) !== 'unknown')
-                        ? $p['date_of_birth']
-                        : null;
-
-                    Player::updateOrCreate(
-                        ['slug' => $p['slug']],
-                        [
-                            'name' => $p['name'] ?? $p['slug'],
-                            'fullname' => $p['name'] ?? $p['slug'],
-                            'position' => $position,
-                            'sub_position' => $subPosition,
-                            'date_of_birth' => $dob,
-                            'country_id' => $country?->id,
-                            'height_cm' => $p['height_cm'] ?? null,
-                            'weight_kg' => $p['weight_kg'] ?? null,
-                            'preferred_foot' => $preferredFoot,
-                            'img_src' => $p['image_url'] ?? null,
-                            'popularity' => min(100, (int)($p['rating'] ?? 50) + 10),
-                            'rating' => $p['rating'] ?? null,
-                            'market_value' => $p['market_value'] ?? null,
-                            'api_id' => $p['id'] ?? null,
-                        ]
-                    );
-                    $count++;
-                }
-            });
+        $buffer = [];
+        foreach ($this->streamJsonArray($path) as $p) {
+            if (empty($p['slug'])) {
+                $this->bumpSkipped('players');
+                continue;
+            }
+            if ($onlySlug && $p['slug'] !== $onlySlug) {
+                continue;
+            }
+            $buffer[] = $p;
+            if (count($buffer) >= 500) {
+                $count += $this->upsertPlayerBatch($buffer);
+                $buffer = [];
+            }
+        }
+        if (!empty($buffer)) {
+            $count += $this->upsertPlayerBatch($buffer);
         }
 
         return $count;
     }
 
+    protected function upsertPlayerBatch(array $chunk): int
+    {
+        $count = 0;
+        DB::transaction(function () use ($chunk, &$count) {
+            foreach ($chunk as $p) {
+                $country = $this->resolveCountry($p['country_code'] ?? null, $p['nationality'] ?? null);
+
+                $footInt = (int) ($p['preferred_foot'] ?? 0);
+                $preferredFoot = PlayerPreferredFoot::tryFrom($footInt) ?? PlayerPreferredFoot::UNKNOWN;
+
+                $posInt = (int) ($p['position_id'] ?? 2);
+                $position = PlayerPosition::tryFrom($posInt) ?? PlayerPosition::DEFENDER;
+
+                $subPosition = PlayerSubPosition::fromCode($p['sub_position'] ?? null);
+
+                $dob = (!empty($p['date_of_birth']) && strtolower((string) $p['date_of_birth']) !== 'unknown')
+                    ? $p['date_of_birth']
+                    : null;
+
+                $currentTeamId = null;
+                if (!empty($p['teams']) && is_array($p['teams'])) {
+                    $latestTeamSlug = $p['teams'][0]['team_slug'] ?? null;
+                    if ($latestTeamSlug) {
+                        $currentTeamId = Team::where('slug', $latestTeamSlug)->value('id');
+                    }
+                }
+
+                $attributes = [
+                    'name' => $p['name'] ?? $p['slug'],
+                    'fullname' => $p['name'] ?? $p['slug'],
+                    'position' => $position,
+                    'sub_position' => $subPosition,
+                    'date_of_birth' => $dob,
+                    'country_id' => $country?->id,
+                    'height_cm' => $p['height_cm'] ?? null,
+                    'weight_kg' => $p['weight_kg'] ?? null,
+                    'preferred_foot' => $preferredFoot,
+                    'img_src' => $p['image_url'] ?? null,
+                    'popularity' => min(100, (int) ($p['rating'] ?? 50) + 10),
+                    'rating' => $p['rating'] ?? null,
+                    'market_value' => $p['market_value'] ?? null,
+                    'api_id' => !empty($p['id']) && is_numeric($p['id']) ? (int) $p['id'] : null,
+                ];
+
+                if ($currentTeamId) {
+                    $attributes['current_team_id'] = $currentTeamId;
+                }
+
+                Player::updateOrCreate(['slug' => $p['slug']], $attributes);
+                $count++;
+            }
+        });
+
+        return $count;
+    }
+
     /**
-     * Ingest formatted managers.
+     * Ingest formatted managers without dropping attributes on non-fillable columns.
      */
     public function syncManagers(): int
     {
-        $managers = $this->getFormattedJson('managers.json');
-        if (!$managers || !is_array($managers)) {
+        $path = $this->resolveFormattedPath('managers.json');
+        if (!$path) {
             return 0;
         }
 
         $count = 0;
-        DB::transaction(function () use ($managers, &$count) {
-            foreach ($managers as $m) {
-                if (empty($m['slug'])) {
-                    continue;
+        $buffer = [];
+        foreach ($this->streamJsonArray($path) as $m) {
+            if (empty($m['slug'])) {
+                $this->bumpSkipped('managers');
+                continue;
+            }
+            $buffer[] = $m;
+            if (count($buffer) >= 500) {
+                $count += $this->upsertManagerBatch($buffer);
+                $buffer = [];
+            }
+        }
+        if (!empty($buffer)) {
+            $count += $this->upsertManagerBatch($buffer);
+        }
+
+        return $count;
+    }
+
+    protected function upsertManagerBatch(array $batch): int
+    {
+        $count = 0;
+        DB::transaction(function () use ($batch, &$count) {
+            foreach ($batch as $m) {
+                $country = $this->resolveCountry($m['country_code'] ?? null, $m['nationality'] ?? null);
+
+                $currentTeamId = null;
+                if (!empty($m['teams']) && is_array($m['teams'])) {
+                    $latestTeamSlug = $m['teams'][0]['team_slug'] ?? null;
+                    if ($latestTeamSlug) {
+                        $currentTeamId = Team::where('slug', $latestTeamSlug)->value('id');
+                    }
                 }
 
-                $country = null;
-                if (!empty($m['country_code'])) {
-                    $country = Country::where('code', strtoupper($m['country_code']))->first();
-                }
-                if (!$country && !empty($m['nationality'])) {
-                    $country = Country::where('name', $m['nationality'])->first();
+                $attributes = [
+                    'name' => $m['name'] ?? $m['slug'],
+                    'country_id' => $country?->id,
+                    'img_src' => $m['image_url'] ?? null,
+                    'api_id' => !empty($m['id']) && is_numeric($m['id']) ? (int) $m['id'] : null,
+                ];
+
+                if ($currentTeamId) {
+                    $attributes['current_team_id'] = $currentTeamId;
                 }
 
-                Manager::updateOrCreate(
-                    ['slug' => $m['slug']],
-                    [
-                        'name' => $m['name'] ?? $m['slug'],
-                        'nationality' => $m['nationality'] ?? null,
-                        'country_id' => $country?->id,
-                        'img_src' => $m['image_url'] ?? null,
-                        'api_id' => $m['id'] ?? null,
-                    ]
-                );
+                Manager::updateOrCreate(['slug' => $m['slug']], $attributes);
                 $count++;
             }
         });
@@ -214,36 +472,35 @@ class DataIngestionService
     /**
      * Ingest formatted standings.
      */
-    public function syncStandings(): int
+    public function syncStandings(?string $onlyCompSlug = null): int
     {
-        $standings = $this->getFormattedJson('standings.json');
-        if (!$standings || !is_array($standings)) {
+        $path = $this->resolveFormattedPath('standings.json');
+        if (!$path) {
             return 0;
         }
 
         $count = 0;
-        foreach ($standings as $sData) {
-            $competition = Competition::where('slug', $sData['competition_slug'])
-                ->orWhere('api_id', $sData['competition_id'])
-                ->first();
-
-            $seasonYear = (int) $sData['season'];
-            $season = Season::where('end_year', $seasonYear)->first();
-            if (!$season) {
-                $season = Season::firstOrCreate(
-                    ['name' => (string) $seasonYear],
-                    ['start_year' => $seasonYear - 1, 'end_year' => $seasonYear]
-                );
-            }
-
-            if (!$competition || !$season) {
+        foreach ($this->streamJsonArray($path) as $sData) {
+            $compSlug = $sData['competition_slug'] ?? null;
+            if ($onlyCompSlug && $compSlug !== $onlyCompSlug) {
                 continue;
             }
 
+            $competition = Competition::where('slug', $compSlug)
+                ->when(!empty($sData['competition_id']), fn ($q) => $q->orWhere('api_id', (int) $sData['competition_id']))
+                ->first();
+
+            $seasonYear = (int) ($sData['season'] ?? 0);
+            if (!$competition || $seasonYear <= 0) {
+                $this->bumpSkipped('standings');
+                continue;
+            }
+
+            $season = $this->resolveOrCreateSeasonByYear($seasonYear);
             $teams = $sData['standings'] ?? [];
             $winnerTeam = null;
             if (!empty($teams)) {
-                $winnerTeam = Team::where('api_id', $teams[0]['id'])->orWhere('slug', $teams[0]['slug'])->first();
+                $winnerTeam = $this->findTeam($teams[0]['id'] ?? null, $teams[0]['slug'] ?? null);
             }
 
             $compSeason = CompetitionSeason::updateOrCreate(
@@ -258,8 +515,9 @@ class DataIngestionService
 
             DB::transaction(function () use ($teams, $compSeason, &$count) {
                 foreach ($teams as $t) {
-                    $team = Team::where('api_id', $t['id'])->orWhere('slug', $t['slug'])->first();
+                    $team = $this->findTeam($t['id'] ?? null, $t['slug'] ?? null);
                     if (!$team) {
+                        $this->bumpSkipped('standings');
                         continue;
                     }
 
@@ -286,5 +544,538 @@ class DataIngestionService
         }
 
         return $count;
+    }
+
+    /**
+     * Stream and idempotently ingest club careers, national careers, and career summaries.
+     */
+    public function syncCareers(?string $onlyPlayerSlug = null): array
+    {
+        $path = $this->resolveFormattedPath('careers.json');
+        if (!$path) {
+            return ['player_season_stats' => 0, 'player_career_summaries' => 0];
+        }
+
+        $statsCount = 0;
+        $summariesCount = 0;
+
+        foreach ($this->streamJsonArray($path) as $record) {
+            $slug = $record['player_slug'] ?? null;
+            if (empty($slug)) {
+                $this->bumpSkipped('careers');
+                continue;
+            }
+            if ($onlyPlayerSlug && $slug !== $onlyPlayerSlug) {
+                continue;
+            }
+
+            $player = Player::where('slug', $slug)->first();
+            if (!$player) {
+                $this->bumpSkipped('careers');
+                continue;
+            }
+
+            DB::transaction(function () use ($record, $player, &$statsCount, &$summariesCount) {
+                // Club + national season stats
+                $allEntries = array_merge(
+                    $record['career'] ?? [],
+                    $record['national_career'] ?? []
+                );
+
+                foreach ($allEntries as $entry) {
+                    $teamSlug = $entry['club_slug'] ?? $entry['team_slug'] ?? null;
+                    $teamId = $teamSlug ? Team::where('slug', $teamSlug)->value('id') : null;
+                    $compSlug = $entry['competition_slug'] ?? null;
+                    $compId = $compSlug ? Competition::where('slug', $compSlug)->value('id') : null;
+                    $seasonId = $this->resolveSeasonId($entry['season'] ?? null);
+                    $isDetail = (bool) ($entry['is_detail'] ?? true);
+
+                    PlayerSeasonStat::updateOrCreate(
+                        [
+                            'player_id' => $player->id,
+                            'team_id' => $teamId,
+                            'competition_id' => $compId,
+                            'season_id' => $seasonId,
+                            'is_detail' => $isDetail,
+                        ],
+                        [
+                            'appearances' => (int) ($entry['appearances'] ?? 0),
+                            'goals' => (int) ($entry['goals'] ?? 0),
+                            'assists' => (int) ($entry['assists'] ?? 0),
+                            'yellow_cards' => (int) ($entry['yellow_cards'] ?? 0),
+                            'red_cards' => (int) ($entry['red_cards'] ?? 0),
+                            'matches_started' => (int) ($entry['matches_started'] ?? 0),
+                            'matches_from_bench' => (int) ($entry['matches_from_bench'] ?? 0),
+                            'minutes' => (int) ($entry['minutes'] ?? 0),
+                            'age' => isset($entry['age']) && is_numeric($entry['age']) ? (int) $entry['age'] : null,
+                            'points' => isset($entry['points']) && is_numeric($entry['points']) ? (float) $entry['points'] : null,
+                            'elo' => isset($entry['elo']) && is_numeric($entry['elo']) ? (int) $entry['elo'] : null,
+                        ]
+                    );
+                    $statsCount++;
+                }
+
+                // Career summaries
+                foreach ($record['career_summary'] ?? [] as $summary) {
+                    $teamSlug = $summary['team_slug'] ?? $summary['club_slug'] ?? null;
+                    $teamId = $teamSlug ? Team::where('slug', $teamSlug)->value('id') : null;
+                    if (!$teamId) {
+                        $this->bumpSkipped('player_career_summaries');
+                        continue;
+                    }
+
+                    PlayerCareerSummary::updateOrCreate(
+                        [
+                            'player_id' => $player->id,
+                            'team_id' => $teamId,
+                        ],
+                        [
+                            'appearances' => (int) ($summary['appearances'] ?? 0),
+                            'goals' => (int) ($summary['goals'] ?? 0),
+                            'assists' => (int) ($summary['assists'] ?? 0),
+                            'yellow_cards' => (int) ($summary['yellow_cards'] ?? 0),
+                            'red_cards' => (int) ($summary['red_cards'] ?? 0),
+                            'matches_started' => (int) ($summary['matches_started'] ?? 0),
+                            'matches_from_bench' => (int) ($summary['matches_from_bench'] ?? 0),
+                            'minutes' => (int) ($summary['minutes'] ?? 0),
+                            'points' => isset($summary['points']) && is_numeric($summary['points']) ? (float) $summary['points'] : null,
+                            'elo' => isset($summary['elo']) && is_numeric($summary['elo']) ? (int) $summary['elo'] : null,
+                        ]
+                    );
+                    $summariesCount++;
+                }
+            });
+        }
+
+        return [
+            'player_season_stats' => $statsCount,
+            'player_career_summaries' => $summariesCount,
+        ];
+    }
+
+    /**
+     * Stream and idempotently ingest transfers and derive player_team_periods.
+     */
+    public function syncTransfers(?string $onlyPlayerSlug = null): array
+    {
+        $path = $this->resolveFormattedPath('transfers.json');
+        if (!$path) {
+            return ['transfers' => 0, 'player_team_periods' => 0];
+        }
+
+        $today = now()->toDateString();
+        $transfersCount = 0;
+        $periodsCount = 0;
+
+        foreach ($this->streamJsonArray($path) as $record) {
+            $slug = $record['player_slug'] ?? null;
+            if (empty($slug)) {
+                $this->bumpSkipped('transfers');
+                continue;
+            }
+            if ($onlyPlayerSlug && $slug !== $onlyPlayerSlug) {
+                continue;
+            }
+
+            $player = Player::where('slug', $slug)->first();
+            if (!$player) {
+                $this->bumpSkipped('transfers');
+                continue;
+            }
+
+            $rawTransfers = $record['transfers'] ?? [];
+            if (empty($rawTransfers)) {
+                continue;
+            }
+
+            // Sort chronologically so period derivation is deterministic
+            usort($rawTransfers, fn ($a, $b) => strcmp((string) ($a['date'] ?? ''), (string) ($b['date'] ?? '')));
+
+            DB::transaction(function () use ($rawTransfers, $player, $today, &$transfersCount, &$periodsCount) {
+                $validTransfers = [];
+
+                foreach ($rawTransfers as $t) {
+                    $transferDate = $this->normalizeDate($t['date'] ?? null);
+                    if ($transferDate && $transferDate > $today) {
+                        $this->bumpSkipped('transfers');
+                        continue;
+                    }
+
+                    $transferType = $this->mapTransferType($t['type'] ?? null);
+                    $feeEur = $this->parseFeeEur($t['fee'] ?? null);
+
+                    $fromSlug = strtolower(trim((string) ($t['from_slug'] ?? $t['from_team_id'] ?? '')));
+                    $toSlug = strtolower(trim((string) ($t['to_slug'] ?? $t['to_team_id'] ?? '')));
+
+                    $isFreeFrom = in_array($fromSlug, ['', 'without-team', 'free-agent', 'without_team', 'free_agent'], true);
+                    $isFreeTo = in_array($toSlug, ['', 'without-team', 'free-agent', 'without_team', 'free_agent'], true);
+
+                    $fromTeamId = $isFreeFrom ? null : Team::where('slug', $fromSlug)->value('id');
+                    $toTeamId = $isFreeTo ? null : Team::where('slug', $toSlug)->value('id');
+
+                    if ($transferType === TransferType::FREE || $isFreeFrom) {
+                        $fromTeamId = null;
+                    }
+
+                    Transfer::updateOrCreate(
+                        [
+                            'player_id' => $player->id,
+                            'transfer_date' => $transferDate,
+                            'from_team_id' => $fromTeamId,
+                            'to_team_id' => $toTeamId,
+                            'transfer_type' => $transferType->value,
+                        ],
+                        [
+                            'fee_eur' => $feeEur,
+                        ]
+                    );
+                    $transfersCount++;
+
+                    if ($toTeamId && $transferDate) {
+                        $validTransfers[] = [
+                            'team_id' => $toTeamId,
+                            'date' => $transferDate,
+                            'is_loan' => $transferType === TransferType::LOAN,
+                        ];
+                    }
+                }
+
+                // Derive player_team_periods from chronological transfers
+                $total = count($validTransfers);
+                foreach ($validTransfers as $idx => $vt) {
+                    $nextDate = ($idx + 1 < $total) ? $validTransfers[$idx + 1]['date'] : null;
+                    $isCurrent = $nextDate === null;
+
+                    PlayerTeamPeriod::updateOrCreate(
+                        [
+                            'player_id' => $player->id,
+                            'team_id' => $vt['team_id'],
+                            'start_date' => $vt['date'],
+                        ],
+                        [
+                            'end_date' => $nextDate,
+                            'is_loan' => $vt['is_loan'],
+                            'is_current' => $isCurrent,
+                        ]
+                    );
+                    $periodsCount++;
+
+                    if ($isCurrent) {
+                        $player->update(['current_team_id' => $vt['team_id']]);
+                    }
+                }
+            });
+        }
+
+        return [
+            'transfers' => $transfersCount,
+            'player_team_periods' => $periodsCount,
+        ];
+    }
+
+    /**
+     * Derive player_team_periods and manager_team_periods from squad memberships
+     * recorded in formatted players.json and managers.json.
+     */
+    public function syncTeamPeriods(?string $onlyPlayerSlug = null): array
+    {
+        $playerPeriods = 0;
+        $managerPeriods = 0;
+
+        $playersPath = $this->resolveFormattedPath('players.json');
+        if ($playersPath) {
+            foreach ($this->streamJsonArray($playersPath) as $p) {
+                $slug = $p['slug'] ?? null;
+                if (!$slug || ($onlyPlayerSlug && $slug !== $onlyPlayerSlug)) {
+                    continue;
+                }
+                if (empty($p['teams']) || !is_array($p['teams'])) {
+                    continue;
+                }
+
+                $player = Player::where('slug', $slug)->first();
+                if (!$player) {
+                    continue;
+                }
+
+                foreach ($p['teams'] as $idx => $tm) {
+                    $team = $this->findTeam($tm['team_id'] ?? null, $tm['team_slug'] ?? null);
+                    $seasons = array_filter(array_map('intval', $tm['seasons'] ?? []));
+                    if (!$team || empty($seasons)) {
+                        continue;
+                    }
+                    $minYear = min($seasons);
+                    $maxYear = max($seasons);
+                    $startDate = sprintf('%04d-07-01', $minYear - 1);
+                    $endDate = $idx === 0 ? null : sprintf('%04d-06-30', $maxYear);
+
+                    PlayerTeamPeriod::updateOrCreate(
+                        [
+                            'player_id' => $player->id,
+                            'team_id' => $team->id,
+                            'start_date' => $startDate,
+                        ],
+                        [
+                            'end_date' => $endDate,
+                            'is_loan' => false,
+                            'is_current' => $idx === 0,
+                        ]
+                    );
+                    $playerPeriods++;
+                }
+            }
+        }
+
+        if (!$onlyPlayerSlug) {
+            $managersPath = $this->resolveFormattedPath('managers.json');
+            if ($managersPath) {
+                foreach ($this->streamJsonArray($managersPath) as $m) {
+                    $slug = $m['slug'] ?? null;
+                    if (!$slug || empty($m['teams']) || !is_array($m['teams'])) {
+                        continue;
+                    }
+                    $manager = Manager::where('slug', $slug)->first();
+                    if (!$manager) {
+                        continue;
+                    }
+
+                    foreach ($m['teams'] as $idx => $tm) {
+                        $team = $this->findTeam($tm['team_id'] ?? null, $tm['team_slug'] ?? null);
+                        $seasons = array_filter(array_map('intval', $tm['seasons'] ?? []));
+                        if (!$team || empty($seasons)) {
+                            continue;
+                        }
+                        $minYear = min($seasons);
+                        $maxYear = max($seasons);
+                        $startDate = sprintf('%04d-07-01', $minYear - 1);
+                        $endDate = $idx === 0 ? null : sprintf('%04d-06-30', $maxYear);
+
+                        ManagerTeamPeriod::updateOrCreate(
+                            [
+                                'manager_id' => $manager->id,
+                                'team_id' => $team->id,
+                                'start_date' => $startDate,
+                            ],
+                            [
+                                'end_date' => $endDate,
+                            ]
+                        );
+                        $managerPeriods++;
+                    }
+                }
+            }
+        }
+
+        return [
+            'player_team_periods' => $playerPeriods,
+            'manager_team_periods' => $managerPeriods,
+        ];
+    }
+
+    /**
+     * Ingest formatted team honours into competition_seasons.winner_team_id.
+     */
+    public function syncTeamHonours(?string $onlyTeamSlug = null): int
+    {
+        $path = $this->resolveFormattedPath('team_honours.json');
+        if (!$path) {
+            return 0;
+        }
+
+        $count = 0;
+        foreach ($this->streamJsonArray($path) as $record) {
+            $teamSlug = $record['team_slug'] ?? null;
+            if (empty($teamSlug)) {
+                $this->bumpSkipped('honours');
+                continue;
+            }
+            if ($onlyTeamSlug && $teamSlug !== $onlyTeamSlug) {
+                continue;
+            }
+
+            $team = $this->findTeam($record['team_id'] ?? null, $teamSlug);
+            if (!$team) {
+                $this->bumpSkipped('honours');
+                continue;
+            }
+
+            DB::transaction(function () use ($record, $team, &$count) {
+                foreach ($record['honours'] ?? [] as $trophy) {
+                    $trophyName = trim((string) ($trophy['name'] ?? ''));
+                    if ($trophyName === '') {
+                        continue;
+                    }
+
+                    $competition = Competition::whereRaw('LOWER(name) = ?', [strtolower($trophyName)])
+                        ->orWhere('slug', strtolower(str_replace([' ', '-'], '_', $trophyName)))
+                        ->first();
+
+                    if (!$competition) {
+                        $this->bumpSkipped('honours');
+                        continue;
+                    }
+
+                    foreach ($trophy['seasons'] ?? [] as $seasonLabel) {
+                        $seasonId = $this->resolveSeasonId($seasonLabel);
+                        if (!$seasonId) {
+                            $this->bumpSkipped('honours');
+                            continue;
+                        }
+
+                        CompetitionSeason::updateOrCreate(
+                            [
+                                'competition_id' => $competition->id,
+                                'season_id' => $seasonId,
+                            ],
+                            [
+                                'winner_team_id' => $team->id,
+                            ]
+                        );
+                        $count++;
+                    }
+                }
+            });
+        }
+
+        return $count;
+    }
+
+    // ─── Helpers ──────────────────────────────────────────────────────────────
+
+    protected function resolveCountry(?string $code, ?string $name): ?Country
+    {
+        if (!empty($code)) {
+            $country = Country::where('code', strtoupper($code))->first();
+            if ($country) {
+                return $country;
+            }
+        }
+        if (!empty($name)) {
+            return Country::where('name', $name)->first();
+        }
+        return null;
+    }
+
+    protected function findTeam($apiId, ?string $slug): ?Team
+    {
+        if (!empty($slug)) {
+            $team = Team::where('slug', $slug)->first();
+            if ($team) {
+                return $team;
+            }
+        }
+        if (!empty($apiId) && is_numeric($apiId)) {
+            return Team::where('api_id', (int) $apiId)->first();
+        }
+        return null;
+    }
+
+    protected function resolveOrCreateSeasonByYear(int $endYear): Season
+    {
+        $season = Season::where('end_year', $endYear)->first();
+        if ($season) {
+            return $season;
+        }
+
+        return Season::firstOrCreate(
+            ['name' => sprintf('%d/%02d', $endYear - 1, $endYear % 100)],
+            ['start_year' => $endYear - 1, 'end_year' => $endYear]
+        );
+    }
+
+    protected function resolveSeasonId($seasonValue): ?int
+    {
+        if ($seasonValue === null || $seasonValue === '') {
+            return null;
+        }
+        $str = trim((string) $seasonValue);
+
+        $existing = Season::where('name', $str)->first();
+        if ($existing) {
+            return $existing->id;
+        }
+
+        // Handle "2023-24", "2023/24", "2023-2024", "2024"
+        if (preg_match('/^(\d{4})[\/-](\d{2,4})$/', $str, $m)) {
+            $startYear = (int) $m[1];
+            $endPart = $m[2];
+            $endYear = strlen($endPart) === 2
+                ? (int) (substr((string) $startYear, 0, 2) . $endPart)
+                : (int) $endPart;
+            if ($endYear < $startYear) {
+                $endYear += 100;
+            }
+            return $this->resolveOrCreateSeasonByYear($endYear)->id;
+        }
+
+        if (preg_match('/^(\d{4})$/', $str, $m)) {
+            return $this->resolveOrCreateSeasonByYear((int) $m[1])->id;
+        }
+
+        return null;
+    }
+
+    protected function normalizeDate(?string $raw): ?string
+    {
+        if (!$raw) {
+            return null;
+        }
+        $s = trim($raw);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $s)) {
+            return $s;
+        }
+        try {
+            if (preg_match('/^\d{1,2}\/\d{1,2}\/\d{4}$/', $s)) {
+                return Carbon::createFromFormat('d/m/Y', $s)->format('Y-m-d');
+            }
+            return Carbon::parse($s)->format('Y-m-d');
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    protected function mapCompetitionType(?string $raw): CompetitionType
+    {
+        return match (strtolower((string) $raw)) {
+            'cup', 'domestic_cup' => CompetitionType::DOMESTIC_CUP,
+            'continental', 'tournament' => CompetitionType::CONTINENTAL,
+            'international', 'intercontinental', 'qualifiers' => CompetitionType::INTERCONTINENTAL,
+            'playoffs' => CompetitionType::PLAYOFFS,
+            'youth' => CompetitionType::YOUTH,
+            default => CompetitionType::DOMESTIC_LEAGUE,
+        };
+    }
+
+    protected function mapTransferType(?string $raw): TransferType
+    {
+        $lower = strtolower(trim((string) $raw));
+        return match (true) {
+            str_contains($lower, 'end of loan'), str_contains($lower, 'loan return') => TransferType::LOAN_RETURN,
+            str_contains($lower, 'loan') => TransferType::LOAN,
+            str_contains($lower, 'free') => TransferType::FREE,
+            str_contains($lower, 'retir') => TransferType::RETIRED,
+            str_contains($lower, 'releas') => TransferType::RELEASED,
+            str_contains($lower, 'promot') => TransferType::PROMOTION,
+            str_contains($lower, 'renew') => TransferType::CONTRACT_RENEWAL,
+            default => TransferType::PERMANENT,
+        };
+    }
+
+    protected function parseFeeEur(?string $raw): ?int
+    {
+        if (!$raw) {
+            return null;
+        }
+        $clean = strtoupper(str_replace([',', '€', ' '], '', $raw));
+        if (preg_match('/(\d+(?:\.\d+)?)M/', $clean, $m)) {
+            return (int) round((float) $m[1] * 1_000_000);
+        }
+        if (preg_match('/(\d+(?:\.\d+)?)K/', $clean, $m)) {
+            return (int) round((float) $m[1] * 1_000);
+        }
+        if (is_numeric($clean)) {
+            return (int) round((float) $clean);
+        }
+        return null;
     }
 }

@@ -189,6 +189,7 @@ Route::middleware('auth:api')->prefix('v1')->group(function () {
         Route::apiResource('pack-drop-rules', PackDropRuleController::class);
 
         Route::prefix('scraper')->group(function () {
+            Route::get('health', [AdminScraperController::class, 'health']);
             Route::get('config', [AdminScraperController::class, 'getConfig']);
             Route::post('run', [AdminScraperController::class, 'run']);
             Route::get('jobs', [AdminScraperController::class, 'listJobs']);

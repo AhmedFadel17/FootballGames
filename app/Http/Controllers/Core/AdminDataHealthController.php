@@ -10,6 +10,7 @@ use App\Services\DataHealth\DataHealthService;
 use App\Services\Scraper\ScraperExecutionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AdminDataHealthController extends Controller
 {
@@ -54,50 +55,104 @@ class AdminDataHealthController extends Controller
         $validated = $request->validate([
             'entity_type' => 'required|in:competition,team,player',
             'entity_id' => 'required|integer',
-            'target_data' => 'nullable|string|in:all,standings,squad,stats,transfers',
+            'target_data' => 'nullable|string|in:all,standings,squad,stats,transfers,metadata,honours',
+            'season_year' => 'nullable|integer|min:2000|max:2035',
         ]);
 
         $entityType = $validated['entity_type'];
         $entityId = $validated['entity_id'];
         $targetData = $validated['target_data'] ?? 'all';
+        $seasonYear = (int) ($validated['season_year'] ?? date('Y'));
 
-        $slug = null;
-        $scraperTarget = 'all';
+        $dispatchParams = [
+            'start_year' => $seasonYear,
+            'end_year' => $seasonYear,
+            'auto_format' => true,
+            'auto_sync' => true,
+        ];
+
+        $identifierLabel = '';
 
         switch ($entityType) {
             case 'competition':
                 $comp = Competition::findOrFail($entityId);
-                $slug = $comp->slug ?? strtolower(str_replace(' ', '_', $comp->name));
-                $scraperTarget = $targetData === 'all' ? 'standings' : $targetData;
+                $compSlug = $comp->slug ?? strtolower(str_replace(' ', '_', $comp->name));
+                $identifierLabel = $compSlug;
+
+                if (in_array($targetData, ['all', 'standings'], true)) {
+                    $dispatchParams['mode'] = 'specific';
+                    $dispatchParams['target_type'] = 'standings';
+                    $dispatchParams['competition'] = $compSlug;
+                    $dispatchParams['slug'] = $compSlug;
+                } elseif ($targetData === 'metadata') {
+                    $dispatchParams['mode'] = 'specific';
+                    $dispatchParams['target_type'] = 'competition';
+                    $dispatchParams['competition'] = $compSlug;
+                    $dispatchParams['slug'] = $compSlug;
+                } elseif ($targetData === 'squad') {
+                    $dispatchParams['mode'] = 'bulk';
+                    $dispatchParams['target_type'] = 'team';
+                    $dispatchParams['competition'] = $compSlug;
+                } else {
+                    throw ValidationException::withMessages([
+                        'target_data' => ["Target data '{$targetData}' is not supported for entity_type 'competition'."],
+                    ]);
+                }
                 break;
 
             case 'team':
                 $team = Team::findOrFail($entityId);
-                $slug = $team->slug ?? strtolower(str_replace(' ', '_', $team->name));
-                $scraperTarget = 'team';
+                $teamSlug = $team->slug ?? strtolower(str_replace(' ', '-', $team->name));
+                $identifierLabel = $teamSlug;
+
+                if ($targetData === 'honours') {
+                    $dispatchParams['mode'] = 'specific';
+                    $dispatchParams['target_type'] = 'team_honours';
+                    $dispatchParams['slug'] = $teamSlug;
+                } elseif (in_array($targetData, ['all', 'squad'], true)) {
+                    $dispatchParams['mode'] = 'specific';
+                    $dispatchParams['target_type'] = 'team';
+                    $dispatchParams['slug'] = $teamSlug;
+                    if ($team->current_competition_id) {
+                        $comp = Competition::find($team->current_competition_id);
+                        if ($comp && $comp->slug) {
+                            $dispatchParams['competition'] = $comp->slug;
+                        }
+                    }
+                } else {
+                    throw ValidationException::withMessages([
+                        'target_data' => ["Target data '{$targetData}' is not supported for entity_type 'team'."],
+                    ]);
+                }
                 break;
 
             case 'player':
                 $player = Player::findOrFail($entityId);
-                $slug = $player->slug ?? strtolower(str_replace(' ', '_', $player->name));
-                $scraperTarget = 'player';
+                $playerSlug = $player->slug ?? strtolower(str_replace(' ', '-', $player->name));
+                $identifierLabel = $playerSlug;
+
+                if ($targetData === 'transfers') {
+                    $dispatchParams['mode'] = 'specific';
+                    $dispatchParams['target_type'] = 'transfers';
+                    $dispatchParams['slug'] = $playerSlug;
+                } elseif (in_array($targetData, ['all', 'stats'], true)) {
+                    $dispatchParams['mode'] = 'specific';
+                    $dispatchParams['target_type'] = 'player';
+                    $dispatchParams['slug'] = $playerSlug;
+                } else {
+                    throw ValidationException::withMessages([
+                        'target_data' => ["Target data '{$targetData}' is not supported for entity_type 'player'."],
+                    ]);
+                }
                 break;
         }
 
-        // Dispatch scraping job with auto-sync enabled so DB gets updated directly
-        $job = $this->scraperService->dispatchJob([
-            'mode' => 'specific',
-            'target_type' => $scraperTarget,
-            'slug' => $slug,
-            'auto_format' => true,
-            'auto_sync' => true,
-        ]);
+        $job = $this->scraperService->dispatchJob($dispatchParams);
 
         return response()->json([
-            'message' => "Targeted update queued for {$entityType} #{$entityId} ({$slug}).",
+            'message' => "Targeted update queued for {$entityType} #{$entityId} ({$identifierLabel}).",
             'job' => $job,
             'status' => 202,
         ], 202);
     }
 }
-

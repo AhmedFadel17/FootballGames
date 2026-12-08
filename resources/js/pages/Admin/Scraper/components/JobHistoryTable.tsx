@@ -1,6 +1,6 @@
 import React from "react";
 import { ScrapingJobItem } from "@/store/apis";
-import { FaCheckCircle, FaExclamationTriangle, FaSpinner, FaHistory } from "react-icons/fa";
+import { FaCheckCircle, FaExclamationTriangle, FaSpinner, FaHistory, FaBan } from "react-icons/fa";
 
 interface Props {
   jobs: ScrapingJobItem[];
@@ -27,6 +27,12 @@ export const JobHistoryTable: React.FC<Props> = ({ jobs, onSelectJob, selectedJo
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
             <FaExclamationTriangle size={10} /> Failed
+          </span>
+        );
+      case "cancelled":
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <FaBan size={10} /> Cancelled
           </span>
         );
       default:
@@ -90,7 +96,10 @@ export const JobHistoryTable: React.FC<Props> = ({ jobs, onSelectJob, selectedJo
                     <td className="py-3 px-3 font-mono text-slate-300">{j.progress}%</td>
                     <td className="py-3 px-3 font-mono text-slate-300">{j.records_scraped}</td>
                     <td className="py-3 px-3 text-slate-400 whitespace-nowrap">
-                      {new Date(j.created_at).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}
+                      {new Date(j.created_at).toLocaleString([], {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <button

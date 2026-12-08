@@ -19,7 +19,9 @@ class ScrapingJob extends Model
         'status',
         'progress',
         'stage',
+        'process_pid',
         'records_scraped',
+        'sync_summary',
         'log_output',
         'error_message',
     ];
@@ -29,6 +31,8 @@ class ScrapingJob extends Model
         'auto_format' => 'boolean',
         'auto_sync' => 'boolean',
         'progress' => 'integer',
+        'process_pid' => 'integer',
         'records_scraped' => 'integer',
+        'sync_summary' => 'array',
     ];
 }
