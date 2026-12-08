@@ -1,3 +1,4 @@
+import { Navigate } from "react-router-dom";
 import { AppRoute } from "@/types/ui";
 
 import UserHome from "@/pages/Dashboard/Home";
@@ -43,7 +44,6 @@ import PackDropRulesPage from "@/pages/Admin/Packs/PackDropRules";
 import StorePage from "@/pages/User/Store";
 import MyTeamPage from "@/pages/User/MyTeam";
 import AppVersionPage from "@/pages/Admin/AppVersions";
-import AdminDataHealthPage from "@/pages/Admin/DataHealth";
 import AdminPushNotificationsPage from "@/pages/Admin/PushNotifications";
 
 // =============================
@@ -266,7 +266,7 @@ export const AppAdminRoutes: AppRoute[] = [
   {
     path: "/dashboard/admin/data-health",
     label: "Data Health & Sync",
-    element: <AdminDataHealthPage />,
+    element: <Navigate to="/dashboard/admin/scraper" replace />,
   },
   {
     path: "/dashboard/admin/notifications",

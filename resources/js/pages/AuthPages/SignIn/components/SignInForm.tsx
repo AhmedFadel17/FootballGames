@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "react-oidc-context";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import { GuestLogin } from "../../Shared/GuestLogin";
 import Label from "@/components/form/Label";
@@ -9,18 +8,11 @@ import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import toast from "react-hot-toast";
+import { useAppAuth } from "@/hooks/useAppAuth";
 
-/**
- * SignInForm
- *
- * Authentication is handled by a two-step PKCE flow:
- * 1. POST to /auth/login (backend session authentication) which sets the session cookie.
- * 2. On success, call auth.signinRedirect() to redirect to Passport's /oauth/authorize.
- *    Since the session is now active, Passport completes the flow automatically and
- *    redirects to /callback to exchange the authorization code for the tokens.
- */
 export default function SignInForm() {
-  const auth = useAuth();
+  const { login, isLoading } = useAppAuth();
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
   const schema = yup.object().shape({
@@ -36,28 +28,14 @@ export default function SignInForm() {
     resolver: yupResolver(schema),
   });
 
-  const onSubmit = async (data: any) => {
-    await toast.promise(
-      fetch("/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      }).then(async (res) => {
-        if (!res.ok) {
-          const err = await res.json();
-          throw err;
-        }
-        return res.json();
-      }),
-      {
-        loading: "Signing in...",
-        success: "Session authenticated! Redirecting to secure login...",
-        error: (err: any) => err?.message || "Invalid credentials",
-      }
-    ).then(() => {
-      // Trigger Passport's authorize redirect (silent/auto-approved since we have a session cookie now)
-      auth.signinRedirect();
+  const onSubmit = async (data: { email: string; password: string }) => {
+    const user = await toast.promise(login(data), {
+      loading: "Signing in...",
+      success: "Signed in successfully!",
+      error: (err: any) => err?.data?.message || err?.message || "Invalid credentials",
     });
+
+    navigate(user.role === "admin" ? "/dashboard/admin" : "/dashboard", { replace: true });
   };
 
   return (
@@ -145,10 +123,10 @@ export default function SignInForm() {
                 <div>
                   <button
                     type="submit"
-                    disabled={isSubmitting || auth.isLoading}
+                    disabled={isSubmitting || isLoading}
                     className="flex items-center justify-center w-full px-4 py-3 border text-sm font-medium text-secondary transition rounded-lg bg-primary uppercase shadow-theme-xs hover:bg-gray-100 hover:text-primary hover:border-primary disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {isSubmitting || auth.isLoading ? "Signing In..." : "Sign In"}
+                    {isSubmitting || isLoading ? "Signing In..." : "Sign In"}
                   </button>
                 </div>
               </div>

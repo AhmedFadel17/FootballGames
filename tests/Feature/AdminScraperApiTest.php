@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Services\Scraper\DataIngestionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
-use Laravel\Passport\Passport;
+use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -20,7 +20,7 @@ class AdminScraperApiTest extends TestCase
     public function it_returns_scraper_config_with_all_ecosystem_targets_and_modes()
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $response = $this->getJson('/api/v1/scraper/config');
 
@@ -48,7 +48,7 @@ class AdminScraperApiTest extends TestCase
     public function it_returns_runtime_health_diagnostics_for_admin()
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $response = $this->getJson('/api/v1/scraper/health');
 
@@ -76,7 +76,7 @@ class AdminScraperApiTest extends TestCase
         config(['scraper.project_path' => 'D:/NonExistentScraperPath_XYZ']);
 
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $response = $this->getJson('/api/v1/scraper/health');
 
@@ -92,7 +92,7 @@ class AdminScraperApiTest extends TestCase
         Queue::fake();
 
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $payload = [
             'mode' => 'specific',
@@ -124,7 +124,7 @@ class AdminScraperApiTest extends TestCase
         Queue::fake();
 
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $this->postJson('/api/v1/scraper/run', [
             'mode' => 'specific',
@@ -141,7 +141,7 @@ class AdminScraperApiTest extends TestCase
     public function it_allows_admin_to_fetch_job_status()
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $job = ScrapingJob::create([
             'job_uuid' => 'test-uuid-1234',
@@ -167,7 +167,7 @@ class AdminScraperApiTest extends TestCase
     public function it_allows_admin_to_cancel_job_and_skips_execution_for_cancelled_pending_jobs()
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $job = ScrapingJob::create([
             'job_uuid' => 'test-uuid-5678',
@@ -202,7 +202,7 @@ class AdminScraperApiTest extends TestCase
         Queue::fake();
 
         $admin = User::factory()->create(['role' => 'admin']);
-        Passport::actingAs($admin, ['*']);
+        Sanctum::actingAs($admin, ['access']);
 
         $response = $this->postJson('/api/v1/scraper/sync', ['target_type' => 'all']);
 
@@ -248,7 +248,7 @@ class AdminScraperApiTest extends TestCase
     public function it_denies_non_admin_from_accessing_scraper()
     {
         $user = User::factory()->create(['role' => 'user']);
-        Passport::actingAs($user, ['*']);
+        Sanctum::actingAs($user, ['access']);
 
         $this->getJson('/api/v1/scraper/config')->assertForbidden();
         $this->getJson('/api/v1/scraper/health')->assertForbidden();

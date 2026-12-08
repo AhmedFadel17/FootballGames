@@ -2,135 +2,91 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\LoginRequest;
-use App\Resources\Infra\UserResource;
-use App\Resources\Infra\UserProgressResource;
-use App\Traits\ApiResponses;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\UpgradeGuestRequest;
 use App\Models\User;
+use App\Resources\Infra\UserProgressResource;
+use App\Resources\Infra\UserResource;
+use App\Services\Auth\AuthService;
+use App\Traits\ApiResponses;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
     use ApiResponses;
-    /**
-     * Authenticate user session & return access token for mobile/web.
-     */
-    public function login(LoginRequest $request)
+
+    public function __construct(
+        private readonly AuthService $authService,
+    ) {}
+
+    public function login(LoginRequest $request): JsonResponse
     {
-        $request->authenticate();
+        $result = $this->authService->login($request);
 
-        $user = $request->user();
+        return response()->json($this->formatAuthPayload($result));
+    }
 
-        if ($request->hasSession()) {
-            $request->session()->regenerate();
-        }
+    public function register(RegisterRequest $request): JsonResponse
+    {
+        $result = $this->authService->register($request->validated(), $request);
 
-        $token = $user->createToken('auth_token')->accessToken;
+        return response()->json($this->formatAuthPayload($result), 201);
+    }
+
+    public function guestLogin(Request $request): JsonResponse
+    {
+        $result = $this->authService->guestLogin($request);
+
+        return response()->json($this->formatAuthPayload($result));
+    }
+
+    public function upgradeGuest(UpgradeGuestRequest $request): JsonResponse
+    {
+        $user = $this->authService->upgradeGuest($request->user(), $request->validated());
 
         return response()->json([
-            'message' => 'Authenticated successfully.',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'expires_in' => 3600,
+            'message' => 'Guest account upgraded successfully.',
             'user' => new UserResource($user),
         ]);
     }
 
-    /**
-     * Register a new user account and return access token.
-     */
-    public function register(RegisterRequest $request)
+    public function refresh(Request $request): JsonResponse
     {
-        $dto = $request->validated();
+        $result = $this->authService->refresh($request);
 
-        $user = User::create([
-            'first_name' => trim($dto['first_name']),
-            'last_name' => trim($dto['last_name']),
-            'username' => strtolower(trim($dto['username'])),
-            'email' => strtolower(trim($dto['email'])),
-            'password' => $dto['password'], // auto-hashed by cast
-            'role' => 'user',
-        ]);
-
-        $token = $user->createToken('auth_token')->accessToken;
-
-        return response()->json([
-            'message' => 'Account created successfully.',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'expires_in' => 3600,
-            'user' => new UserResource($user),
-        ], 201);
+        return response()->json($this->formatAuthPayload($result));
     }
 
-    /**
-     * Guest login — creates a temporary user and issues a Passport
-     * personal access token directly.
-     */
-    public function guestLogin()
+    public function logout(Request $request): JsonResponse
     {
-        $base = Str::lower(Str::random(6));
-        $username = 'guest_' . $base;
-        $email = $base . '@guest.local';
+        $this->authService->logout($request);
 
-        $guest = User::create([
-            'first_name' => 'Guest',
-            'last_name' => Str::upper(Str::random(4)),
-            'username' => $username,
-            'email' => $email,
-            'password' => Str::random(16), // auto-hashed by cast
-            'role' => 'guest',
-        ]);
-
-        // Issue a personal access token via Passport
-        $token = $guest->createToken('guest_token')->accessToken;
-
-        return response()->json([
-            'message' => 'Guest session initialized successfully.',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'expires_in' => 3600,
-            'user' => new UserResource($guest),
-        ]);
+        return response()->json(['message' => 'Logged out successfully.']);
     }
 
-    /**
-     * Logout – revoke all Passport tokens for the authenticated user.
-     */
-    public function logout(Request $request)
+    public function logoutAll(Request $request): JsonResponse
     {
-        if ($request->user()) {
-            $request->user()->tokens()->delete();
-        }
+        $this->authService->logoutAll($request);
 
-        if ($request->hasSession()) {
-            auth('web')->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-        }
-
-        $redirectUri = $request->query('post_logout_redirect_uri');
-
-        if ($redirectUri) {
-            return redirect()->away($redirectUri);
-        }
-
-        return response()->json(['message' => 'Logged out successfully']);
+        return response()->json(['message' => 'Logged out from all devices successfully.']);
     }
 
-    public function me(Request $request)
+    public function me(Request $request): JsonResponse
     {
-        $user = $request->user();
-        return $this->successResponse(new UserResource($user), 'User fetched successfully');
+        return $this->successResponse(
+            new UserResource($request->user()),
+            'User fetched successfully'
+        );
     }
-    public function myProgress(Request $request)
+
+    public function myProgress(Request $request): JsonResponse
     {
-        // Single DB Query: Fetches user along with next level required_xp
         $userWithNextLevel = User::query()
             ->where('users.id', $request->user()->id)
-            ->leftJoin('levels', 'levels.level', '=', \DB::raw('users.level + 1'))
+            ->leftJoin('levels', 'levels.level', '=', DB::raw('users.level + 1'))
             ->select([
                 'users.*',
                 'levels.required_xp as next_level_xp',
@@ -144,32 +100,23 @@ class AuthController extends Controller
     }
 
     /**
-     * OIDC-compatible UserInfo endpoint.
-     *
-     * Returns standard OIDC claims so that react-oidc-context / oidc-client-ts
-     * can populate auth.user.profile automatically when loadUserInfo is true.
-     *
-     * Passport 13 exposes this automatically at /oauth/userinfo, but we keep a
-     * custom endpoint so we can include app-specific claims (role, username, etc.)
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
      */
-    public function userinfo(Request $request)
+    private function formatAuthPayload(array $result): array
     {
-        $user = $request->user();
+        $payload = [
+            'message' => $result['message'],
+            'user' => new UserResource($result['user']),
+        ];
 
-        return response()->json([
-            // Standard OIDC claims
-            'sub' => (string) $user->id,
-            'name' => trim("{$user->first_name} {$user->last_name}"),
-            'given_name' => $user->first_name,
-            'family_name' => $user->last_name,
-            'email' => $user->email,
-            'email_verified' => !is_null($user->email_verified_at),
+        if (isset($result['access_token'])) {
+            $payload['access_token'] = $result['access_token'];
+            $payload['refresh_token'] = $result['refresh_token'] ?? null;
+            $payload['token_type'] = $result['token_type'] ?? 'Bearer';
+            $payload['expires_in'] = $result['expires_in'] ?? 3600;
+        }
 
-            // Custom claims — role, username, avatar
-            'role' => $user->role,
-            'username' => $user->username,
-            'picture' => $user->avatar,
-            'favorite_team' => $user->favorite_team,
-        ]);
+        return $payload;
     }
 }

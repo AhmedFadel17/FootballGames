@@ -6,8 +6,9 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -37,7 +38,14 @@ class Handler extends ExceptionHandler
                 ], 401);
             }
 
-            return redirect()->guest(route('login'));
+            return redirect()->guest('/login');
+        }
+
+        if ($exception instanceof TokenMismatchException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'CSRF token mismatch.',
+            ], 419);
         }
 
 
@@ -63,7 +71,7 @@ class Handler extends ExceptionHandler
         }
 
 
-        if ($exception instanceof HttpException) {
+        if ($exception instanceof HttpExceptionInterface) {
             return response()->json([
                 'success' => false,
                 'message' => $exception->getMessage() ?: 'HTTP Error'

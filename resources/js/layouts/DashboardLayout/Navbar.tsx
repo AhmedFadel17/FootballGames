@@ -1,7 +1,7 @@
-import { useGetMyProgressQuery, useGetUserProfileQuery } from "@/store/apis";
+import { useGetMyProgressQuery } from "@/store/apis";
 import { Menu, Transition } from "@headlessui/react";
 import { Fragment, useState, useEffect } from "react";
-import { useAuth } from "react-oidc-context";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 // import NotificationsDropdown from "@/components/ui/NotificationsDropdown";
 import { SidebarAdminRoutes, SidebarUserRoutes } from "@/routes/sidebar";
@@ -23,9 +23,7 @@ export default function DashboardNavbar({
     isAdmin: boolean;
 }) {
     const { t } = useTranslation();
-    const auth = useAuth();
-    const user = auth.user;
-    const profile = user?.profile;
+    const { user, logout } = useAppAuth();
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const { data: userProgressData } = useGetMyProgressQuery();
@@ -44,8 +42,9 @@ export default function DashboardNavbar({
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
-    const handleLogout = () => {
-        auth.signoutRedirect();
+    const handleLogout = async () => {
+        await logout();
+        navigate("/login", { replace: true });
     };
 
     const handleMenuClick = () => {
@@ -136,7 +135,7 @@ export default function DashboardNavbar({
                             <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-white/10 p-[2px] group-hover:border-primary/50 transition-all duration-300">
                                 <img
                                     src={
-                                        profile?.picture ||
+                                        user?.avatar ||
                                         "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
                                     }
                                     alt="Operator"
@@ -157,10 +156,10 @@ export default function DashboardNavbar({
                                 <div className="p-3 border-b border-gray-200 dark:border-white/5">
                                     <div className="flex flex-col">
                                         <span className="text-base capitalize text-gray-900 dark:text-white truncate">
-                                            {profile?.given_name}
+                                            {user?.first_name || user?.username}
                                         </span>
                                         <span className="text-sm text-gray-500 dark:text-white/40 truncate">
-                                            {profile?.email}
+                                            {user?.email}
                                         </span>
                                     </div>
                                 </div>

@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -31,34 +32,32 @@ class LoginRequest extends FormRequest
             'username' => ['nullable', 'string'],
             'login' => ['nullable', 'string'],
             'password' => ['required', 'string'],
+            'remember' => ['nullable', 'boolean'],
+            'device_id' => ['nullable', 'string', 'max:64'],
         ];
     }
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Verify credentials without coupling to session state (works for both stateful web and stateless mobile).
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function authenticate(): void
+    public function authenticateCredentials(): User
     {
         $this->ensureIsNotRateLimited();
 
-        $loginInput = $this->input('login') ?? $this->input('email') ?? $this->input('username');
+        $loginInput = trim((string) ($this->input('login') ?? $this->input('email') ?? $this->input('username') ?? ''));
 
-        if (! $loginInput) {
+        if ($loginInput === '') {
             throw ValidationException::withMessages([
                 'login' => 'An email or username is required.',
             ]);
         }
 
         $field = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $user = User::query()->where($field, strtolower($loginInput))->first();
 
-        $credentials = [
-            $field => $loginInput,
-            'password' => $this->input('password'),
-        ];
-
-        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
+        if (!$user || !Hash::check((string) $this->input('password'), (string) $user->password)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -67,6 +66,8 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        return $user;
     }
 
     /**

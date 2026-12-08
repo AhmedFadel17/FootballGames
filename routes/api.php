@@ -30,19 +30,24 @@ use Illuminate\Support\Facades\Route;
 
 
 // ─── WebSocket Broadcast Auth ─────────────────────────────────────────────────
-Route::get('/user', fn(\Illuminate\Http\Request $r) => $r->user())->middleware('auth:api');
-Broadcast::routes(['middleware' => ['auth:api']]);
+Route::get('/user', fn(\Illuminate\Http\Request $r) => $r->user())
+    ->middleware(['auth:sanctum', 'ability:access']);
+Broadcast::routes(['middleware' => ['auth:sanctum', 'ability:access']]);
 
 
-// ─── Public auth helpers (no token required) ─────────────────────────────────
-// Registration and guest login sit outside the OIDC flow:
-//   - Register creates the account; user then signs in via /oauth/authorize
-//   - Guest creates a temp user and returns a short-lived Passport token directly
+// ─── Public Auth Endpoints ───────────────────────────────────────────────────
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/guest', [AuthController::class, 'guestLogin']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth-register');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth-login');
+    Route::post('/guest', [AuthController::class, 'guestLogin'])->middleware('throttle:auth-guest');
 });
+
+// ─── Mobile Refresh Token Rotation (refresh ability only) ────────────────────
+Route::middleware(['auth:sanctum', 'ability:refresh', 'throttle:auth-refresh'])
+    ->prefix('auth')
+    ->group(function () {
+        Route::post('/refresh', [AuthController::class, 'refresh']);
+    });
 
 // ─── Public App Version Check & Client Telemetry ─────────────────────────────
 Route::prefix('app')->group(function () {
@@ -51,27 +56,18 @@ Route::prefix('app')->group(function () {
 Route::post('/telemetry/logs', [\App\Http\Controllers\Api\TelemetryLogController::class, 'ingest'])->middleware('throttle:60,1');
 
 
-
-// ─── Authenticated-only auth helpers ─────────────────────────────────────────
-// Login/register/token-refresh are handled by Passport's own OAuth endpoints:
-//   POST /oauth/token          — exchange code+verifier for access+refresh tokens
-//   GET  /oauth/authorize      — PKCE authorization endpoint
-//   POST /oauth/token/refresh  — refresh access token (done by oidc-client-ts automatically)
-//
-// We expose only session management + profile endpoints here.
-Route::middleware('auth:api')->prefix('auth')->group(function () {
+// ─── Authenticated Auth Endpoints (stateful cookie OR access token) ──────────
+Route::middleware(['auth:sanctum', 'ability:access'])->prefix('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/logout-all', [AuthController::class, 'logoutAll']);
+    Route::post('/upgrade-guest', [AuthController::class, 'upgradeGuest']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/my-progress', [AuthController::class, 'myProgress']);
-
-    // OIDC-compatible UserInfo endpoint — used by react-oidc-context (loadUserInfo: true)
-    // Returns standard OIDC claims + app-specific claims (role, username, etc.)
-    Route::get('/userinfo', [AuthController::class, 'userinfo']);
 });
 
 
 // ─── Authenticated API routes ─────────────────────────────────────────────────
-Route::middleware('auth:api')->prefix('v1')->group(function () {
+Route::middleware(['auth:sanctum', 'ability:access'])->prefix('v1')->group(function () {
 
     //-----------------------------All Authenticated User-----------------------------
     Route::middleware(['role:user,guest,admin'])->group(function () {

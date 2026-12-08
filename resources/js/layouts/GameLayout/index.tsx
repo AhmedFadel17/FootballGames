@@ -4,13 +4,10 @@ import { connectEcho } from "@/lib/echo";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { setOnlineUsers, userJoined, userLeft, startGame } from "@/store/slices/roomSlice";
 import { useWebRTC } from "@/hooks/useWebRTC";
-import { useAuth } from "react-oidc-context";
+import { useAppAuth } from "@/hooks/useAppAuth";
 export default function GameLayout() {
-    const auth = useAuth();
-    // Access token for Echo/WebSocket authentication
-    const token = auth.user?.access_token ?? localStorage.getItem("guest_access_token") ?? null;
-    // User ID — OIDC standard claim 'sub'
-    const userId = auth.user?.profile?.sub;
+    const { isAuthenticated, user } = useAppAuth();
+    const userId = user?.id ? String(user.id) : undefined;
     const { currentInstance, game } = useAppSelector((state) => state.room);
     const dispatch = useAppDispatch();
 
@@ -68,9 +65,9 @@ export default function GameLayout() {
         }
     }, [currentInstance?.status, initiateGameStart, isStarting]);
     useEffect(() => {
-        if (!token || !currentInstance?.id) return;
+        if (!isAuthenticated || !currentInstance?.id) return;
 
-        const echo = connectEcho(token);
+        const echo = connectEcho();
         const channelName = `room.${currentInstance.id}`;
 
         const presenceChannel = echo.join(channelName)
@@ -106,7 +103,7 @@ export default function GameLayout() {
             console.log("Cleanup: Leaving channel", channelName);
             echo.leave(channelName);
         };
-    }, [currentInstance?.id, token]);
+    }, [currentInstance?.id, isAuthenticated]);
 
 
 

@@ -5,16 +5,15 @@ import { useWebRTC } from "@/hooks/useWebRTC";
 import { useOutletContext } from "react-router-dom";
 import { resetGame } from "@/store/slices/games/geussThePlayerSlice";
 import { motion } from "framer-motion";
-import { useAuth } from "react-oidc-context";
+import { useAppAuth } from "@/hooks/useAppAuth";
 
 interface GuessThePlayerGridProps { }
 
 export default function GuessThePlayerGrid({ }: GuessThePlayerGridProps) {
   const { isActive, game, isFinished, result } = useAppSelector((s) => s.guessThePlayer);
   const { onlineUsers } = useAppSelector(state => state.room);
-  const auth = useAuth();
-  // User ID from OIDC profile (standard 'sub' claim)
-  const userId = auth.user?.profile?.sub;
+  const { user } = useAppAuth();
+  const userId = user?.id ? String(user.id) : undefined;
   const { channel } = useOutletContext<{ channel: any }>();
   const { startAudio, toggleMic } = useWebRTC(channel, userId);
   const dispatch = useAppDispatch();

@@ -6,22 +6,31 @@ use App\DTOs\Core\CompetitionDTO;
 use App\DTOs\Pagination\PaginationDTO;
 use App\Models\Core\Competition;
 use App\Models\Core\Team;
+use App\Services\DataHealth\EntityHealthCalculator;
 use App\Services\Pagination\IPaginationService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class CompetitionService implements ICompetitionService
 {
-    public function __construct(private IPaginationService $_paginationService)
-    {
+    public function __construct(
+        private IPaginationService $_paginationService,
+        private ?EntityHealthCalculator $_healthCalculator = null
+    ) {
+        $this->_healthCalculator ??= new EntityHealthCalculator();
     }
 
     public function getAll(PaginationDTO $dto): LengthAwarePaginator
     {
+        $query = $this->_healthCalculator->enrichCompetitionsQuery(
+            Competition::query()->with('country'),
+            $dto->filters['health_status'] ?? null
+        );
+
         return $this->_paginationService
-            ->for(Competition::query()->with('country'), $dto)
+            ->for($query, $dto)
             ->allowFilters(['country_id', 'type', 'tier', 'is_active'])
-            ->allowSorts(['id', 'name', 'abbr', 'country_id', 'popularity', 'api_id', 'type', 'tier', 'is_active'])
+            ->allowSorts(['id', 'name', 'abbr', 'country_id', 'popularity', 'api_id', 'type', 'tier', 'is_active', 'created_at'])
             ->searchable(['name', 'abbr'])
             ->paginate();
     }

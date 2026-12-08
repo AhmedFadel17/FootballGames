@@ -1,15 +1,28 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { User } from 'oidc-client-ts';
+
+export interface AuthUser {
+    id: number;
+    first_name: string;
+    last_name: string;
+    username: string;
+    email: string;
+    role: 'admin' | 'user' | 'guest' | string;
+    avatar?: string | null;
+    favorite_team?: string | null;
+    [key: string]: unknown;
+}
+
+export type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated';
 
 interface AuthState {
-    user: User | null;
-    token: string | null;
+    user: AuthUser | null;
+    status: AuthStatus;
     isAuthenticated: boolean;
 }
 
 const initialState: AuthState = {
     user: null,
-    token: null,
+    status: 'idle',
     isAuthenticated: false,
 };
 
@@ -17,18 +30,21 @@ const authSlice = createSlice({
     name: 'auth',
     initialState,
     reducers: {
-        setUser: (state, action: PayloadAction<User | null>) => {
+        setAuthLoading: (state) => {
+            state.status = 'loading';
+        },
+        setUser: (state, action: PayloadAction<AuthUser | null>) => {
             state.user = action.payload;
-            state.token = action.payload?.access_token || null;
             state.isAuthenticated = !!action.payload;
+            state.status = action.payload ? 'authenticated' : 'unauthenticated';
         },
         clearAuth: (state) => {
             state.user = null;
-            state.token = null;
             state.isAuthenticated = false;
+            state.status = 'unauthenticated';
         },
     },
 });
 
-export const { setUser, clearAuth } = authSlice.actions;
+export const { setAuthLoading, setUser, clearAuth } = authSlice.actions;
 export default authSlice.reducer;

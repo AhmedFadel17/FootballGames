@@ -1,17 +1,15 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from 'react-oidc-context';
+import { useAppAuth } from '@/hooks/useAppAuth';
 
 /**
  * AdminRoute
  *
- * Wraps routes that require the `admin` role.
- * The role is a custom claim on the Passport JWT, populated by
- * /api/auth/userinfo and loaded into auth.user.profile by oidc-client-ts.
+ * Wraps routes that require the `admin` role based on the server-hydrated Redux auth state.
  */
 const AdminRoute = () => {
-  const auth = useAuth();
+  const { isLoading, isAuthenticated, isAdmin } = useAppAuth();
 
-  if (auth.isLoading) {
+  if (isLoading) {
     return (
       <div className="bg-surface min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"></div>
@@ -19,11 +17,11 @@ const AdminRoute = () => {
     );
   }
 
-  // Role is stored as a plain string claim ("admin" | "user" | "guest")
-  const role = auth.user?.profile?.role as string | undefined;
-  const isAdmin = role === "admin";
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
 
-  if (!auth.isAuthenticated || !isAdmin) {
+  if (!isAdmin) {
     return <Navigate to="/dashboard" replace />;
   }
 

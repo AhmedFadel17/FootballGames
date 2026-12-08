@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
-import { Link, useNavigate } from "react-router";
-import { useAuth } from "react-oidc-context";
+import { useNavigate } from "react-router-dom";
+import { useAppAuth } from "@/hooks/useAppAuth";
 
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const auth = useAuth();
+  const { isAuthenticated, user, logout } = useAppAuth();
 
   function toggleDropdown() {
     setIsOpen(!isOpen);
@@ -18,21 +18,16 @@ export default function UserDropdown() {
     setIsOpen(false);
   }
 
-  if (!auth.isAuthenticated || !auth.user) {
+  if (!isAuthenticated || !user) {
     return null;
   }
 
-  const profile = auth.user.profile;
-  const username = profile["username"] as string | undefined;
-  const role = profile["role"] as string | undefined;
-  const email = profile.email;
-  const avatar = profile["picture"] as string | undefined;
+  const username = user.username;
+  const avatar = user.avatar ?? undefined;
 
-  const handleLogout = () => {
-    // Clear guest token if present
-    localStorage.removeItem("guest_access_token");
-    // Full OIDC signout — revokes Passport token + clears local session
-    auth.signoutRedirect();
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login", { replace: true });
   };
 
   return (

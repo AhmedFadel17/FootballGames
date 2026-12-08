@@ -32,6 +32,7 @@ class TeamFilterRequest extends BaseFilterRequest
             'current_competition_id' => 'nullable|integer',
             'api_id' => 'nullable|integer',
             'popularity' => 'nullable|integer',
+            'health_status' => 'nullable|in:up_to_date,needs_refresh,stale,missing',
         ];
     }
 }

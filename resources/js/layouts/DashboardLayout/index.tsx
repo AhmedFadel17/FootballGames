@@ -2,13 +2,11 @@ import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import DashboardNavbar from './Navbar'
-import { useAuth } from 'react-oidc-context';
+import { useAppAuth } from '@/hooks/useAppAuth';
 import Footer from './Footer';
 
 export default function DashboardLayout() {
-    const auth = useAuth();
-    const user = auth.user;
-    const isAdmin = user?.profile.role === "admin";
+    const { isAdmin } = useAppAuth();
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 

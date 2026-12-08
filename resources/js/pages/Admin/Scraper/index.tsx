@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -10,6 +11,7 @@ import {
   useRunScraperMutation,
   ScrapingJobItem,
 } from "@/store/apis";
+import { useGetDataHealthSummaryQuery } from "@/store/apis/admin/dataHealth.api";
 import { connectEcho } from "@/lib/echo";
 import { JobProgressCard } from "./components/JobProgressCard";
 import { SyncDatabasePanel } from "./components/SyncDatabasePanel";
@@ -40,6 +42,11 @@ export default function AdminScraperPage() {
     isLoading: isHealthLoading,
     refetch: refetchHealth,
   } = useGetScraperHealthQuery();
+  const {
+    data: dataHealthRes,
+    isLoading: isDataHealthLoading,
+    refetch: refetchDataHealth,
+  } = useGetDataHealthSummaryQuery();
   const { data: config } = useGetScraperConfigQuery();
   const { data: jobsResponse, refetch: refetchJobs } = useGetScraperJobsQuery(
     { page: 1 },
@@ -214,6 +221,8 @@ export default function AdminScraperPage() {
     return [];
   };
 
+  const dataHealthSummary = dataHealthRes?.data;
+
   const failingChecks = health
     ? Object.entries(health.checks).filter(([, check]) => !check.ok)
     : [];
@@ -221,29 +230,45 @@ export default function AdminScraperPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <PageMeta
-        title="Data Scraper Management | Admin"
-        description="Manage FootballDB BeSoccer scraping jobs, formatting pipelines, and PostgreSQL synchronization."
+        title="Scraper & Data Health Hub | Admin"
+        description="Monitor global football data health and orchestrate BeSoccer scraping, formatting, and PostgreSQL sync jobs."
       />
       <Breadcrumbs
         items={[
           { label: "Dashboard", path: "/dashboard/admin" },
-          { label: "Core" },
-          { label: "Data Scraper" },
+          { label: "Scraper & Data Health Hub" },
         ]}
       />
 
-      <PageHeader
-        chipText="DATA PIPELINE"
-        titlePrefix="BeSoccer"
-        gradientText="Data Scraper"
-        description="Extract, normalize, format, and sync full-ecosystem football data from BeSoccer directly into PostgreSQL."
-      />
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <PageHeader
+          chipText="DATA PIPELINE & HEALTH"
+          titlePrefix="Scraper &"
+          gradientText="Data Health Hub"
+          description="Monitor global database completeness, inspect runtime status, and orchestrate bulk or targeted BeSoccer scrapes."
+        />
+        <button
+          type="button"
+          onClick={() => {
+            refetchHealth();
+            refetchDataHealth();
+            refetchJobs();
+          }}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#171f33] hover:bg-[#222a3d] text-[#dae2fd] border border-white/[0.08] transition cursor-pointer shrink-0"
+        >
+          <FaSync
+            size={12}
+            className={isHealthLoading || isDataHealthLoading ? "animate-spin text-[#4cd7f6]" : "text-[#4cd7f6]"}
+          />
+          <span>Refresh Metrics</span>
+        </button>
+      </div>
 
       {/* Runtime Health Banner */}
       <div
         className={`rounded-2xl border p-4 backdrop-blur-xl transition ${
           isHealthLoading
-            ? "bg-slate-900/70 border-slate-700/60"
+            ? "bg-[#131b2e]/80 border-white/[0.06]"
             : health?.ready
             ? "bg-emerald-950/30 border-emerald-500/30"
             : "bg-rose-950/30 border-rose-500/40"
@@ -257,7 +282,7 @@ export default function AdminScraperPage() {
               <FaExclamationTriangle className="text-rose-400 text-lg shrink-0" />
             )}
             <div>
-              <div className="text-xs font-bold text-white">
+              <div className="text-xs font-bold text-[#dae2fd]">
                 {isHealthLoading
                   ? "Checking local FootballDB scraper runtime..."
                   : health?.ready
@@ -268,7 +293,7 @@ export default function AdminScraperPage() {
                 <div className="text-[11px] text-slate-300 mt-0.5">
                   {health.checks.python.version || health.checks.python.binary} •{" "}
                   {health.checks.registry.competitions_count ?? 0} competitions loaded • Queue:{" "}
-                  <span className="font-mono text-cyan-300">{health.checks.queue.connection}</span>
+                  <span className="font-mono text-[#4cd7f6]">{health.checks.queue.connection}</span>
                 </div>
               )}
             </div>
@@ -277,9 +302,9 @@ export default function AdminScraperPage() {
           <button
             type="button"
             onClick={() => refetchHealth()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#171f33] hover:bg-[#222a3d] text-slate-200 border border-white/[0.08] cursor-pointer"
           >
-            <FaSync size={10} /> Re-check Health
+            <FaSync size={10} /> Re-check Runtime
           </button>
         </div>
 
@@ -292,6 +317,107 @@ export default function AdminScraperPage() {
             ))}
           </ul>
         )}
+      </div>
+
+      {/* Global Data Health KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl bg-[#131b2e]/90 border border-white/[0.06] p-5 backdrop-blur-xl shadow-lg">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Overall Health
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">database</span>
+            </span>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold font-mono text-[#dae2fd]">
+              {dataHealthSummary?.overall_health_score ?? "--"}%
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-400">Completeness</span>
+          </div>
+          <div className="mt-3 w-full bg-[#060e20]/80 rounded-full h-2 overflow-hidden">
+            <div
+              className="h-2 rounded-full bg-gradient-to-r from-[#4cd7f6] to-emerald-400 transition-all duration-500"
+              style={{ width: `${dataHealthSummary?.overall_health_score ?? 0}%` }}
+            />
+          </div>
+        </div>
+
+        <Link
+          to="/dashboard/admin/competitions"
+          className="rounded-2xl bg-[#131b2e]/90 hover:bg-[#171f33] border border-white/[0.06] hover:border-[#4cd7f6]/30 p-5 backdrop-blur-xl shadow-lg transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-[#4cd7f6] transition">
+              Competitions
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-cyan-500/15 text-[#4cd7f6] flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">emoji_events</span>
+            </span>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold font-mono text-[#dae2fd]">
+              {dataHealthSummary?.competitions.total ?? 0}
+            </span>
+            <span className="text-[11px] text-slate-400">
+              ({dataHealthSummary?.competitions.with_standings ?? 0} with standings)
+            </span>
+          </div>
+          <p className="mt-2.5 text-[11px] text-[#4cd7f6] font-medium">
+            {dataHealthSummary?.competitions.coverage_percent ?? 0}% table coverage →
+          </p>
+        </Link>
+
+        <Link
+          to="/dashboard/admin/teams"
+          className="rounded-2xl bg-[#131b2e]/90 hover:bg-[#171f33] border border-white/[0.06] hover:border-purple-400/30 p-5 backdrop-blur-xl shadow-lg transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-[#ddb7ff] transition">
+              Clubs & Teams
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-purple-500/15 text-[#ddb7ff] flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">shield</span>
+            </span>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold font-mono text-[#dae2fd]">
+              {dataHealthSummary?.teams.total ?? 0}
+            </span>
+            <span className="text-[11px] text-slate-400">
+              ({dataHealthSummary?.teams.with_squads ?? 0} with squads)
+            </span>
+          </div>
+          <p className="mt-2.5 text-[11px] text-amber-400 font-medium">
+            {dataHealthSummary?.teams.stale_count ?? 0} clubs need refresh →
+          </p>
+        </Link>
+
+        <Link
+          to="/dashboard/admin/players"
+          className="rounded-2xl bg-[#131b2e]/90 hover:bg-[#171f33] border border-white/[0.06] hover:border-amber-400/30 p-5 backdrop-blur-xl shadow-lg transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-amber-300 transition">
+              Players
+            </span>
+            <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[18px]">groups</span>
+            </span>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold font-mono text-[#dae2fd]">
+              {dataHealthSummary?.players.total ?? 0}
+            </span>
+            <span className="text-[11px] text-slate-400">
+              ({dataHealthSummary?.players.complete_bio ?? 0} complete bio)
+            </span>
+          </div>
+          <p className="mt-2.5 text-[11px] text-slate-400 font-medium">
+            {dataHealthSummary?.players.coverage_percent ?? 0}% bio coverage →
+          </p>
+        </Link>
       </div>
 
       {/* Active Job Real-Time Card */}

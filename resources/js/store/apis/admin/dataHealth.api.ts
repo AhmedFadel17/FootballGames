@@ -1,5 +1,5 @@
 import { ApiResponse } from "@/types";
-import { mainApi } from "../mainApi";
+import { API_URL, mainApi } from "../mainApi";
 
 export interface DataHealthSummary {
     overall_health_score: number;
@@ -42,19 +42,27 @@ export interface CompetitionHealthItem {
 export const dataHealthApi = mainApi.injectEndpoints({
     endpoints: (builder) => ({
         getDataHealthSummary: builder.query<ApiResponse<DataHealthSummary>, void>({
-            query: () => "/data-health/summary",
+            query: () => `${API_URL}/data-health/summary`,
             providesTags: ["Competition", "Team", "Player"],
         }),
         getCompetitionsHealth: builder.query<ApiResponse<CompetitionHealthItem[]>, void>({
-            query: () => "/data-health/competitions",
+            query: () => `${API_URL}/data-health/competitions`,
             providesTags: ["Competition"],
         }),
         triggerTargetedUpdate: builder.mutation<
-            ApiResponse<any>,
-            { entity_type: 'competition' | 'team' | 'player'; entity_id: number; target_data?: string }
+            ApiResponse<any> & { job?: any },
+            {
+                entity_type: 'competition' | 'team' | 'player';
+                entity_id: number;
+                target_data?: string;
+                season_year?: number;
+                start_year?: number;
+                end_year?: number;
+                auto_sync?: boolean;
+            }
         >({
             query: (body) => ({
-                url: "/data-health/trigger-update",
+                url: `${API_URL}/data-health/trigger-update`,
                 method: "POST",
                 body,
             }),

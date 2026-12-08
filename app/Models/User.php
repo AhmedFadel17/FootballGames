@@ -10,10 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-use Laravel\Passport\Contracts\OAuthenticatable;
-use Laravel\Passport\HasApiTokens;
+use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements OAuthenticatable
+class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -74,13 +73,6 @@ class User extends Authenticatable implements OAuthenticatable
             'games_lost' => 'integer',
             'last_stamina_update' => 'datetime',
         ];
-    }
-
-    public function findForPassport(string $username): ?self
-    {
-        return $this->where('email', $username)
-            ->orWhere('username', $username)
-            ->first();
     }
 
     public function hasRole(string $role): bool

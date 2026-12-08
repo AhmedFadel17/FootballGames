@@ -56,19 +56,25 @@ class AdminDataHealthController extends Controller
             'entity_type' => 'required|in:competition,team,player',
             'entity_id' => 'required|integer',
             'target_data' => 'nullable|string|in:all,standings,squad,stats,transfers,metadata,honours',
-            'season_year' => 'nullable|integer|min:2000|max:2035',
+            'season_year' => 'nullable|integer|min:1950|max:2035',
+            'start_year' => 'nullable|integer|min:1950|max:2035',
+            'end_year' => 'nullable|integer|min:1950|max:2035|gte:start_year',
+            'auto_sync' => 'nullable|boolean',
         ]);
 
         $entityType = $validated['entity_type'];
         $entityId = $validated['entity_id'];
         $targetData = $validated['target_data'] ?? 'all';
-        $seasonYear = (int) ($validated['season_year'] ?? date('Y'));
+        $defaultYear = (int) ($validated['season_year'] ?? date('Y'));
+        $startYear = (int) ($validated['start_year'] ?? $defaultYear);
+        $endYear = (int) ($validated['end_year'] ?? $startYear);
+        $autoSync = array_key_exists('auto_sync', $validated) ? (bool) $validated['auto_sync'] : true;
 
         $dispatchParams = [
-            'start_year' => $seasonYear,
-            'end_year' => $seasonYear,
+            'start_year' => $startYear,
+            'end_year' => $endYear,
             'auto_format' => true,
-            'auto_sync' => true,
+            'auto_sync' => $autoSync,
         ];
 
         $identifierLabel = '';
@@ -79,11 +85,18 @@ class AdminDataHealthController extends Controller
                 $compSlug = $comp->slug ?? strtolower(str_replace(' ', '_', $comp->name));
                 $identifierLabel = $compSlug;
 
-                if (in_array($targetData, ['all', 'standings'], true)) {
-                    $dispatchParams['mode'] = 'specific';
+                if ($targetData === 'all') {
+                    $dispatchParams['mode'] = 'bulk';
+                    $dispatchParams['target_type'] = 'all';
+                    $dispatchParams['competition'] = $compSlug;
+                } elseif ($targetData === 'standings') {
+                    $isMultiYear = $startYear < $endYear;
+                    $dispatchParams['mode'] = $isMultiYear ? 'bulk' : 'specific';
                     $dispatchParams['target_type'] = 'standings';
                     $dispatchParams['competition'] = $compSlug;
-                    $dispatchParams['slug'] = $compSlug;
+                    if (!$isMultiYear) {
+                        $dispatchParams['slug'] = $compSlug;
+                    }
                 } elseif ($targetData === 'metadata') {
                     $dispatchParams['mode'] = 'specific';
                     $dispatchParams['target_type'] = 'competition';

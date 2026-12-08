@@ -21,6 +21,7 @@ class CompetitionFilterRequest extends BaseFilterRequest
             'type' => 'nullable|string|max:50',
             'tier' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
+            'health_status' => 'nullable|in:up_to_date,needs_refresh,stale,missing',
         ];
     }
 

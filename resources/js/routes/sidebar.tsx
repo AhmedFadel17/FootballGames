@@ -125,7 +125,7 @@ export const SidebarAdminRoutes: SidebarRoute[] = [
       },
       {
         path: "dashboard/admin/scraper",
-        label: "Data Scraper",
+        label: "Scraper & Health Hub",
         icon: <FaRobot size={18} />,
       },
     ]
@@ -188,11 +188,6 @@ export const SidebarAdminRoutes: SidebarRoute[] = [
     path: "/dashboard/admin/app-versions",
     label: "App Versions",
     icon: <FaMobileAlt size={18} />,
-  },
-  {
-    path: "/dashboard/admin/data-health",
-    label: "Data Health & Sync",
-    icon: <FaDatabase size={18} />,
   },
   {
     path: "/dashboard/admin/notifications",

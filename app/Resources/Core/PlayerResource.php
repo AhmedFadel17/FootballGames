@@ -1,13 +1,20 @@
 <?php
+
 namespace App\Resources\Core;
 
+use App\Services\DataHealth\EntityHealthCalculator;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class PlayerResource extends JsonResource
 {
     public function toArray($request): array
     {
-        return [
+        $hasHealthMetrics = array_key_exists('career_seasons_count', $this->resource->getAttributes());
+        $health = $hasHealthMetrics
+            ? (new EntityHealthCalculator())->playerHealth($this->resource)
+            : [];
+
+        return array_merge([
             'id' => $this->id,
             'name' => $this->name,
             'fullname' => $this->fullname,
@@ -32,6 +39,6 @@ class PlayerResource extends JsonResource
             'transfers' => $this->whenLoaded('transfers'),
             'career_season_stats' => $this->whenLoaded('careerSeasonStats'),
             'career_summaries' => $this->whenLoaded('careerSummaries'),
-        ];
+        ], $health);
     }
 }

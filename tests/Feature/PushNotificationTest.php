@@ -3,7 +3,7 @@
 use App\Models\User;
 use App\Models\UserDevice;
 use App\Services\Notification\FcmNotificationService;
-use Laravel\Passport\Passport;
+use Laravel\Sanctum\Sanctum;
 
 beforeEach(function () {
     //
@@ -11,7 +11,7 @@ beforeEach(function () {
 
 test('authenticated user can register an FCM device token', function () {
     $user = User::factory()->create(['role' => 'user']);
-    Passport::actingAs($user);
+    Sanctum::actingAs($user, ['access']);
 
     $response = $this->postJson('/api/v1/user/devices/fcm-token', [
         'fcm_token' => 'sample_fcm_token_12345',
@@ -34,7 +34,7 @@ test('authenticated user can register an FCM device token', function () {
 
 test('registering existing fcm token updates timestamp and keeps single record', function () {
     $user = User::factory()->create(['role' => 'user']);
-    Passport::actingAs($user);
+    Sanctum::actingAs($user, ['access']);
 
     $device = UserDevice::create([
         'user_id' => $user->id,
@@ -59,7 +59,7 @@ test('registering existing fcm token updates timestamp and keeps single record',
 
 test('user can deactivate an FCM token on logout', function () {
     $user = User::factory()->create(['role' => 'user']);
-    Passport::actingAs($user);
+    Sanctum::actingAs($user, ['access']);
 
     $device = UserDevice::create([
         'user_id' => $user->id,
@@ -104,7 +104,7 @@ test('admin can list registered devices and dispatch test notification', functio
         'is_active' => true,
     ]);
 
-    Passport::actingAs($admin);
+    Sanctum::actingAs($admin, ['access']);
 
     // List devices
     $listResponse = $this->getJson('/api/v1/notifications/devices');

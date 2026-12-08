@@ -1,20 +1,19 @@
 import PageMeta from "@/components/common/PageMeta";
 import AuthLayout from "./../AuthPageLayout";
 import SignInForm from "./components/SignInForm";
-import { useAuth } from "react-oidc-context";
+import { useAppAuth } from "@/hooks/useAppAuth";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 
 export default function SignIn() {
-
   const navigate = useNavigate();
-  const auth = useAuth();
+  const { isAuthenticated, isAdmin } = useAppAuth();
 
   useEffect(() => {
-    if (auth.isAuthenticated) {
-      navigate("/");
+    if (isAuthenticated) {
+      navigate(isAdmin ? "/dashboard/admin" : "/dashboard", { replace: true });
     }
-  }, [auth.isAuthenticated]);
+  }, [isAuthenticated, isAdmin, navigate]);
 
   return (
     <>

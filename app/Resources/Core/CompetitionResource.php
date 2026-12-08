@@ -2,13 +2,19 @@
 
 namespace App\Resources\Core;
 
+use App\Services\DataHealth\EntityHealthCalculator;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CompetitionResource extends JsonResource
 {
     public function toArray($request): array
     {
-        return [
+        $hasHealthMetrics = array_key_exists('seasons_count', $this->resource->getAttributes());
+        $health = $hasHealthMetrics
+            ? (new EntityHealthCalculator())->competitionHealth($this->resource)
+            : [];
+
+        return array_merge([
             'id' => $this->id,
             'name' => $this->name,
             'abbr' => $this->abbr,
@@ -22,6 +28,6 @@ class CompetitionResource extends JsonResource
             'slug' => $this->slug,
             'api_id' => $this->api_id,
             'country' => new CountryResource($this->whenLoaded('country')),
-        ];
+        ], $health);
     }
 }

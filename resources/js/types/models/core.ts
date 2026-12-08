@@ -1,6 +1,8 @@
 import { BaseEntity } from "../api";
 import { CompetitionType, PlayerPosition, PlayerPreferredFoot, PlayerSubPosition, TeamType } from "../enums";
 
+export type EntityHealthStatus = 'up_to_date' | 'needs_refresh' | 'stale' | 'missing';
+
 // Area types
 export interface Country extends BaseEntity {
     name: string;
@@ -39,6 +41,14 @@ export interface Competition extends BaseEntity {
     slug: string;
     api_id?: number;
     country?: Country;
+    health_score?: number;
+    health_status?: EntityHealthStatus;
+    seasons_count?: number;
+    min_season_year?: number | null;
+    max_season_year?: number | null;
+    teams_count?: number;
+    has_current_standings?: boolean;
+    last_synced_at?: string | null;
 }
 
 export interface Standing extends BaseEntity {
@@ -108,6 +118,12 @@ export interface Team extends BaseEntity {
     honors?: CompetitionSeason[];
     standings?: Standing[];
     manager_periods?: ManagerTeamPeriod[];
+    health_score?: number;
+    health_status?: EntityHealthStatus;
+    squad_count?: number;
+    has_manager?: boolean;
+    standings_seasons_count?: number;
+    last_synced_at?: string | null;
 }
 
 export interface PlayerTeamPeriod extends BaseEntity {
@@ -185,5 +201,10 @@ export interface Player extends BaseEntity {
     transfers?: Transfer[];
     career_season_stats?: PlayerSeasonStat[];
     career_summaries?: PlayerCareerSummary[];
+    health_score?: number;
+    health_status?: EntityHealthStatus;
+    career_seasons_count?: number;
+    transfers_count?: number;
+    last_synced_at?: string | null;
 }
 

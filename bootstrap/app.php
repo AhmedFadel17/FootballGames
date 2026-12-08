@@ -13,16 +13,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-
-        $middleware->validateCsrfTokens(except: [
-            'oauth/*',
-            'auth/login',
-        ]);
+        $middleware->statefulApi();
 
         $middleware->alias([
             'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
             'hmac' => \App\Http\Middleware\VerifyHmacSignatureMiddleware::class,
+            'abilities' => \Laravel\Sanctum\Http\Middleware\CheckAbilities::class,
+            'ability' => \Laravel\Sanctum\Http\Middleware\CheckForAnyAbility::class,
         ]);
 
         $middleware->web(append: [

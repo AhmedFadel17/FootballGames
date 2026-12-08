@@ -15,11 +15,8 @@ import authReducer from "./slices/authSlice";
 /**
  * Redux store.
  *
- * Auth state is no longer stored here — it is managed entirely by
- * react-oidc-context (oidc-client-ts) in localStorage.
- *
- * redux-persist is kept only if other slices need it in the future;
- * the auth whitelist has been removed.
+ * Auth state (`auth` slice) is hydrated from GET /api/auth/me via Sanctum
+ * HttpOnly session cookies — zero tokens are stored in Redux or localStorage.
  */
 const rootReducer = combineReducers({
     auth: authReducer,
@@ -29,21 +26,13 @@ const rootReducer = combineReducers({
     toplist: topListGameReducer,
     career: careerGameReducer,
     grid: gridGameReducer,
-    // adminTopList: adminTopListReducer,
-    // [api.reducerPath]: api.reducer,
     [mainApi.reducerPath]: mainApi.reducer,
 });
 
 export const store = configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware({
-            serializableCheck: {
-                ignoredActions: ['auth/setUser'],
-                ignoredPaths: ['auth.user'],
-            },
-        })
-            .concat(mainApi.middleware, rtkQueryErrorLogger),
+        getDefaultMiddleware().concat(mainApi.middleware, rtkQueryErrorLogger),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

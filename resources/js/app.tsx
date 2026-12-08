@@ -14,8 +14,6 @@ import { AppAdminRoutes, AppUserRoutes, GamesRoutes, MainRoutes } from "@/routes
 import { Toaster } from "react-hot-toast";
 import MainLayout from "@/layouts/MainLayout";
 import GameLayout from './layouts/GameLayout';
-import { useAuth } from "react-oidc-context";
-import AuthCallback from "@/pages/Auth/Callback";
 import AdminRoute from './components/guards/AdminRoute';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import DashboardLayout from '@/layouts/DashboardLayout';
@@ -66,7 +64,6 @@ export default function App() {
           {/* Auth pages — shown when the user is not yet authenticated */}
           <Route path="/login" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
-          <Route path="/auth/callback" element={<AuthCallback />} />
 
           {/* Fallback */}
           <Route path="*" element={<NotFound />} />

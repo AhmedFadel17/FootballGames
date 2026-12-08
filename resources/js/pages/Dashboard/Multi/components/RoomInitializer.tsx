@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { resetRoom } from "@/store/slices/roomSlice";
 import { useNavigate, useOutletContext } from "react-router-dom";
 // import { useLazyGetDataQuery } from "@/services/api";
-import { useAuth } from "react-oidc-context";
+import { useAppAuth } from "@/hooks/useAppAuth";
 
 export default function RoomInitializer() {
     const dispatch = useAppDispatch();
@@ -14,9 +14,8 @@ export default function RoomInitializer() {
     const { isStarting } = useOutletContext<{ isStarting: boolean }>();
 
     const { game, currentInstance, onlineUsers } = useAppSelector(state => state.room);
-    const auth = useAuth();
-    // User ID from OIDC profile (standard 'sub' claim)
-    const userId = auth.user?.profile?.sub;
+    const { user } = useAppAuth();
+    const userId = user?.id;
     const [triggerFetchGame] = useLazyGetDataQuery();
 
     const [countdown, setCountdown] = useState<number | null>(null);

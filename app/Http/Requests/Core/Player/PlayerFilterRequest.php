@@ -41,6 +41,7 @@ class PlayerFilterRequest extends BaseFilterRequest
             'market_value' => ['nullable', 'integer', 'min:0'],
             'rating' => ['nullable', 'integer', 'min:0', 'max:100'],
             'popularity' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'health_status' => ['nullable', 'in:up_to_date,needs_refresh,stale,missing'],
         ];
     }
 }

@@ -1,224 +1,231 @@
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
+import HealthScoreBadge from "@/components/ui/Badges/HealthScoreBadge";
+import CoverageMetricCell from "@/components/ui/Tables/CoverageMetricCell";
 import { Competition, CompetitionType } from "@/types";
 import { Link } from "react-router-dom";
 
+const formatCompetitionType = (type?: CompetitionType) => {
+    if (type == null || !CompetitionType[type]) return "Unknown";
+    return String(CompetitionType[type])
+        .replace(/_/g, " ")
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+};
 
 export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     {
         key: "name",
-        header: "Name",
+        header: "Competition",
+        label: "Competition",
         align: "left",
         sortable: true,
-        render: (competition) => <Link to={`/dashboard/admin/competitions/${competition.id}`} className="font-medium text-white/80">{competition.name}</Link>,
-        editRender: (competition, onChange) => (
-            <input
-                type="text"
-                value={competition.name || ''}
-                onChange={(e) => onChange({ name: e.target.value })}
-                placeholder="competition Name"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
-            />
+        locked: true,
+        render: (comp) => (
+            <div className="flex items-center gap-3 min-w-[210px]">
+                <div className="w-10 h-10 rounded-xl bg-[#060e20]/70 border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden p-1.5">
+                    {comp.img_src ? (
+                        <img
+                            src={comp.img_src}
+                            alt={comp.name}
+                            className="w-full h-full object-contain"
+                        />
+                    ) : (
+                        <span className="material-symbols-outlined text-slate-500 text-lg">
+                            emoji_events
+                        </span>
+                    )}
+                </div>
+                <div className="min-w-0">
+                    <Link
+                        to={`/dashboard/admin/competitions/${comp.id}`}
+                        className="font-bold text-[#dae2fd] hover:text-[#4cd7f6] transition-colors block truncate text-xs"
+                    >
+                        {comp.name}
+                    </Link>
+                    <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-400">
+                        {comp.country?.img_src && (
+                            <img
+                                src={comp.country.img_src}
+                                alt={comp.country.name}
+                                className="w-4 h-2.5 object-cover rounded-[2px] shrink-0"
+                            />
+                        )}
+                        <span className="truncate">
+                            {comp.country?.name || "International"}
+                        </span>
+                        {comp.abbr && (
+                            <>
+                                <span className="text-slate-600">·</span>
+                                <span className="font-mono text-[10px] uppercase text-slate-300">
+                                    {comp.abbr}
+                                </span>
+                            </>
+                        )}
+                    </div>
+                </div>
+            </div>
         ),
     },
     {
-        key: "abbr",
-        header: "Abbr.",
+        key: "type",
+        header: "Type & Tier",
+        label: "Type & Tier",
         align: "left",
         sortable: true,
-        render: (competition) => <span className="font-medium text-white/80">{competition.abbr}</span>,
-        editRender: (competition, onChange) => (
-            <input
-                type="text"
-                value={competition.abbr || ''}
-                onChange={(e) => onChange({ abbr: e.target.value })}
-                placeholder="Abbreviation"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
-            />
+        render: (comp) => (
+            <div className="flex flex-col items-start gap-1">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-200 whitespace-nowrap">
+                    <span className="material-symbols-outlined text-[14px] text-[#ddb7ff]">
+                        emoji_events
+                    </span>
+                    {formatCompetitionType(comp.type)}
+                </span>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#222a3d] text-[#4cd7f6] border border-[#4cd7f6]/20">
+                    Tier {comp.tier ?? "-"}
+                </span>
+            </div>
         ),
     },
     {
-        key: "img_src",
-        header: "Logo",
+        key: "coverage",
+        header: "Coverage",
+        label: "Coverage",
         align: "left",
-        sortable: true,
-        render: (competition) => <img src={competition.img_src} alt={competition.name} className="w-10 h-10" />,
-        editRender: (competition, onChange) => (
-            <input
-                type="text"
-                value={competition.img_src || ''}
-                onChange={(e) => onChange({ img_src: e.target.value })}
-                placeholder="Logo"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
-            />
-        ),
+        render: (comp) => {
+            const seasons = comp.seasons_count ?? 0;
+            const range =
+                seasons > 0 && comp.min_season_year && comp.max_season_year
+                    ? ` (${comp.min_season_year}–${comp.max_season_year})`
+                    : "";
+            return (
+                <CoverageMetricCell
+                    items={[
+                        {
+                            icon: "calendar_month",
+                            label: seasons > 0 ? `${seasons} yrs${range}` : "No seasons scraped",
+                            accent: seasons > 0 ? "cyan" : "muted",
+                        },
+                        {
+                            icon: "shield",
+                            label: `${comp.teams_count ?? 0} teams`,
+                            accent: (comp.teams_count ?? 0) > 0 ? "purple" : "muted",
+                        },
+                    ]}
+                />
+            );
+        },
     },
     {
-        key: "tier",
-        header: "Tier",
+        key: "health",
+        header: "Health",
+        label: "Health",
         align: "left",
-        sortable: true,
-        render: (competition) => <span className="font-medium text-white/80">{competition.tier}</span>,
-        editRender: (competition, onChange) => (
-            <input
-                type="number"
-                value={competition.tier || ''}
-                onChange={(e) => onChange({ tier: Number(e.target.value) })}
-                placeholder="Tier"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
+        render: (comp) => (
+            <HealthScoreBadge
+                score={comp.health_score}
+                status={comp.health_status}
+                lastSyncedAt={comp.last_synced_at}
             />
         ),
     },
     {
         key: "popularity",
-        header: "Pop.",
-        align: "left",
+        header: "Popularity",
+        label: "Popularity",
+        align: "center",
         sortable: true,
-        render: (competition) => <span className="font-medium text-white/80">{competition.popularity}</span>,
-        editRender: (competition, onChange) => (
-            <input
-                type="number"
-                value={competition.popularity || ''}
-                onChange={(e) => onChange({ popularity: Number(e.target.value) })}
-                placeholder="Popularity"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
-            />
-        ),
-    },
-    {
-        key: "type",
-        header: "Type",
-        align: "left",
-        sortable: true,
-        render: (competition) => (
-            <span className="font-medium text-white/80">
-                {competition.type != null && CompetitionType[competition.type]
-                    ? CompetitionType[competition.type]
-                    : 'N/A'}
-            </span>
-        ), editRender: (competition, onChange) => (
-            <select
-                value={competition.type || ''}
-                onChange={(e) => onChange({ type: Number(e.target.value) })}
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors [&>option]:bg-gray-900 [&>option]:text-white"
-            >
-                <option value="" disabled>
-                    Select Type
-                </option>
-
-                {Object.entries(CompetitionType)
-                    .filter(([key]) => isNaN(Number(key)))
-                    .map(([key, value]) => (
-                        <option key={value} value={value}>
-                            {key}
-                        </option>
-                    ))}
-            </select>
+        defaultHidden: true,
+        render: (comp) => (
+            <span className="font-mono text-xs text-slate-300">{comp.popularity ?? 0}</span>
         ),
     },
     {
         key: "founded_year",
-        header: "F.Y.",
-        align: "left",
+        header: "Founded",
+        label: "Founded Year",
+        align: "center",
         sortable: true,
-        render: (competition) => <span className="font-medium text-white/80">{competition.founded_year}</span>,
-        editRender: (competition, onChange) => (
-            <input
-                type="number"
-                value={competition.founded_year || ''}
-                onChange={(e) => onChange({ founded_year: Number(e.target.value) })}
-                placeholder="Founded Year"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
-            />
+        defaultHidden: true,
+        render: (comp) => (
+            <span className="font-mono text-xs text-slate-300">{comp.founded_year || "—"}</span>
         ),
     },
     {
         key: "slug",
         header: "Slug",
+        label: "Slug",
         align: "left",
         sortable: true,
-        render: (competition) => <span className="font-medium text-white/80">{competition.slug}</span>,
-        editRender: (competition, onChange) => (
-            <input
-                type="text"
-                value={competition.slug || ''}
-                onChange={(e) => onChange({ slug: e.target.value })}
-                placeholder="Slug"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
-            />
+        defaultHidden: true,
+        render: (comp) => (
+            <span className="font-mono text-[11px] text-slate-400">{comp.slug || "—"}</span>
         ),
     },
     {
         key: "api_id",
         header: "API ID",
-        align: "left",
+        label: "API ID",
+        align: "center",
         sortable: true,
-        render: (competition) => <span className="font-medium text-white/80">{competition.api_id}</span>,
-        editRender: (competition, onChange) => (
-            <input
-                type="number"
-                value={competition.api_id || ''}
-                onChange={(e) => onChange({ api_id: Number(e.target.value) })}
-                placeholder="API ID"
-                className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
-            />
+        defaultHidden: true,
+        render: (comp) => (
+            <span className="font-mono text-[11px] text-slate-400">{comp.api_id ?? "—"}</span>
         ),
     },
-
     {
         key: "is_active",
         header: "Status",
+        label: "Active Status",
         align: "left",
         sortable: true,
-        render: (competition) => (
+        defaultHidden: true,
+        render: (comp) => (
             <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${competition.is_active
-                    ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
-                    : "bg-white/5 text-white/40 border-white/10"
-                    }`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                    comp.is_active
+                        ? "bg-cyan-500/15 text-[#4cd7f6] border-cyan-500/30"
+                        : "bg-white/5 text-slate-400 border-white/10"
+                }`}
             >
                 <span
-                    className={`h-1.5 w-1.5 rounded-full ${competition.is_active ? "bg-cyan-400 animate-pulse" : "bg-white/30"
-                        }`}
+                    className={`h-1.5 w-1.5 rounded-full ${
+                        comp.is_active ? "bg-[#4cd7f6]" : "bg-slate-500"
+                    }`}
                 />
-                {competition.is_active ? "Active" : "Inactive"}
+                {comp.is_active ? "Active" : "Inactive"}
             </span>
         ),
-        editRender: (competition, onChange) => (
-            <div className="flex items-center gap-3 py-1">
-                <button
-                    type="button"
-                    role="switch"
-                    aria-checked={Boolean(competition.is_active)}
-                    onClick={() => onChange({ is_active: !competition.is_active })}
-                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-cyan-500/50 ${competition.is_active ? "bg-cyan-500" : "bg-white/10"
-                        }`}
-                >
-                    <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${competition.is_active ? "translate-x-5" : "translate-x-0"
-                            }`}
-                    />
-                </button>
-                <span className="text-xs text-white/70 font-medium">
-                    {competition.is_active ? "Active" : "Inactive"}
-                </span>
-            </div>
-        ),
-    }
+    },
 ];
 
-export const getCompetitionTableActions = (
-    onDelete: (competition: Competition) => void
-): TableAction<Competition>[] => [
-        {
-            label: "Edit",
-            icon: "edit",
-            isEditAction: true,
-            className: "text-primary-600 dark:text-primary-300",
-        },
-        {
-            label: "Delete",
-            icon: "delete",
-            onClick: onDelete,
-            className: "text-red-500",
-        },
-    ];
+export const getCompetitionTableActions = (handlers: {
+    onScrape: (competition: Competition) => void;
+    onEdit: (competition: Competition) => void;
+    onView: (competition: Competition) => void;
+    onDelete: (competition: Competition) => void;
+}): TableAction<Competition>[] => [
+    {
+        label: "Scrape / Update",
+        icon: "sync",
+        variant: "accent",
+        onClick: handlers.onScrape,
+    },
+    {
+        label: "Edit",
+        icon: "edit",
+        variant: "primary",
+        onClick: handlers.onEdit,
+    },
+    {
+        label: "View Details",
+        icon: "visibility",
+        variant: "secondary",
+        onClick: handlers.onView,
+    },
+    {
+        label: "Delete",
+        icon: "delete",
+        variant: "danger",
+        onClick: handlers.onDelete,
+    },
+];

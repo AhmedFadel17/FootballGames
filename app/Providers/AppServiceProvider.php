@@ -87,7 +87,6 @@ use App\Listeners\Reverb\ReverbRoomLestiner;
 use Illuminate\Support\Facades\Event;
 use Laravel\Reverb\Events\ChannelRemoved;
 use Laravel\Reverb\Events\MessageReceived;
-use Laravel\Passport\Passport;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -158,38 +157,28 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
-        Passport::tokensCan([
-            'openid' => 'Standard OpenID Connect identification',
-            'profile' => 'Access basic user profile',
-            'email' => 'Access user email address',
-        ]);
-
-        Passport::defaultScopes([
-            'openid',
-            'profile',
-            'email',
-        ]);
-        Passport::enablePasswordGrant();
-        // Use custom client model to skip consent prompt for first-party clients
-        Passport::useClientModel(\App\Models\PassportClient::class);
-
-        // Register default authorization view required by Passport 13+
-        Passport::authorizationView(function ($request, $client, $scopes, $authRequest) {
-            return view('passport::authorize', [
-                'request' => $request,
-                'client' => $client,
-                'scopes' => $scopes,
-                'authRequest' => $authRequest,
-            ]);
-        });
-
-        // Passport OAuth 2.0 token lifetimes
-        Passport::tokensExpireIn(now()->addHours(1));
-        Passport::refreshTokensExpireIn(now()->addDays(30));
-        Passport::personalAccessTokensExpireIn(now()->addMonths(6));
 
         RateLimiter::for('api', function ($request) {
             return Limit::perMinute(60)->by(
+                optional($request->user())->id ?: $request->ip()
+            );
+        });
+
+        RateLimiter::for('auth-login', function ($request) {
+            $login = strtolower((string) ($request->input('login') ?? $request->input('email') ?? $request->input('username') ?? ''));
+            return Limit::perMinute(10)->by($login . '|' . $request->ip());
+        });
+
+        RateLimiter::for('auth-register', function ($request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('auth-guest', function ($request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('auth-refresh', function ($request) {
+            return Limit::perMinute(20)->by(
                 optional($request->user())->id ?: $request->ip()
             );
         });

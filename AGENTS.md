@@ -307,11 +307,13 @@ Commented-out (currently disabled):
 
 ## 8. Authentication System
 
-- **Laravel Sanctum** token-based authentication
-- **Roles**: `admin` | `user` | `guest`
-- **Role middleware**: applied as `role:admin` or `role:user,guest` per route group
-- **Refresh tokens**: stored in `users.refresh_token`; rotated on each refresh call
-- Frontend stores the access token in Redux; refresh token in an HttpOnly cookie
+- **Laravel Sanctum** (`auth:sanctum`) unified across Web SPA, Flutter mobile app, and Reverb WebSockets (`/api/broadcasting/auth`)
+- **Web SPA (Admin, User, Guest)**: Stateful HttpOnly session cookies + CSRF (`X-XSRF-TOKEN` via `/sanctum/csrf-cookie`); zero tokens stored in `localStorage`. Redux `authSlice` is hydrated on startup via `GET /api/auth/me`.
+- **Mobile (Flutter)**: Short-lived Bearer access token (`ability:access`, 60m) + single-use rotated refresh token (`ability:refresh`, 30d) stored in `FlutterSecureStorage`, refreshed automatically via `POST /api/auth/refresh`.
+- **Roles**: `admin` | `user` | `guest` enforced by null-safe `RoleMiddleware` (401 unauthenticated / 403 unauthorized).
+- **Services**: `App\Services\Auth\AuthService`, `TokenService`, and `RoomAuthorizationService` (verifies `GameEntry` room membership for Reverb `room.{id}` channels, future in-game text chat, and voice chat).
+- **Guest upgrade**: Authenticated guests can upgrade in place via `POST /api/auth/upgrade-guest` while preserving their user ID and progress.
+- **Logout**: `POST /api/auth/logout` is device-scoped; `POST /api/auth/logout-all` revokes all devices.
 
 ---
 

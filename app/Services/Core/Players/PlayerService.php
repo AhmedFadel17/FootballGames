@@ -8,6 +8,7 @@ use App\Models\Core\Manager;
 use App\Models\Core\Player;
 use App\Models\Core\PlayerTeamPeriod;
 use App\Models\Core\Team;
+use App\Services\DataHealth\EntityHealthCalculator;
 use App\Services\Pagination\IPaginationService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,16 +16,24 @@ use Illuminate\Support\Facades\DB;
 
 class PlayerService implements IPlayerService
 {
-    public function __construct(private IPaginationService $_paginationService)
-    {
+    public function __construct(
+        private IPaginationService $_paginationService,
+        private ?EntityHealthCalculator $_healthCalculator = null
+    ) {
+        $this->_healthCalculator ??= new EntityHealthCalculator();
     }
 
     public function getAll(PaginationDTO $dto): LengthAwarePaginator
     {
+        $query = $this->_healthCalculator->enrichPlayersQuery(
+            Player::query()->with(['country', 'currentTeam']),
+            $dto->filters['health_status'] ?? null
+        );
+
         return $this->_paginationService
-            ->for(Player::query()->with(['country', 'currentTeam']), $dto)
+            ->for($query, $dto)
             ->allowFilters(['country_id', 'current_team_id', 'popularity', 'date_of_birth', 'position', 'name', 'fullname', 'height_cm', 'weight_kg', 'market_value', 'preferred_foot', 'rating'])
-            ->allowSorts(['id', 'name', 'country_id', 'current_team_id', 'popularity', 'date_of_birth', 'position', 'name', 'fullname', 'height_cm', 'weight_kg', 'market_value', 'preferred_foot', 'rating'])
+            ->allowSorts(['id', 'name', 'country_id', 'current_team_id', 'popularity', 'date_of_birth', 'position', 'fullname', 'height_cm', 'weight_kg', 'market_value', 'preferred_foot', 'rating', 'created_at'])
             ->searchable(['name', 'fullname'])
             ->paginate();
     }

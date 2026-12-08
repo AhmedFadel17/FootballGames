@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavbarRoutes } from '@/routes/navbar'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import Button from '@/components/ui/Buttons/Button'
-import { useAuth } from 'react-oidc-context'
+import { useAppAuth } from '@/hooks/useAppAuth'
 import { showToast } from "@/utils/toast"
 import { NavbarUserMenu } from '../Shared/NavbarUserMenu'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,7 @@ import ThemeToggleButton from '@/components/common/ThemeToggleButton'
 
 export default function TopNavBar() {
   const { t } = useTranslation();
-  const auth = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAppAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
@@ -20,30 +20,21 @@ export default function TopNavBar() {
   const appName = import.meta.env.VITE_APP_NAME;
 
   const handleDashboard = () => {
-    const role = auth.user?.profile?.role as string | undefined;
-    role === "admin" ? navigate("/dashboard/admin", { replace: true }) : navigate("/dashboard", { replace: true });
+    isAdmin ? navigate("/dashboard/admin", { replace: true }) : navigate("/dashboard", { replace: true });
   }
 
-  const handleLogin = async () => {
-    try {
-      await auth.signinRedirect();
-    } catch (error) {
-      console.error("Redirect execution error:", error);
-      showToast.error("Login redirect failed", "Check browser console for details.");
-    }
+  const handleLogin = () => {
+    navigate("/login");
   };
 
-  const handleRegister = async () => {
-    try {
-      await auth.signinRedirect({ extraQueryParams: { prompt: 'register' } })
-    } catch (error: any) {
-      showToast.error("Register redirect failed", "Something went wrong while registering. Please try again.")
-    }
+  const handleRegister = () => {
+    navigate("/signup");
   }
 
   const handleLogout = async () => {
     try {
-      await auth.signoutRedirect()
+      await logout();
+      navigate("/login", { replace: true });
     } catch (error: any) {
       showToast.error("Logout failed", "Something went wrong while logging out. Please try again.")
     }
@@ -142,8 +133,8 @@ export default function TopNavBar() {
         <ThemeToggleButton />
         <LanguageSwitcher />
 
-        {auth.isAuthenticated ? (
-          <NavbarUserMenu user={auth.user?.profile as any} onLogout={handleLogout} />
+        {isAuthenticated ? (
+          <NavbarUserMenu user={user as any} onLogout={handleLogout} />
         ) : (
           <>
             <button
@@ -240,7 +231,7 @@ export default function TopNavBar() {
           <hr className="border-white/10" />
 
           <div className="flex flex-col gap-3">
-            {auth.isAuthenticated ? (
+            {isAuthenticated ? (
               <>
                 <Button variant="outline" className="w-full" onClick={() => { handleDashboard(); setIsOpen(false); }}>
                   {t('common.dashboard')}

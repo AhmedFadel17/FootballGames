@@ -1,44 +1,26 @@
-
 import { FaUserSecret } from "react-icons/fa";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { useAppAuth } from "@/hooks/useAppAuth";
 
 /**
  * GuestLogin
  *
- * Guest login is kept as a non-OIDC path — it calls /api/auth/guest
- * directly and stores the Passport token in localStorage so the
- * customBaseQuery can pick it up the same way as a full OIDC session.
- *
- * NOTE: This is a simplified flow for guests. They won't have a full
- * OIDC session (no silent renew), but the access token will work for
- * all user-role API endpoints until the user closes the browser or
- * the token expires (1 hour).
+ * Initializes a rate-limited Sanctum cookie session for a temporary guest user.
+ * Zero tokens are stored in localStorage.
  */
 export const GuestLogin = () => {
     const navigate = useNavigate();
+    const { loginAsGuest } = useAppAuth();
 
     const handleGuestLogin = async () => {
-        await toast.promise(
-            fetch("/api/auth/guest", { method: "POST", headers: { "Content-Type": "application/json" } })
-                .then(async (res) => {
-                    if (!res.ok) throw new Error("Guest login failed");
-                    return res.json();
-                }),
-            {
-                loading: "Joining as guest...",
-                success: "Welcome, Guest!",
-                error: "Guest login failed",
-            }
-        ).then((data: any) => {
-            // Store token in the same key format used by oidc-client-ts
-            // so customBaseQuery can read it consistently.
-            // Guest tokens are stored separately under a known key.
-            if (data?.access_token) {
-                localStorage.setItem("guest_access_token", data.access_token);
-            }
-            navigate("/dashboard");
+        await toast.promise(loginAsGuest(), {
+            loading: "Joining as guest...",
+            success: "Welcome, Guest!",
+            error: (err: any) => err?.data?.message || "Guest login failed",
         });
+
+        navigate("/dashboard", { replace: true });
     };
 
     return (

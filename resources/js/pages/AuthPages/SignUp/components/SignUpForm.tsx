@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import Label from "@/components/form/Label";
 import Input from "@/components/form/input/InputField";
@@ -8,10 +8,12 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import toast from "react-hot-toast";
 import { GuestLogin } from "../../Shared/GuestLogin";
+import { useAppAuth } from "@/hooks/useAppAuth";
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const { register: registerAccount } = useAppAuth();
 
   const schema = yup.object().shape({
     email: yup.string().email('Invalid email').required('Email is required'),
@@ -25,27 +27,13 @@ export default function SignUpForm() {
   });
 
   const onSubmit = async (data: any) => {
-    await toast.promise(
-      fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      }).then(async (res) => {
-        if (!res.ok) {
-          const err = await res.json();
-          throw err;
-        }
-        return res.json();
-      }),
-      {
-        loading: "Signing up...",
-        success: "Registration successful! Please sign in.",
-        error: "Registration failed",
-      }
-    ).then(() => {
-      // After registration redirect to login → user goes through OIDC flow
-      navigate('/login');
+    await toast.promise(registerAccount(data), {
+      loading: "Signing up...",
+      success: "Account created! Welcome aboard.",
+      error: (err: any) => err?.data?.message || err?.message || "Registration failed",
     });
+
+    navigate('/dashboard', { replace: true });
   }
 
 
