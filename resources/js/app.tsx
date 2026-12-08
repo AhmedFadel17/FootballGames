@@ -19,11 +19,13 @@ import AuthCallback from "@/pages/Auth/Callback";
 import AdminRoute from './components/guards/AdminRoute';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import DashboardLayout from '@/layouts/DashboardLayout';
+import EnvironmentBadge from '@/components/common/EnvironmentBadge';
 
 export default function App() {
 
   return (
     <>
+      <EnvironmentBadge />
       <Router>
         <Routes>
 

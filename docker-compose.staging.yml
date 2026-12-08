@@ -1,0 +1,70 @@
+services:
+  app:
+    build:
+      context: ./vendor/laravel/sail/runtimes/8.4
+      dockerfile: Dockerfile
+      args:
+        WWWGROUP: '${WWWGROUP:-1000}'
+    image: sail-8.4/app
+    container_name: footballgames_staging_app
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '8080:80'
+      - '8443:443'
+    environment:
+      WWWUSER: '${WWWUSER:-1000}'
+      LARAVEL_SAIL: 1
+      XDEBUG_MODE: 'off'
+    env_file:
+      - .env.staging
+    volumes:
+      - '.:/var/www/html'
+    networks:
+      - staging_net
+    depends_on:
+      - pgsql
+      - redis
+
+  pgsql:
+    image: 'postgres:17-alpine'
+    container_name: footballgames_staging_db
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_DB: '${DB_DATABASE:-footballgames_staging}'
+      POSTGRES_USER: '${DB_USERNAME:-staging_app_user}'
+      POSTGRES_PASSWORD: '${DB_PASSWORD:-staging_secure_db_password_placeholder}'
+    volumes:
+      - 'staging_pgsql_data:/var/lib/postgresql/data'
+    networks:
+      - staging_net
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-d", "${DB_DATABASE:-footballgames_staging}", "-U", "${DB_USERNAME:-staging_app_user}"]
+      retries: 3
+      timeout: 5s
+
+  redis:
+    image: 'redis:alpine'
+    container_name: footballgames_staging_redis
+    ports:
+      - '6380:6379'
+    volumes:
+      - 'staging_redis_data:/data'
+    networks:
+      - staging_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      retries: 3
+      timeout: 5s
+
+networks:
+  staging_net:
+    driver: bridge
+
+volumes:
+  staging_pgsql_data:
+    driver: local
+  staging_redis_data:
+    driver: local
+

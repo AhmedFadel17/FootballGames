@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Core\AdminScraperController;
 use App\Http\Controllers\Core\CompetitionController;
 use App\Http\Controllers\Core\CompetitionSeasonController;
 use App\Http\Controllers\Core\ContinentController;
@@ -43,6 +44,13 @@ Route::prefix('auth')->group(function () {
     Route::post('/guest', [AuthController::class, 'guestLogin']);
 });
 
+// ─── Public App Version Check & Client Telemetry ─────────────────────────────
+Route::prefix('app')->group(function () {
+    Route::get('/version-check', [\App\Http\Controllers\Api\AppVersionController::class, 'checkVersion']);
+});
+Route::post('/telemetry/logs', [\App\Http\Controllers\Api\TelemetryLogController::class, 'ingest'])->middleware('throttle:60,1');
+
+
 
 // ─── Authenticated-only auth helpers ─────────────────────────────────────────
 // Login/register/token-refresh are handled by Passport's own OAuth endpoints:
@@ -76,6 +84,10 @@ Route::middleware('auth:api')->prefix('v1')->group(function () {
         Route::get('lookups/packs', [PackController::class, 'getOptions']);
         Route::get('lookups/events', [EventController::class, 'getOptions']);
         Route::get('lookups/player-cards', [PlayerCardController::class, 'getOptions']);
+
+        // FCM Device Registration
+        Route::post('user/devices/fcm-token', [\App\Http\Controllers\Api\UserDeviceController::class, 'store']);
+        Route::delete('user/devices/fcm-token', [\App\Http\Controllers\Api\UserDeviceController::class, 'destroy']);
     });
 
     //-----------------------------User-----------------------------
@@ -175,6 +187,31 @@ Route::middleware('auth:api')->prefix('v1')->group(function () {
         Route::apiResource('events', EventController::class);
         Route::apiResource('player-cards', PlayerCardController::class);
         Route::apiResource('pack-drop-rules', PackDropRuleController::class);
+
+        Route::prefix('scraper')->group(function () {
+            Route::get('config', [AdminScraperController::class, 'getConfig']);
+            Route::post('run', [AdminScraperController::class, 'run']);
+            Route::get('jobs', [AdminScraperController::class, 'listJobs']);
+            Route::get('jobs/{uuid}', [AdminScraperController::class, 'getJobStatus']);
+            Route::post('jobs/{uuid}/cancel', [AdminScraperController::class, 'cancel']);
+            Route::post('sync', [AdminScraperController::class, 'syncToDatabase']);
+        });
+
+        // Data Health & Coverage Metrics
+        Route::prefix('data-health')->group(function () {
+            Route::get('summary', [\App\Http\Controllers\Core\AdminDataHealthController::class, 'summary']);
+            Route::get('competitions', [\App\Http\Controllers\Core\AdminDataHealthController::class, 'competitions']);
+            Route::post('trigger-update', [\App\Http\Controllers\Core\AdminDataHealthController::class, 'triggerTargetedUpdate']);
+        });
+
+        // App Versions Management
+        Route::apiResource('app-versions', \App\Http\Controllers\Api\Admin\AdminAppVersionController::class);
+
+        // Push Notifications & User Devices Management
+        Route::prefix('notifications')->group(function () {
+            Route::get('devices', [\App\Http\Controllers\Api\Admin\AdminPushNotificationController::class, 'index']);
+            Route::post('send', [\App\Http\Controllers\Api\Admin\AdminPushNotificationController::class, 'sendTest']);
+        });
 
 
 

@@ -202,5 +202,11 @@ class AppServiceProvider extends ServiceProvider
             MessageReceived::class,
             ReverbRoomLestiner::class,
         );
+
+        // Register Zero-Touch Caching Observers
+        \App\Models\Core\Player::observe(\App\Observers\PlayerObserver::class);
+        \App\Models\Core\Team::observe(\App\Observers\TeamObserver::class);
+        \App\Models\Core\Competition::observe(\App\Observers\CompetitionObserver::class);
+        \App\Models\Core\Standing::observe(\App\Observers\StandingObserver::class);
     }
 }

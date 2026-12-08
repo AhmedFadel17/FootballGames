@@ -38,7 +38,9 @@ export const mainApi = createApi({
     'BingoGame',
     'CareerGame',
     'TopListGame',
-    'GridGame'
+    'GridGame',
+    // System
+    'AppVersion'
 
   ],
   endpoints: () => ({}),

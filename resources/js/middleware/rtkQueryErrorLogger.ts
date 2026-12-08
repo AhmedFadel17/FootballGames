@@ -1,25 +1,15 @@
 import { isRejectedWithValue, Middleware } from "@reduxjs/toolkit";
-import toast from "react-hot-toast";
+import { showErrorToast } from "@/services/error/errorPresenter";
 
+/**
+ * Centralized RTK Query error logger middleware.
+ * Intercepts all rejected actions across the application,
+ * normalizes them using Clean Architecture error handlers,
+ * and presents them localized in the active language (English or Arabic).
+ */
 export const rtkQueryErrorLogger: Middleware = () => (next) => (action) => {
   if (isRejectedWithValue(action)) {
-    const payload = action.payload as any;
-
-    // Skip toast for 401 Unauthorized since auth flow handles token refresh / redirects
-    if (payload?.status === 401) {
-      return next(action);
-    }
-
-    // Validation errors (Laravel-style)
-    if (payload?.data?.errors) {
-      Object.values(payload.data.errors).forEach((messages: any) => {
-        toast.error(messages[0]);
-      });
-    } 
-    // Single error message
-    else {
-      toast.error(payload?.data?.message || "Something went wrong");
-    }
+    showErrorToast(action.payload);
   }
 
   return next(action);

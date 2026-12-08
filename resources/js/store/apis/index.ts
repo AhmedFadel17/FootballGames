@@ -11,6 +11,7 @@ export * from './core/managers.api';
 export * from './core/players.api';
 export * from './core/teams.api';
 export * from './core/competitionSeasons.api';
+export * from './core/scraper.api';
 
 // ─── GameEngine ───────────────────────────────────────────────────────────────
 export * from './gameEngine/games.api';

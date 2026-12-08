@@ -12,6 +12,10 @@ use Inertia\Inertia;
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::get('/oauth/logout', [AuthController::class, 'logout']);
 
+// Health Probes for Kubernetes / Docker / Monitoring
+Route::get('/health/live', [\App\Http\Controllers\HealthCheckController::class, 'live']);
+Route::get('/health/ready', [\App\Http\Controllers\HealthCheckController::class, 'ready']);
+
 // Override Passport token endpoint to return custom OIDC id_token
 Route::post('/oauth/token', [OAuthTokenController::class, 'issueToken']);
 

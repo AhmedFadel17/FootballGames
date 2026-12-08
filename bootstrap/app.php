@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'hmac' => \App\Http\Middleware\VerifyHmacSignatureMiddleware::class,
         ]);
 
         $middleware->web(append: [
@@ -30,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->api(append: [
+            \App\Http\Middleware\CorrelationIdMiddleware::class,
+            \App\Http\Middleware\SecureRequestLoggingMiddleware::class,
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ]);

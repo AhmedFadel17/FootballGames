@@ -4,20 +4,36 @@
 
 @layer base {
   body {
-    @apply bg-background text-on-surface font-body selection:bg-primary/30;
+    @apply bg-slate-50 text-slate-900 font-body selection:bg-primary/30 transition-colors duration-200;
+  }
+
+  html.dark body {
+    @apply bg-background text-on-surface;
+  }
+
+  /* RTL Support for Arabic */
+  html[dir="rtl"] {
+    font-family: 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   }
 }
 
 @layer components {
   .glass-card {
-    @apply bg-card-bg backdrop-blur-xl border border-white/5 shadow-2xl;
+    @apply bg-white dark:bg-card-bg text-slate-900 dark:text-on-surface backdrop-blur-xl border border-gray-200 dark:border-white/5 shadow-2xl;
   }
 
   .glass-panel {
-    background: rgba(30, 41, 59, 0.6);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    color: #0f172a;
+  }
+
+  html.dark .glass-panel {
+    background: rgba(30, 41, 59, 0.6);
     border: 1px solid rgba(51, 65, 85, 0.8);
+    color: inherit;
   }
 
   .glow-border {

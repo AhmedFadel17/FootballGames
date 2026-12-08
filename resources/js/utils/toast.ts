@@ -1,4 +1,6 @@
 import { toast } from 'sonner'
+export { toast }
+import { getLocalizedErrorMessage } from '@/services/error/errorPresenter'
 
 
 
@@ -50,7 +52,8 @@ export const handleGenericAction = async <T>(
     showToast.success(options.successTitle, options.successMessage)
     return result
   } catch (error: any) {
-    showToast.error(options.errorTitle, error.data?.message || 'A system failure occurred during this operation.')
+    const description = getLocalizedErrorMessage(error)
+    showToast.error(options.errorTitle, description)
     return undefined
   }
 }

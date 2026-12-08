@@ -1,0 +1,139 @@
+import React, { useEffect, useRef } from "react";
+import { ScrapingJobItem, useCancelScraperJobMutation } from "@/store/apis";
+import { FaTerminal, FaTimes, FaCheckCircle, FaExclamationTriangle, FaSpinner } from "react-icons/fa";
+import { showToast } from "@/utils/toast";
+
+interface Props {
+  job: ScrapingJobItem;
+  onRefresh?: () => void;
+}
+
+export const JobProgressCard: React.FC<Props> = ({ job, onRefresh }) => {
+  const [cancelJob, { isLoading: isCancelling }] = useCancelScraperJobMutation();
+  const logEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [job.log_output]);
+
+  const handleCancel = async () => {
+    try {
+      await cancelJob(job.job_uuid).unwrap();
+      showToast("Job cancellation requested", "info");
+      onRefresh?.();
+    } catch (err: any) {
+      showToast(err?.data?.message || "Failed to cancel job", "error");
+    }
+  };
+
+  const getStatusBadge = () => {
+    switch (job.status) {
+      case "completed":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            <FaCheckCircle size={12} /> Completed
+          </span>
+        );
+      case "running":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 animate-pulse">
+            <FaSpinner className="animate-spin" size={12} /> Running ({job.stage})
+          </span>
+        );
+      case "failed":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+            <FaExclamationTriangle size={12} /> Failed
+          </span>
+        );
+      case "cancelled":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            Cancelled
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gray-500/20 text-gray-400 border border-gray-500/30">
+            {job.status}
+          </span>
+        );
+    }
+  };
+
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-slate-900/90 border border-cyan-500/30 shadow-2xl backdrop-blur-xl p-6 mb-8">
+      {/* Background glow accent */}
+      <div className="absolute top-0 right-0 -mt-10 -mr-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+
+      {/* Card Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <div className="flex items-center gap-3">
+            <h3 className="text-lg font-bold text-white tracking-wide">
+              Job <span className="font-mono text-cyan-400">#{job.job_uuid.substring(0, 8)}</span>
+            </h3>
+            {getStatusBadge()}
+          </div>
+          <p className="text-xs text-slate-400 mt-1">
+            Target: <span className="text-slate-200 font-medium capitalize">{job.target_type}</span>{" "}
+            {job.target_identifier && `(${job.target_identifier})`} • Mode:{" "}
+            <span className="text-slate-200 capitalize">{job.mode}</span>
+          </p>
+        </div>
+
+        {job.status === "running" && (
+          <button
+            onClick={handleCancel}
+            disabled={isCancelling}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-all cursor-pointer"
+          >
+            <FaTimes size={12} /> Cancel Task
+          </button>
+        )}
+      </div>
+
+      {/* Progress Bar */}
+      <div className="mb-5">
+        <div className="flex justify-between text-xs font-medium text-slate-300 mb-2">
+          <span>Overall Progress: {job.stage}</span>
+          <span className="font-mono text-cyan-400">{job.progress}%</span>
+        </div>
+        <div className="w-full h-3 rounded-full bg-slate-950/80 border border-slate-700/50 overflow-hidden relative">
+          <div
+            className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 transition-all duration-500 ease-out relative"
+            style={{ width: `${Math.min(100, Math.max(0, job.progress))}%` }}
+          >
+            <div className="absolute inset-0 bg-white/20 animate-[shimmer_2s_infinite]" />
+          </div>
+        </div>
+      </div>
+
+      {/* Live Terminal Output */}
+      <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-4 font-mono text-xs text-slate-300">
+        <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 text-slate-400 text-[11px]">
+          <span className="flex items-center gap-2">
+            <FaTerminal className="text-cyan-400" /> Live Process Console
+          </span>
+          <span className="text-slate-500">stdout stream</span>
+        </div>
+        <div className="h-44 overflow-y-auto space-y-1 select-text scrollbar-thin scrollbar-thumb-slate-700">
+          {job.log_output ? (
+            job.log_output.split("\n").map((line, idx) => (
+              <div key={idx} className="leading-relaxed font-mono">
+                {line.includes("__JSON_EVENT__") ? null : (
+                  <span className={line.includes("ERROR") ? "text-rose-400 font-semibold" : line.includes("WARN") ? "text-amber-300" : "text-slate-300"}>
+                    {line}
+                  </span>
+                )}
+              </div>
+            ))
+          ) : (
+            <div className="text-slate-500 italic">Waiting for process log output...</div>
+          )}
+          <div ref={logEndRef} />
+        </div>
+      </div>
+    </div>
+  );
+};

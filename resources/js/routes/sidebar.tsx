@@ -15,7 +15,11 @@ import {
   FaBoxOpen,
   FaCalendarCheck,
   FaIdCard,
-  FaDice
+  FaDice,
+  FaRobot,
+  FaMobileAlt,
+  FaDatabase,
+  FaBell
 } from "react-icons/fa";
 import { BiWorld } from "react-icons/bi";
 import { SiSecurityscorecard } from "react-icons/si";
@@ -119,6 +123,11 @@ export const SidebarAdminRoutes: SidebarRoute[] = [
         label: "Managers",
         icon: <FaUserCog size={18} />,
       },
+      {
+        path: "dashboard/admin/scraper",
+        label: "Data Scraper",
+        icon: <FaRobot size={18} />,
+      },
     ]
   },
   {
@@ -175,5 +184,19 @@ export const SidebarAdminRoutes: SidebarRoute[] = [
       }
     ]
   },
-
+  {
+    path: "/dashboard/admin/app-versions",
+    label: "App Versions",
+    icon: <FaMobileAlt size={18} />,
+  },
+  {
+    path: "/dashboard/admin/data-health",
+    label: "Data Health & Sync",
+    icon: <FaDatabase size={18} />,
+  },
+  {
+    path: "/dashboard/admin/notifications",
+    label: "Push Notifications",
+    icon: <FaBell size={18} />,
+  },
 ];

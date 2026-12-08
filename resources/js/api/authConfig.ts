@@ -6,7 +6,7 @@ const appUrl = rawAppUrl.replace(/\/+$/, "");
 
 export const userManager = new UserManager({
     authority: appUrl,
-    client_id: import.meta.env.VITE_PASSPORT_CLIENT_ID ?? "",
+    client_id: import.meta.env.VITE_PASSPORT_CLIENT_ID || "019fe69e-d553-735c-b903-8d36e00fa8e3",
     redirect_uri: `${window.location.origin}/auth/callback`,
     post_logout_redirect_uri: window.location.origin,
     response_type: "code",

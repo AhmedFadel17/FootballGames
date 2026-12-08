@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
                 // TeamSeeder::class,
                 // StandingsSeeder::class,
             UpdateTeamsSeeder::class,
+            OAuthClientSeeder::class,
             // PlayersSeeder::class,
             // ManagersSeeder::class,
             // TransfersSeeder::class,

@@ -11,6 +11,7 @@ import Teams from "@/pages/Admin/Core/Teams";
 import Players from "@/pages/Admin/Core/Players";
 import Managers from "@/pages/Admin/Core/Managers";
 import Seasons from "@/pages/Admin/Core/Seasons";
+import AdminScraperPage from "@/pages/Admin/Scraper";
 
 
 import Continents from "@/pages/Admin/Areas/Continents";
@@ -41,6 +42,9 @@ import PlayerCardsPage from "@/pages/Admin/Packs/PlayerCards";
 import PackDropRulesPage from "@/pages/Admin/Packs/PackDropRules";
 import StorePage from "@/pages/User/Store";
 import MyTeamPage from "@/pages/User/MyTeam";
+import AppVersionPage from "@/pages/Admin/AppVersions";
+import AdminDataHealthPage from "@/pages/Admin/DataHealth";
+import AdminPushNotificationsPage from "@/pages/Admin/PushNotifications";
 
 // =============================
 // MAIN ROUTES
@@ -220,6 +224,11 @@ export const AppAdminRoutes: AppRoute[] = [
     element: <Seasons />,
   },
   {
+    path: "/dashboard/admin/scraper",
+    label: "Data Scraper",
+    element: <AdminScraperPage />,
+  },
+  {
     path: "/dashboard/admin/powerups",
     label: "Powerups",
     element: <PowerupPage />,
@@ -248,5 +257,20 @@ export const AppAdminRoutes: AppRoute[] = [
     path: "/dashboard/admin/pack-drop-rules",
     label: "Pack Drop Rules",
     element: <PackDropRulesPage />,
+  },
+  {
+    path: "/dashboard/admin/app-versions",
+    label: "App Versions",
+    element: <AppVersionPage />,
+  },
+  {
+    path: "/dashboard/admin/data-health",
+    label: "Data Health & Sync",
+    element: <AdminDataHealthPage />,
+  },
+  {
+    path: "/dashboard/admin/notifications",
+    label: "Push Notifications",
+    element: <AdminPushNotificationsPage />,
   },
 ];

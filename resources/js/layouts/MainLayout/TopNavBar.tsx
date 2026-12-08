@@ -5,8 +5,12 @@ import Button from '@/components/ui/Buttons/Button'
 import { useAuth } from 'react-oidc-context'
 import { showToast } from "@/utils/toast"
 import { NavbarUserMenu } from '../Shared/NavbarUserMenu'
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '@/components/common/LanguageSwitcher'
+import ThemeToggleButton from '@/components/common/ThemeToggleButton'
 
 export default function TopNavBar() {
+  const { t } = useTranslation();
   const auth = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,7 +52,7 @@ export default function TopNavBar() {
   const toggleMenu = () => setIsOpen(!isOpen);
 
   return (
-    <header className="fixed top-0 left-0 w-full flex justify-between items-center px-4 md:px-8 h-20 bg-surface/80 backdrop-blur-xl border-b border-white/10 shadow-[0_0_15px_rgba(77,142,255,0.1)] z-50">
+    <header className="fixed top-0 left-0 w-full flex justify-between items-center px-4 md:px-8 h-20 bg-white/90 dark:bg-surface/80 backdrop-blur-xl border-b border-gray-200 dark:border-white/10 shadow-[0_0_15px_rgba(77,142,255,0.1)] z-50 transition-colors duration-200">
       {/* Logo Section */}
       <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
         <img src="/images/logo/fotfun.png" alt="Logo" className="rounded-xl w-10 h-10 object-contain" />
@@ -134,7 +138,10 @@ export default function TopNavBar() {
       </nav>
 
       {/* Desktop Right Side */}
-      <div className="hidden lg:flex items-center gap-4">
+      <div className="hidden lg:flex items-center gap-3">
+        <ThemeToggleButton />
+        <LanguageSwitcher />
+
         {auth.isAuthenticated ? (
           <NavbarUserMenu user={auth.user?.profile as any} onLogout={handleLogout} />
         ) : (
@@ -143,23 +150,25 @@ export default function TopNavBar() {
               onClick={handleLogin}
               className="glass-panel glow-border px-5 py-2 rounded text-sm font-bold uppercase tracking-wider text-primary hover:bg-primary/10 transition-all"
             >
-              Login
+              {t('common.login')}
             </button>
             <button
               onClick={handleRegister}
               className="red-action px-5 py-2 rounded text-sm font-bold uppercase tracking-wider flex items-center gap-1"
             >
-              Get Started <span className="material-symbols-outlined text-sm">arrow_forward</span>
+              {t('common.getStarted')} <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
             </button>
           </>
         )}
       </div>
 
       {/* Mobile Toggle Button */}
-      <div className="flex lg:hidden items-center gap-3">
+      <div className="flex lg:hidden items-center gap-2">
+        <ThemeToggleButton />
+        <LanguageSwitcher />
         <button
           onClick={toggleMenu}
-          className="text-white hover:text-primary transition-colors focus:outline-none p-1"
+          className="text-gray-800 dark:text-white hover:text-primary transition-colors focus:outline-none p-1"
           aria-label="Toggle Menu"
         >
           {isOpen ? <span className='material-symbols-outlined text-3xl'>close</span> : <span className='material-symbols-outlined text-3xl'>menu</span>}
@@ -168,7 +177,7 @@ export default function TopNavBar() {
 
       {/* Mobile Overlay Menu */}
       {isOpen && (
-        <div className="lg:hidden absolute top-20 left-0 w-full bg-surface-dim/95 border-b border-white/10 px-6 py-6 flex flex-col gap-6 backdrop-blur-xl animate-in fade-in slide-in-from-top-5 duration-200 max-h-[calc(100vh-5rem)] overflow-y-auto">
+        <div className="lg:hidden absolute top-20 left-0 w-full bg-white/95 dark:bg-surface-dim/95 border-b border-gray-200 dark:border-white/10 px-6 py-6 flex flex-col gap-6 backdrop-blur-xl animate-in fade-in slide-in-from-top-5 duration-200 max-h-[calc(100vh-5rem)] overflow-y-auto shadow-2xl">
           <div className="flex flex-col gap-4">
             {NavbarRoutes.map((route: any, index: number) => {
               if (route.isDropdown && route.children) {
@@ -234,10 +243,10 @@ export default function TopNavBar() {
             {auth.isAuthenticated ? (
               <>
                 <Button variant="outline" className="w-full" onClick={() => { handleDashboard(); setIsOpen(false); }}>
-                  Dashboard
+                  {t('common.dashboard')}
                 </Button>
                 <Button variant="outline" className="w-full" onClick={() => { handleLogout(); setIsOpen(false); }}>
-                  Logout
+                  {t('common.logout')}
                 </Button>
               </>
             ) : (
@@ -246,13 +255,13 @@ export default function TopNavBar() {
                   onClick={() => { handleLogin(); setIsOpen(false); }}
                   className="w-full glass-panel glow-border py-3 rounded text-sm font-bold uppercase text-primary text-center"
                 >
-                  Login
+                  {t('common.login')}
                 </button>
                 <button
                   onClick={() => { handleRegister(); setIsOpen(false); }}
                   className="w-full red-action py-3 rounded text-sm font-bold uppercase text-center flex items-center justify-center gap-2"
                 >
-                  Get Started <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  {t('common.getStarted')} <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
                 </button>
               </>
             )}

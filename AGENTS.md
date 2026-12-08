@@ -1,4 +1,4 @@
-﻿# AGENTS.md — FootballGames Project Guide for AI Agents
+# AGENTS.md — FootballGames Project Guide for AI Agents
 
 > This file provides everything an AI agent needs to understand, run, and contribute to the **FootballGames** project without reading every source file.
 
@@ -137,7 +137,9 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate --seed
-composer run dev   # starts artisan serve + queue:listen + npm run dev concurrently
+npm run dev        # ONE command: starts Laravel API + Vite React + Queue Worker + Reverb WS
+# OR: composer run dev
+# OR on Windows: .\dev.bat
 ```
 
 ### Useful Sail / Artisan Commands

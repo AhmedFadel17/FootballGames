@@ -12,6 +12,7 @@ class Country extends Model
     protected $fillable = [
         'name',
         'code',
+        'continent_id',
         'popularity',
         'is_federation',
         'img_src',

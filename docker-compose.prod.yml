@@ -1,0 +1,72 @@
+services:
+  app:
+    build:
+      context: ./vendor/laravel/sail/runtimes/8.4
+      dockerfile: Dockerfile
+      args:
+        WWWGROUP: '${WWWGROUP:-1000}'
+    image: sail-8.4/app
+    container_name: footballgames_prod_app
+    restart: always
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      WWWUSER: '${WWWUSER:-1000}'
+      LARAVEL_SAIL: 0
+      XDEBUG_MODE: 'off'
+    env_file:
+      - .env.production
+    volumes:
+      - '.:/var/www/html'
+    networks:
+      - prod_net
+    depends_on:
+      - pgsql
+      - redis
+
+  pgsql:
+    image: 'postgres:17-alpine'
+    container_name: footballgames_prod_db
+    restart: always
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_DB: '${DB_DATABASE:-footballgames_prod}'
+      POSTGRES_USER: '${DB_USERNAME:-prod_app_user}'
+      POSTGRES_PASSWORD: '${DB_PASSWORD:-prod_ultra_secure_db_password_placeholder}'
+    volumes:
+      - 'prod_pgsql_data:/var/lib/postgresql/data'
+    networks:
+      - prod_net
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-d", "${DB_DATABASE:-footballgames_prod}", "-U", "${DB_USERNAME:-prod_app_user}"]
+      retries: 5
+      timeout: 5s
+
+  redis:
+    image: 'redis:7-alpine'
+    container_name: footballgames_prod_redis
+    restart: always
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-prod_redis_password_placeholder}"]
+    ports:
+      - '6379:6379'
+    volumes:
+      - 'prod_redis_data:/data'
+    networks:
+      - prod_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-prod_redis_password_placeholder}", "ping"]
+      retries: 5
+      timeout: 5s
+
+networks:
+  prod_net:
+    driver: bridge
+
+volumes:
+  prod_pgsql_data:
+    driver: local
+  prod_redis_data:
+    driver: local
+

@@ -98,6 +98,11 @@ class User extends Authenticatable implements OAuthenticatable
         return $this->hasMany(UserCard::class);
     }
 
+    public function devices(): HasMany
+    {
+        return $this->hasMany(UserDevice::class);
+    }
+
     public function powerups(): HasMany
     {
         return $this->hasMany(UserPowerup::class);

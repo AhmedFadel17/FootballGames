@@ -1,5 +1,6 @@
 import '../css/index.css';
 import './bootstrap';
+import './i18n';
 import "swiper/swiper-bundle.css";
 import "flatpickr/dist/flatpickr.css";
 import './lib/echo';
