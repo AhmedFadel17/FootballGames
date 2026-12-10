@@ -1,0 +1,13 @@
+{
+  "invalidEmail": "البريد الإلكتروني غير صالح",
+  "emailRequired": "البريد الإلكتروني مطلوب",
+  "passwordRequired": "كلمة المرور مطلوبة",
+  "nameRequired": "الاسم مطلوب",
+  "usernameRequired": "اسم المستخدم مطلوب",
+  "passwordMin": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+  "passwordsMustMatch": "كلمتا المرور غير متطابقتين",
+  "firstNameRequired": "الاسم الأول مطلوب",
+  "lastNameRequired": "اسم العائلة مطلوب",
+  "messageRequired": "الرسالة مطلوبة",
+  "requiredFields": "يرجى ملء جميع الحقول المطلوبة."
+}

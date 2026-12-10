@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import GlassLaunchButton from "@/components/ui/Buttons/GlassLaunchButton";
 import ConfirmationDialog from "@/components/ui/Feedback/ConfirmationDialog";
 import { GenericTable, FilterGroupConfig } from "@/components/ui/Tables/GenericTable";
-import { HEALTH_STATUS_FILTER_OPTIONS } from "@/components/ui/Badges/HealthScoreBadge";
 import QuickScrapeModal, { QuickScrapeTarget } from "@/components/ui/Modals/QuickScrapeModal";
 import { ErrorScreen, LoadingScreen } from "@/components/ui/Feedback/StatusScreens";
 import { Team } from "@/types";
@@ -22,6 +22,7 @@ import TeamFormModal from "./components/TeamFormModal";
 import { getTeamTableColumns, getTeamTableActions } from "./components/TeamsTableConfig";
 
 export default function TeamsPage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(8);
@@ -77,24 +78,32 @@ export default function TeamsPage() {
         if (!selectedId) return;
         try {
             await deleteTeam(selectedId).unwrap();
-            showToast.success("Team Deleted", "Team has been removed successfully.");
+            showToast.success(t("admin.teams.deletedTitle"), t("admin.teams.deletedDesc"));
         } catch (error: any) {
-            showToast.error("Deletion Failed", error.data?.message || "System error occurred.");
+            showToast.error(t("admin.modals.deletionFailed"), error.data?.message || t("admin.modals.systemError"));
         } finally {
             setIsDeleteDialogOpen(false);
         }
     };
 
+    const healthFilterOptions = [
+        { label: t("admin.filters.allStates"), value: "all" },
+        { label: t("admin.filters.upToDate"), value: "healthy" },
+        { label: t("admin.filters.needsRefresh"), value: "warning" },
+        { label: t("admin.filters.stale30d"), value: "stale" },
+        { label: t("admin.filters.missingData"), value: "missing" },
+    ];
+
     const filterFields: FilterGroupConfig[] = [
         {
             id: "health_status",
-            label: "Data Health",
+            label: t("admin.filters.dataHealth"),
             type: "radio",
-            options: HEALTH_STATUS_FILTER_OPTIONS,
+            options: healthFilterOptions,
         },
         {
             id: "current_competition_id",
-            label: "Competition",
+            label: t("admin.filters.competition"),
             type: "select",
             searchable: true,
             isLoading: isCompetitionsLoading,
@@ -104,13 +113,13 @@ export default function TeamsPage() {
                 }
             },
             options: [
-                { label: "All Competitions", value: "all" },
+                { label: t("admin.filters.allCompetitions"), value: "all" },
                 ...(competitionsLookup?.data || []),
             ],
         },
         {
             id: "country_id",
-            label: "Country",
+            label: t("admin.filters.country"),
             type: "select",
             searchable: true,
             isLoading: isCountriesLoading,
@@ -120,42 +129,42 @@ export default function TeamsPage() {
                 }
             },
             options: [
-                { label: "All Countries", value: "all" },
+                { label: t("admin.filters.allCountries"), value: "all" },
                 ...(countriesLookup?.data || []),
             ],
         },
     ];
 
-    if (isLoading) return <LoadingScreen message="Loading teams..." />;
-    if (isError) return <ErrorScreen title="Failed to fetch teams" message="Please try again." />;
+    if (isLoading) return <LoadingScreen message={t("admin.teams.loading")} />;
+    if (isError) return <ErrorScreen title={t("admin.teams.fetchError")} message={t("admin.modals.pleaseTryAgain")} />;
 
     const teamsData = response?.data;
     const teams: Team[] = teamsData?.items || [];
 
     return (
         <>
-            <PageMeta title="Teams" description="Teams Admin Dashboard" />
+            <PageMeta title={t("admin.teams.metaTitle")} description={t("admin.teams.metaDesc")} />
 
             <div className="flex flex-col h-full overflow-hidden">
                 <div>
                     <Breadcrumbs
                         items={[
-                            { label: "Home", path: "/dashboard/admin" },
-                            { label: "Teams" },
+                            { label: t("nav.home"), path: "/dashboard/admin" },
+                            { label: t("nav.teams") },
                         ]}
                     />
 
                     <div className="py-5 flex flex-wrap justify-between items-center gap-6">
                         <PageHeader
-                            chipText="Teams"
-                            titlePrefix="Teams"
-                            gradientText=" Management"
-                            description="Track club squads, manager assignments, health completeness, and targeted syncs."
+                            chipText={t("admin.teams.chip")}
+                            titlePrefix={t("admin.teams.titlePrefix")}
+                            gradientText={t("admin.teams.gradientText")}
+                            description={t("admin.teams.description")}
                         />
                         <div className="flex justify-end items-center">
                             <GlassLaunchButton
-                                title="Add New Team"
-                                subtitle="Register a club or national team"
+                                title={t("admin.teams.addTitle")}
+                                subtitle={t("admin.teams.addSubtitle")}
                                 iconName="auto_awesome"
                                 variant="cyan"
                                 onClick={() =>
@@ -176,7 +185,7 @@ export default function TeamsPage() {
                                 entityType: "team",
                                 entityId: team.id,
                                 name: team.name,
-                                subtitle: `${team.current_competition?.name || team.country?.name || "Club"} · ${team.squad_count ?? 0} squad players`,
+                                subtitle: `${team.current_competition?.name || team.country?.name || t("admin.teams.details.clubFallback")} · ${t("admin.teams.squadPlayersCount", { count: team.squad_count ?? 0 })}`,
                                 imageUrl: team.img_src,
                             }),
                         onEdit: (team) =>
@@ -188,7 +197,7 @@ export default function TeamsPage() {
                         },
                     })}
                     searchOption={{
-                        placeholder: "Search teams by name, abbreviation, or slug...",
+                        placeholder: t("admin.teams.searchPlaceholder"),
                         value: searchTerm,
                         onChange: (val) => {
                             setSearchTerm(val);
@@ -236,9 +245,9 @@ export default function TeamsPage() {
                     isOpen={isDeleteDialogOpen}
                     onClose={() => setIsDeleteDialogOpen(false)}
                     onConfirm={handleDelete}
-                    title="Remove Team"
-                    description="Are you sure you want to remove this team?"
-                    confirmText="Delete"
+                    title={t("admin.teams.removeTitle")}
+                    description={t("admin.teams.removeDesc")}
+                    confirmText={t("common.delete")}
                     variant="danger"
                     isLoading={isDeleting}
                 />

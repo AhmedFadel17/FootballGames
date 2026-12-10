@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import {
     useGetUserStorePacksQuery,
@@ -14,6 +15,7 @@ import { PackOpeningOverlay } from './components/PackOpeningOverlay';
 import toast from 'react-hot-toast';
 
 export const StorePage: React.FC = () => {
+    const { t } = useTranslation();
     // Queries
     const { data: packsData, isLoading: isLoadingPacks } = useGetUserStorePacksQuery();
     const { data: powerupsData } = useGetUserStorePowerupsQuery();
@@ -40,7 +42,7 @@ export const StorePage: React.FC = () => {
     // Handle Open Pack
     const handleOpenPack = async (pack: Pack) => {
         if (userCoins < pack.price_coins) {
-            toast.error(`You need ${pack.price_coins - userCoins} more coins to open this pack.`);
+            toast.error(t('user.store.insufficientCoins'));
             return;
         }
 
@@ -49,10 +51,10 @@ export const StorePage: React.FC = () => {
             if (res?.data) {
                 setLastOpenedPack(pack);
                 setOpeningResult(res.data);
-                toast.success(`${pack.name} opened!`);
+                toast.success(`${pack.name} - ${t('common.success')}`);
             }
         } catch (err: any) {
-            toast.error(err?.data?.message || 'Failed to open pack. Please try again.');
+            toast.error(err?.data?.message || t('errors.unexpected'));
         }
     };
 
@@ -61,8 +63,8 @@ export const StorePage: React.FC = () => {
             {/* ─── Hero Banner ───────────────────────────────────────────────── */}
             <div className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-surface-container/60 via-zinc-950/80 to-dashboard-bg py-10 px-6 md:px-12">
                 {/* Neon Ambient Lights */}
-                <div className="absolute -top-24 left-1/3 w-96 h-96 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute top-1/2 right-10 w-72 h-72 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -top-24 start-1/3 w-96 h-96 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-1/2 end-10 w-72 h-72 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
                     <div>
@@ -71,28 +73,28 @@ export const StorePage: React.FC = () => {
                                 store
                             </span>
                             <span className="font-mono text-xs text-primary uppercase tracking-widest font-bold">
-                                OFFICIAL ARENA STORE
+                                {t('user.store.officialBadge')}
                             </span>
                         </div>
                         <h1 className="font-headline font-black text-3xl md:text-5xl text-white tracking-tight">
-                            PACKS & REWARDS
+                            {t('user.store.heroTitle')}
                         </h1>
                         <p className="text-sm md:text-base text-white/60 mt-1 max-w-xl">
-                            Unlock elite player cards, in-game powerups, and exclusive club cosmetics to build the ultimate squad.
+                            {t('user.store.heroSubtitle')}
                         </p>
                     </div>
 
                     {/* User Coins & Level Summary Widget */}
                     <div className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4 backdrop-blur-xl">
-                        <div className="flex items-center gap-3 pr-4 border-r border-white/10">
+                        <div className="flex items-center gap-3 pe-4 border-e border-white/10">
                             <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center">
                                 <img
-                                    src="/images/icons/coin.png" alt="Coins" className="w-6 h-6" />
+                                    src="/images/icons/coin.png" alt={t('user.store.coins')} className="w-6 h-6" />
 
                             </div>
                             <div>
                                 <span className="text-[10px] font-mono text-white/40 block leading-none">
-                                    BALANCE
+                                    {t('user.store.balanceLabel')}
                                 </span>
                                 <span className="font-headline font-black text-xl text-amber-400">
                                     {userCoins.toLocaleString()}
@@ -108,10 +110,10 @@ export const StorePage: React.FC = () => {
                             </div>
                             <div>
                                 <span className="text-[10px] font-mono text-white/40 block leading-none">
-                                    LEVEL
+                                    {t('user.store.levelLabel')}
                                 </span>
                                 <span className="font-headline font-black text-xl text-purple-300">
-                                    Lvl {userLevel}
+                                    {t('user.store.lvlShort', { level: userLevel })}
                                 </span>
                             </div>
                         </div>
@@ -128,7 +130,7 @@ export const StorePage: React.FC = () => {
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">inventory_2</span>
-                        <span>CARD PACKS ({packs.length})</span>
+                        <span>{t('user.store.packsTab', { count: packs.length })}</span>
                     </button>
 
                     <button
@@ -139,7 +141,7 @@ export const StorePage: React.FC = () => {
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">bolt</span>
-                        <span>POWER-UPS ({powerups.length})</span>
+                        <span>{t('user.store.powerupsTab', { count: powerups.length })}</span>
                     </button>
 
                     <button
@@ -150,7 +152,7 @@ export const StorePage: React.FC = () => {
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">palette</span>
-                        <span>COSMETICS ({cosmetics.length})</span>
+                        <span>{t('user.store.cosmeticsTab', { count: cosmetics.length })}</span>
                     </button>
                 </div>
             </div>
@@ -165,15 +167,15 @@ export const StorePage: React.FC = () => {
                                 <span className="material-symbols-outlined text-5xl text-primary animate-spin">
                                     progress_activity
                                 </span>
-                                <p className="text-white/60 text-sm mt-3 font-mono">Loading packs...</p>
+                                <p className="text-white/60 text-sm mt-3 font-mono">{t('user.store.loadingPacks')}</p>
                             </div>
                         ) : packs.length === 0 ? (
                             <div className="text-center py-20 bg-white/5 rounded-3xl border border-white/10 p-8">
                                 <span className="material-symbols-outlined text-5xl text-white/30 mb-2">
                                     storefront
                                 </span>
-                                <h3 className="font-headline font-bold text-lg text-white">No Packs Available</h3>
-                                <p className="text-xs text-white/50 mt-1">Check back soon for upcoming limited-time releases.</p>
+                                <h3 className="font-headline font-bold text-lg text-white">{t('user.store.noPacksTitle')}</h3>
+                                <p className="text-xs text-white/50 mt-1">{t('user.store.noPacksSubtitle')}</p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -204,10 +206,10 @@ export const StorePage: React.FC = () => {
                                 <div>
                                     <div className="flex items-center justify-between">
                                         <span className="text-[10px] font-mono font-bold text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/20">
-                                            MULTIPLIER: {powerup.multiplier}x
+                                            {t('user.store.multiplierBadge', { multiplier: powerup.multiplier })}
                                         </span>
                                         <span className="text-xs text-white/40">
-                                            {powerup.duration ? `${powerup.duration / 3600}h Duration` : '1 Match'}
+                                            {powerup.duration ? t('user.store.durationHours', { hours: powerup.duration / 3600 }) : t('user.store.oneMatch')}
                                         </span>
                                     </div>
                                     <div className="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center my-4">
@@ -223,8 +225,8 @@ export const StorePage: React.FC = () => {
                                     </p>
                                 </div>
                                 <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono text-white/40">
-                                    <span>OBTAINABLE VIA</span>
-                                    <span className="text-amber-400 font-bold">GOLD & SPECIAL PACKS</span>
+                                    <span>{t('user.store.obtainableVia')}</span>
+                                    <span className="text-amber-400 font-bold">{t('user.store.goldSpecialPacks')}</span>
                                 </div>
                             </div>
                         ))}
@@ -241,7 +243,7 @@ export const StorePage: React.FC = () => {
                             >
                                 <div>
                                     <span className="text-[10px] font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/20">
-                                        COSMETIC ITEM
+                                        {t('user.store.cosmeticItemBadge')}
                                     </span>
                                     <div className="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center my-4">
                                         <span className="material-symbols-outlined text-cyan-400 text-2xl">
@@ -252,12 +254,12 @@ export const StorePage: React.FC = () => {
                                         {cosmetic.name}
                                     </h3>
                                     <p className="text-xs text-white/60 mt-1">
-                                        Club customization cosmetic unlocked via packs or achievement milestones.
+                                        {t('user.store.cosmeticDefaultDesc')}
                                     </p>
                                 </div>
                                 <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono text-white/40">
-                                    <span>CATEGORY</span>
-                                    <span className="text-cyan-300 font-bold">STADIUM & BADGES</span>
+                                    <span>{t('user.store.categoryLabel')}</span>
+                                    <span className="text-cyan-300 font-bold">{t('user.store.stadiumBadges')}</span>
                                 </div>
                             </div>
                         ))}

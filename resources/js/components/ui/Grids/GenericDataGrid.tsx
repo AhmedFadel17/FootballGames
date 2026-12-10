@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Pagination from '../Pagination';
 import { ErrorScreen, LoadingScreen } from '@/components/ui/Feedback/StatusScreens';
 
@@ -85,6 +86,7 @@ interface SearchableSelectProps {
 }
 
 function SearchableSelect({ field, selectedValue, onChange }: SearchableSelectProps) {
+    const { t } = useTranslation();
     const [searchTerm, setSearchTerm] = useState('');
 
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -110,18 +112,18 @@ function SearchableSelect({ field, selectedValue, onChange }: SearchableSelectPr
         <div className="space-y-1.5">
             {field.searchable && (
                 <div className="relative">
-                    <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-white/30 text-sm pointer-events-none">
+                    <span className="material-symbols-outlined absolute start-2.5 top-1/2 -translate-y-1/2 text-white/30 text-sm pointer-events-none">
                         search
                     </span>
                     <input
                         type="text"
-                        placeholder={`Search ${field.label.toLowerCase()}...`}
+                        placeholder={t('common.search')}
                         value={searchTerm}
                         onChange={handleSearchChange}
-                        className="w-full bg-white/5 border border-white/10 focus:border-white/20 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-white/30 focus:outline-none transition-all font-medium"
+                        className="w-full bg-white/5 border border-white/10 focus:border-white/20 rounded-lg ps-8 pe-3 py-1.5 text-xs text-white placeholder-white/30 focus:outline-none transition-all font-medium"
                     />
                     {field.isLoading && (
-                        <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 text-sm animate-spin">
+                        <span className="material-symbols-outlined absolute end-2.5 top-1/2 -translate-y-1/2 text-white/30 text-sm animate-spin">
                             progress_activity
                         </span>
                     )}
@@ -131,14 +133,14 @@ function SearchableSelect({ field, selectedValue, onChange }: SearchableSelectPr
             {/* Helper message when query is exactly 1 character */}
             {searchTerm.trim().length === 1 && field.onSearch && (
                 <div className="text-[10px] text-white/40 px-1 italic">
-                    Type at least 2 characters to search...
+                    {t('common.typeMinChars')}
                 </div>
             )}
 
             <div className="grid grid-cols-1 gap-1 max-h-36 overflow-y-auto border border-white/5 p-1 rounded-xl bg-white/[0.02]">
                 {filteredOptions.length === 0 ? (
                     <div className="text-center py-2 text-xs text-white/30">
-                        No results found
+                        {t('common.noResults')}
                     </div>
                 ) : (
                     filteredOptions.map((opt) => {
@@ -149,12 +151,12 @@ function SearchableSelect({ field, selectedValue, onChange }: SearchableSelectPr
                                 key={String(opt.value)}
                                 type="button"
                                 onClick={() => onChange(opt.value)}
-                                className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-between ${isSelected
+                                className={`w-full text-start px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-between ${isSelected
                                         ? 'bg-white/10 text-white'
                                         : 'text-white/40 hover:bg-white/5 hover:text-white/70'
                                     }`}
                             >
-                                <span>{opt.label}</span>
+                                <span>{t(opt.label, { defaultValue: opt.label })}</span>
                                 {isSelected && (
                                     <span className="material-symbols-outlined text-xs text-accent-cyan">
                                         check
@@ -185,13 +187,18 @@ export function GenericDataGrid<T>({
     pageSizeValues = [4, 8, 12, 16, 20],
     isLoading = false,
     error = null,
-    loadingMessage = "Loading dashboard assets...",
-    errorTitle = "Network Error",
-    errorMessage = "Failed to fetch remote parameters. Please try again.",
-    emptyStateMessage = "No parameters found matching your active filters.",
+    loadingMessage,
+    errorTitle,
+    errorMessage,
+    emptyStateMessage,
     cols = { sm: 1, md: 2, lg: 4 },
     className = ""
 }: GenericDataGridProps<T>) {
+    const { t } = useTranslation();
+    const resolvedLoadingMessage = loadingMessage ?? t('common.loading');
+    const resolvedErrorTitle = errorTitle ?? t('common.error');
+    const resolvedErrorMessage = errorMessage ?? t('errors.unexpected');
+    const resolvedEmptyStateMessage = emptyStateMessage ?? t('common.noResults');
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [isSortOpen, setIsSortOpen] = useState(false);
     const [tempFilterValues, setTempFilterValues] = useState<Record<string, any>>(filterOptions?.values ?? {});
@@ -219,11 +226,11 @@ export function GenericDataGrid<T>({
     }, []);
 
     if (error) {
-        return <ErrorScreen title={errorTitle} message={errorMessage} />;
+        return <ErrorScreen title={resolvedErrorTitle} message={resolvedErrorMessage} />;
     }
 
     if (isLoading) {
-        return <LoadingScreen message={loadingMessage} />;
+        return <LoadingScreen message={resolvedLoadingMessage} />;
     }
 
     const colStyles = `
@@ -281,15 +288,15 @@ export function GenericDataGrid<T>({
                     <div className="flex-1 max-w-md relative">
                         {searchOption && (
                             <>
-                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-white/30 text-lg pointer-events-none">
+                                <span className="material-symbols-outlined absolute start-4 top-1/2 -translate-y-1/2 text-white/30 text-lg pointer-events-none">
                                     search
                                 </span>
                                 <input
                                     type="text"
-                                    placeholder={searchOption.placeholder || "Search database metrics..."}
+                                    placeholder={searchOption.placeholder ? t(searchOption.placeholder, { defaultValue: searchOption.placeholder }) : t('common.searchRecords')}
                                     value={searchOption.value}
                                     onChange={(e) => searchOption.onChange(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/5 focus:border-white/10 rounded-lg pl-11 pr-4 py-2.5 text-xs text-white placeholder-white/30 focus:outline-none focus:bg-white/10 transition-all font-medium shadow-inner"
+                                    className="w-full bg-white/5 border border-white/5 focus:border-white/10 rounded-lg ps-11 pe-4 py-2.5 text-xs text-white placeholder-white/30 focus:outline-none focus:bg-white/10 transition-all font-medium shadow-inner"
                                 />
                             </>
                         )}
@@ -309,15 +316,15 @@ export function GenericDataGrid<T>({
                                     <span className="material-symbols-outlined text-sm">
                                         {sortOption.currentSortOrder === 'asc' ? 'sort_by_alpha' : 'filter_list_off'}
                                     </span>
-                                    <span className="text-white/50 lowercase font-normal font-sans pr-1">sort:</span>
-                                    <span>{currentSortObj?.label || "Order"}</span>
-                                    <span className="material-symbols-outlined text-xs text-white/40 ml-1">keyboard_arrow_down</span>
+                                    <span className="text-white/50 lowercase font-normal font-sans pe-1">{t('common.sort')}:</span>
+                                    <span>{currentSortObj ? t(currentSortObj.label, { defaultValue: currentSortObj.label }) : t('common.order')}</span>
+                                    <span className="material-symbols-outlined text-xs text-white/40 ms-1">keyboard_arrow_down</span>
                                 </button>
 
                                 {isSortOpen && (
-                                    <div className="absolute right-0 mt-2 w-56 rounded-lg bg-[#0b0c10] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl p-3 z-10 animate-in fade-in slide-in-from-top-2 duration-200">
+                                    <div className="absolute end-0 mt-2 w-56 rounded-lg bg-[#0b0c10] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl p-3 z-10 animate-in fade-in slide-in-from-top-2 duration-200">
                                         <div className="text-[10px] font-black tracking-widest text-white/30 uppercase mb-2 px-2">
-                                            Sort Dataset By
+                                            {t('common.sortBy')}
                                         </div>
                                         <div className="space-y-0.5">
                                             {sortOption.options.map((opt, index) => {
@@ -327,12 +334,12 @@ export function GenericDataGrid<T>({
                                                         key={index}
                                                         type="button"
                                                         onClick={() => handleSelectSort(opt)}
-                                                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-between ${isSelected
+                                                        className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-between ${isSelected
                                                             ? 'bg-accent-cyan/10 text-accent-cyan'
                                                             : 'text-white/50 hover:bg-white/5 hover:text-white/80'
                                                             }`}
                                                     >
-                                                        <span>{opt.label}</span>
+                                                        <span>{t(opt.label, { defaultValue: opt.label })}</span>
                                                         {isSelected && (
                                                             <span className="material-symbols-outlined text-xs">check</span>
                                                         )}
@@ -359,21 +366,21 @@ export function GenericDataGrid<T>({
                                         }`}
                                 >
                                     <span className="material-symbols-outlined text-sm">filter_list</span>
-                                    <span>Filters</span>
+                                    <span>{t('common.filters')}</span>
                                     {activeFiltersCount > 0 && (
-                                        <span className="flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-accent-purple text-[9px] font-black text-white ml-0.5 shadow-[0_0_8px_#8a2be2]">
+                                        <span className="flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-accent-purple text-[9px] font-black text-white ms-0.5 shadow-[0_0_8px_#8a2be2]">
                                             {activeFiltersCount}
                                         </span>
                                     )}
                                 </button>
 
                                 {isFilterOpen && (
-                                    <div className="absolute right-0 mt-2 w-[24rem] rounded-xl bg-[#0b0c10] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl p-4 z-10 animate-in fade-in slide-in-from-top-2 duration-200 space-y-4">
-                                        <div className="max-h-[24rem] overflow-y-auto pr-1 custom-scrollbar space-y-4">
+                                    <div className="absolute end-0 mt-2 w-[24rem] rounded-xl bg-[#0b0c10] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-xl p-4 z-10 animate-in fade-in slide-in-from-top-2 duration-200 space-y-4">
+                                        <div className="max-h-[24rem] overflow-y-auto pe-1 custom-scrollbar space-y-4">
                                             {filterOptions.fields.map((field) => (
                                                 <div key={field.id} className="space-y-1.5">
                                                     <label className="text-[10px] font-black tracking-widest text-white/30 uppercase px-1">
-                                                        {field.label}
+                                                        {t(field.label, { defaultValue: field.label })}
                                                     </label>
 
                                                     {field.type === 'radio' && field.options && (
@@ -394,7 +401,7 @@ export function GenericDataGrid<T>({
                                                                         {isSelected &&
                                                                             <span className={`w-1.5 h-1.5 rounded-full transition-all bg-accent-purple shadow-[0_0_6px_#8a2be2]`} />
                                                                         }
-                                                                        <span>{opt.label}</span>
+                                                                        <span>{t(opt.label, { defaultValue: opt.label })}</span>
                                                                     </button>
                                                                 );
                                                             })}
@@ -427,14 +434,14 @@ export function GenericDataGrid<T>({
                                                 onClick={handleResetFilters}
                                                 className="flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider text-white/40 hover:text-rose-400 bg-white/5 border border-white/5 hover:border-rose-500/20 transition-all"
                                             >
-                                                Reset
+                                                {t('common.reset')}
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={handleApplyFilters}
                                                 className="flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider text-on-primary bg-primary hover:bg-primary/70 shadow-[0_0_15px_rgba(0,242,255,0.3)] transition-all transform active:scale-95"
                                             >
-                                                Apply
+                                                {t('common.apply')}
                                             </button>
                                         </div>
                                     </div>
@@ -448,7 +455,7 @@ export function GenericDataGrid<T>({
             {items.length === 0 ? (
                 <div className="w-full h-64 flex flex-col items-center justify-center gap-2 glass-card rounded-xl border border-white/5 bg-white/5 text-white/30 text-center p-6 relative">
                     <span className="material-symbols-outlined text-4xl text-white/20">search_off</span>
-                    <p className="text-sm font-medium">{emptyStateMessage}</p>
+                    <p className="text-sm font-medium">{resolvedEmptyStateMessage}</p>
                 </div>
             ) : (
                 <div className={`${className || colStyles} relative`}>

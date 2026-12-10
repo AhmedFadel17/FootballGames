@@ -1,4 +1,4 @@
-import { UserPlayerCard } from "@/types";
+﻿import { UserPlayerCard } from "@/types";
 
 interface PackPlayerCardProps {
     card: UserPlayerCard | Partial<UserPlayerCard>;
@@ -40,16 +40,16 @@ export default function PackPlayerCard({
                 />
 
                 {/* Top Gradient overlay */}
-                <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black/70 to-transparent z-10" />
+                <div className="absolute top-0 start-0 end-0 h-32 bg-gradient-to-b from-black/70 to-transparent z-10" />
 
                 {/* Player Info */}
-                <div className="absolute bottom-0 left-0 right-0 z-20 text-white backdrop-blur-md bg-black/30 box-shadow-custom">
+                <div className="absolute bottom-0 start-0 end-0 z-20 text-white backdrop-blur-md bg-black/30 box-shadow-custom">
                     <div className="text-lg font-bold leading-tight pt-1 px-2 text-center mb-1">{player?.name}</div>
                     {player?.name !== null &&
                         <div className="bg-secondary text-white px-2 py-[2px] text-center font-heading font-bold font-var-heading-500">{player?.name}</div>
                     }
                 </div>
-                <div className="absolute top-0 w-8 h-full bottom-0 left-2 text-center z-15 text-white backdrop-blur-md bg-black/30 box-shadow-custom">
+                <div className="absolute top-0 w-8 h-full bottom-0 start-2 text-center z-15 text-white backdrop-blur-md bg-black/30 box-shadow-custom">
                     {/* <div className="items-center py-2">
                     <img
                         src={player?.country?.img_src}
@@ -61,7 +61,7 @@ export default function PackPlayerCard({
                     <p className="mb-1">#{shirtNumber}</p>
                 </div> */}
                 </div>
-                <div className="absolute top-0 w-6 h-full bottom-0 right-0 text-center z-15 text-white">
+                <div className="absolute top-0 w-6 h-full bottom-0 end-0 text-center z-15 text-white">
                     <div className="items-center text-center">
                         {allowed || ''}
                     </div>

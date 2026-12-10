@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { EntityHealthStatus } from "@/types";
 
 interface HealthScoreBadgeProps {
@@ -10,28 +11,28 @@ interface HealthScoreBadgeProps {
 
 const STATUS_META: Record<
     EntityHealthStatus,
-    { label: string; ring: string; pill: string; icon: string }
+    { labelKey: string; ring: string; pill: string; icon: string }
 > = {
     up_to_date: {
-        label: "Up to Date",
+        labelKey: "common.health.upToDate",
         ring: "#34d399",
         pill: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
         icon: "check_circle",
     },
     needs_refresh: {
-        label: "Needs Refresh",
+        labelKey: "common.health.needsRefresh",
         ring: "#fbbf24",
         pill: "bg-amber-500/15 text-amber-300 border-amber-500/30",
         icon: "schedule",
     },
     stale: {
-        label: "Stale",
+        labelKey: "common.health.stale",
         ring: "#fb7185",
         pill: "bg-rose-500/15 text-rose-300 border-rose-500/30",
         icon: "warning",
     },
     missing: {
-        label: "Missing",
+        labelKey: "common.health.missing",
         ring: "#64748b",
         pill: "bg-slate-500/15 text-slate-400 border-slate-500/25",
         icon: "help_outline",
@@ -39,11 +40,11 @@ const STATUS_META: Record<
 };
 
 export const HEALTH_STATUS_FILTER_OPTIONS = [
-    { label: "All Health States", value: "all" },
-    { label: "Up to Date", value: "up_to_date" },
-    { label: "Needs Refresh", value: "needs_refresh" },
-    { label: "Stale (>30d)", value: "stale" },
-    { label: "Missing Data", value: "missing" },
+    { label: "common.health.allStates", value: "all" },
+    { label: "common.health.upToDate", value: "up_to_date" },
+    { label: "common.health.needsRefresh", value: "needs_refresh" },
+    { label: "common.health.stale30d", value: "stale" },
+    { label: "common.health.missingData", value: "missing" },
 ];
 
 export const HealthScoreBadge: React.FC<HealthScoreBadgeProps> = ({
@@ -52,23 +53,24 @@ export const HealthScoreBadge: React.FC<HealthScoreBadgeProps> = ({
     lastSyncedAt,
     compact = false,
 }) => {
+    const { t } = useTranslation();
     const clamped = Math.max(0, Math.min(100, Math.round(score)));
     const meta = STATUS_META[status] ?? STATUS_META.missing;
+    const translatedLabel = t(meta.labelKey);
 
     const radius = 14;
     const circumference = 2 * Math.PI * radius;
     const dashOffset = circumference - (clamped / 100) * circumference;
 
     const syncHint = lastSyncedAt
-        ? `Last updated: ${new Date(lastSyncedAt).toLocaleDateString()}`
-        : "Never synced";
+        ? t("common.health.lastUpdated", { date: new Date(lastSyncedAt).toLocaleDateString() })
+        : t("common.health.neverSynced");
 
     return (
         <div
             className="inline-flex items-center gap-2.5"
-            title={`${clamped}% complete · ${meta.label} · ${syncHint}`}
+            title={`${clamped}% ${t("common.health.complete")} · ${translatedLabel} · ${syncHint}`}
         >
-            {/* Circular Progress Ring */}
             <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
                 <svg className="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
                     <circle
@@ -105,10 +107,10 @@ export const HealthScoreBadge: React.FC<HealthScoreBadgeProps> = ({
                         <span className="material-symbols-outlined text-[12px] leading-none">
                             {meta.icon}
                         </span>
-                        {meta.label}
+                        {translatedLabel}
                     </span>
                     {lastSyncedAt && (
-                        <span className="text-[10px] text-slate-500 pl-0.5 whitespace-nowrap">
+                        <span className="text-[10px] text-slate-500 ps-0.5 whitespace-nowrap">
                             {new Date(lastSyncedAt).toLocaleDateString()}
                         </span>
                     )}

@@ -1,0 +1,13 @@
+{
+  "invalidEmail": "Invalid email",
+  "emailRequired": "Email is required",
+  "passwordRequired": "Password is required",
+  "nameRequired": "Name is required",
+  "usernameRequired": "Username is required",
+  "passwordMin": "Password must be at least 6 characters",
+  "passwordsMustMatch": "Passwords must match",
+  "firstNameRequired": "First Name is required",
+  "lastNameRequired": "Last Name is required",
+  "messageRequired": "Message is required",
+  "requiredFields": "Please fill in all required fields."
+}

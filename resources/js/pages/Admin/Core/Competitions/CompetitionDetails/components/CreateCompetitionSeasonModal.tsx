@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Button from '@/components/ui/Buttons/Button';
 import { useCreateCompetitionSeasonMutation, useGetSeasonsQuery, useGetTeamsQuery } from '@/store/apis';
 import { showToast } from '@/utils/toast';
@@ -17,6 +18,7 @@ export default function CreateCompetitionSeasonModal({
     competitionId,
     competitionName,
 }: CreateCompetitionSeasonModalProps) {
+    const { t } = useTranslation();
     const [selectedSeasonId, setSelectedSeasonId] = useState<number | ''>('');
     const [selectedWinnerTeamId, setSelectedWinnerTeamId] = useState<number | ''>('');
 
@@ -34,7 +36,7 @@ export default function CreateCompetitionSeasonModal({
         e.preventDefault();
 
         if (!selectedSeasonId) {
-            showToast.error('Validation Error', 'Please select a season.');
+            showToast.error(t('admin.modals.validationError'), t('admin.competitions.details.selectSeasonRequired'));
             return;
         }
 
@@ -45,22 +47,22 @@ export default function CreateCompetitionSeasonModal({
                 winner_team_id: selectedWinnerTeamId ? Number(selectedWinnerTeamId) : undefined,
             }).unwrap();
 
-            showToast.success('Season Added', `New season successfully added to ${competitionName}.`);
+            showToast.success(t('admin.competitions.details.seasonAddedTitle'), t('admin.competitions.details.seasonAddedDesc', { name: competitionName }));
             onClose();
             setSelectedSeasonId('');
             setSelectedWinnerTeamId('');
         } catch (err: any) {
-            showToast.error('Operation Failed', err.data?.message || 'Failed to add season.');
+            showToast.error(t('admin.modals.operationFailed'), err.data?.message || t('admin.competitions.details.seasonAddFailed'));
         }
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title={`Add New Season to ${competitionName}`}>
+        <Modal isOpen={isOpen} onClose={onClose} title={t('admin.competitions.details.createSeasonModalTitle', { name: competitionName })}>
             <form onSubmit={handleSubmit} className="space-y-6 pt-2">
                 {/* Season Select */}
                 <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-white/70 mb-2">
-                        Select Season <span className="text-rose-400">*</span>
+                        {t('admin.competitions.details.selectSeasonLabel')} <span className="text-rose-400">*</span>
                     </label>
                     {isSeasonsLoading ? (
                         <div className="h-10 bg-white/5 animate-pulse rounded-xl" />
@@ -72,7 +74,7 @@ export default function CreateCompetitionSeasonModal({
                             required
                         >
                             <option value="" className="bg-[#0b0e17] text-white">
-                                -- Select Season --
+                                {t('admin.modals.selectSeason')}
                             </option>
                             {seasons.map((season) => (
                                 <option key={season.id} value={season.id} className="bg-[#0b0e17] text-white">
@@ -86,7 +88,7 @@ export default function CreateCompetitionSeasonModal({
                 {/* Optional Winner Team */}
                 <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-white/70 mb-2">
-                        Winner Team (Optional)
+                        {t('admin.competitions.details.winnerOptionalLabel')}
                     </label>
                     {isTeamsLoading ? (
                         <div className="h-10 bg-white/5 animate-pulse rounded-xl" />
@@ -97,7 +99,7 @@ export default function CreateCompetitionSeasonModal({
                             className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-accent-cyan/50 transition-colors"
                         >
                             <option value="" className="bg-[#0b0e17] text-white">
-                                -- No Winner Assigned Yet --
+                                {t('admin.competitions.details.noWinnerAssignedYet')}
                             </option>
                             {teams.map((team) => (
                                 <option key={team.id} value={team.id} className="bg-[#0b0e17] text-white">
@@ -111,10 +113,10 @@ export default function CreateCompetitionSeasonModal({
                 {/* Action Buttons */}
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
                     <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
-                        Cancel
+                        {t('common.cancel')}
                     </Button>
                     <Button type="submit" variant="primary" isLoading={isSubmitting}>
-                        Create Season
+                        {t('admin.seasons.createBtn')}
                     </Button>
                 </div>
             </form>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Manager, ManagerTeamPeriod } from '@/types';
 
@@ -8,6 +9,7 @@ interface TeamManagerTabProps {
 }
 
 export default function TeamManagerTab({ currentManager, managerPeriods }: TeamManagerTabProps) {
+    const { t } = useTranslation();
     const navigate = useNavigate();
 
     return (
@@ -16,7 +18,7 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
             <div className="space-y-4">
                 <h3 className="text-xl font-headline font-bold text-white flex items-center gap-2">
                     <span className="material-symbols-outlined text-accent-cyan">sports</span>
-                    Current Head Coach
+                    {t('admin.teams.details.currentHeadCoach')}
                 </h3>
 
                 {currentManager ? (
@@ -45,7 +47,7 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
                             <div className="space-y-1">
                                 <div className="flex items-center gap-2">
                                     <span className="text-[10px] font-black uppercase tracking-wider text-accent-cyan bg-accent-cyan/10 px-2.5 py-0.5 rounded-full border border-accent-cyan/20">
-                                        Active Manager
+                                        {t('admin.teams.details.activeManager')}
                                     </span>
                                 </div>
 
@@ -70,15 +72,15 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
 
                         <div className="flex items-center gap-3 shrink-0">
                             <span className="text-xs font-semibold text-white/70 bg-white/5 px-4 py-2 rounded-xl border border-white/10 flex items-center gap-1.5 group-hover:bg-accent-cyan group-hover:text-[#0b0e17] transition-all">
-                                View Profile
-                                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                                {t('admin.actions.viewProfile')}
+                                <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_forward</span>
                             </span>
                         </div>
                     </div>
                 ) : (
                     <div className="glass-card rounded-2xl p-8 text-center border border-white/5 space-y-2 text-white/40">
                         <span className="material-symbols-outlined text-3xl text-white/20">sports</span>
-                        <p className="text-sm">No manager currently assigned to this team.</p>
+                        <p className="text-sm">{t('admin.teams.details.noCurrentManager')}</p>
                     </div>
                 )}
             </div>
@@ -87,7 +89,7 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
             <div className="space-y-4">
                 <h3 className="text-xl font-headline font-bold text-white flex items-center gap-2">
                     <span className="material-symbols-outlined text-purple-400">history</span>
-                    Manager History & Periods
+                    {t('admin.teams.details.managerHistoryTitle')}
                 </h3>
 
                 {managerPeriods.length > 0 ? (
@@ -121,7 +123,7 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
 
                                         <div className="min-w-0 flex-1">
                                             <h4 className="text-base font-bold text-white group-hover:text-purple-300 transition-colors truncate">
-                                                {mgr?.name || `Manager #${period.manager_id}`}
+                                                {mgr?.name || t('admin.teams.details.managerFallback', { id: period.manager_id })}
                                             </h4>
                                             {mgr?.country && (
                                                 <div className="flex items-center gap-1.5 text-xs text-white/50 mt-1">
@@ -143,7 +145,7 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
                                             <span className="material-symbols-outlined text-xs text-purple-400">
                                                 calendar_month
                                             </span>
-                                            {period.start_date ? new Date(period.start_date).getFullYear() : 'N/A'} — {period.end_date ? new Date(period.end_date).getFullYear() : 'Present'}
+                                            {period.start_date ? new Date(period.start_date).getFullYear() : t('common.na')} — {period.end_date ? new Date(period.end_date).getFullYear() : t('admin.teams.details.present')}
                                         </span>
 
                                         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
@@ -151,7 +153,7 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
                                                 ? 'bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/20'
                                                 : 'bg-white/5 text-white/40'
                                         }`}>
-                                            {isCurrent ? 'Current' : 'Former'}
+                                            {isCurrent ? t('admin.teams.details.currentBadge') : t('admin.teams.details.formerBadge')}
                                         </span>
                                     </div>
                                 </div>
@@ -161,7 +163,7 @@ export default function TeamManagerTab({ currentManager, managerPeriods }: TeamM
                 ) : (
                     <div className="glass-card rounded-2xl p-8 text-center border border-white/5 space-y-2 text-white/40">
                         <span className="material-symbols-outlined text-3xl text-white/20">history</span>
-                        <p className="text-sm">No manager history records logged for this team.</p>
+                        <p className="text-sm">{t('admin.teams.details.noManagerHistory')}</p>
                     </div>
                 )}
             </div>

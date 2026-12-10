@@ -1,5 +1,6 @@
-import { motion, AnimatePresence } from "framer-motion";
+﻿import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import Loader from "./Loader";
 import UserProfilePic from "./UserProfilePic";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -9,6 +10,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAppAuth } from "@/hooks/useAppAuth";
 
 export default function RoomInitializer() {
+    const { t } = useTranslation();
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
     const { isStarting } = useOutletContext<{ isStarting: boolean }>();
@@ -62,14 +64,16 @@ export default function RoomInitializer() {
         }
     }
 
-    if (!currentInstance) return <div className="text-center p-10 font-bold">Lobby Not Active</div>;
+    if (!currentInstance) return <div className="text-center p-10 font-bold">{t("games.multi.lobbyNotActive")}</div>;
 
     return (
         <div className="items-center justify-center text-primary w-full min-h-[20rem] rounded text-center border-2 border-primary overflow-hidden bg-white shadow-xl">
 
             <div className="text-2xl font-bold mb-5 py-4 bg-primary text-secondary">
-                <p>Lobby</p>
-                <p className="text-sm opacity-80">Code: {currentInstance.room_code}</p>
+                <p>{t("games.multi.lobbyTitle")}</p>
+                <p className="text-sm opacity-80">
+                    {t("games.roomCode")}: <span dir="ltr" className="font-mono">{currentInstance.room_code}</span>
+                </p>
             </div>
 
             <div className="p-4 text-center flex items-center justify-center gap-6 flex-wrap">
@@ -102,30 +106,30 @@ export default function RoomInitializer() {
                         className="flex flex-col items-center"
                     >
                         <span className="text-7xl font-black text-primary italic">
-                            {countdown === 0 ? "GO!" : countdown}
+                            {countdown === 0 ? t("games.multi.go") : countdown}
                         </span>
-                        <p className="text-primary font-bold animate-pulse">Get Ready...</p>
+                        <p className="text-primary font-bold animate-pulse">{t("games.multi.getReady")}</p>
                     </motion.div>
                 ) : isStarting ? (
                     <div className="flex flex-col items-center">
                         <Loader height={80} width={80} />
-                        <p className="text-sm animate-pulse">Synchronizing Data...</p>
-                        <p className="bolder text-4xl py-4 text-black">
-                            <span className="text-gray-400 pr-2">{onlineUsers.length}</span>
+                        <p className="text-sm animate-pulse">{t("games.multi.synchronizing")}</p>
+                        <p dir="ltr" className="bolder text-4xl py-4 text-black">
+                            <span className="text-gray-400 pe-2">{onlineUsers.length}</span>
                             /{currentInstance.max_players}
                         </p>
                     </div>
                 ) : (
                     <div className="relative">
                         <Loader height={120} width={120} />
-                        <p className="bolder text-4xl py-2 text-black">
-                            <span className="text-gray-400 pr-2">{onlineUsers.length}</span>
+                        <p dir="ltr" className="bolder text-4xl py-2 text-black">
+                            <span className="text-gray-400 pe-2">{onlineUsers.length}</span>
                             /{currentInstance.max_players}
                         </p>
 
                         {onlineUsers.length >= currentInstance.max_players && (
                             <p className="text-sm text-gray-500 animate-bounce mt-2">
-                                Waiting for server...
+                                {t("games.multi.waitingServer")}
                             </p>
 
                         )}
@@ -135,7 +139,7 @@ export default function RoomInitializer() {
 
             <div className="py-6 bg-gray-50 mt-4">
                 <button onClick={handleOnCancel} disabled={countdown !== null} className={`rounded font-bold px-8 py-2 transition-colors ${countdown !== null ? "bg-gray-300 cursor-not-allowed" : "bg-red-500 text-white hover:bg-red-600"}`}>
-                    {countdown !== null ? "Starting..." : "Leave Room"}
+                    {countdown !== null ? t("games.multi.starting") : t("games.multi.leaveRoom")}
                 </button>
             </div>
         </div>

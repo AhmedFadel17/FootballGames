@@ -1,27 +1,32 @@
+import i18n from "@/i18n";
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
-import { PackDropRule, CardRarity, PackItemType } from "@/types";
+import { PackDropRule, CardRarity } from "@/types";
 
 export const getPackDropRuleTableColumns = (): TableColumn<PackDropRule>[] => [
     {
         key: "pack",
-        header: "Pack",
+        header: i18n.t("admin.dropRules.columns.pack"),
         align: "left",
         render: (rule) => (
             <div>
-                <span className="font-semibold text-white/90">{rule.pack?.name || `Pack #${rule.pack_id}`}</span>
-                {rule.pack?.slug && <span className="block text-xs text-white/40 font-mono">{rule.pack.slug}</span>}
+                <span className="font-semibold text-white/90">
+                    {rule.pack?.name || i18n.t("admin.dropRules.columns.packFallback", { id: rule.pack_id })}
+                </span>
+                {rule.pack?.slug && (
+                    <span dir="ltr" className="block text-xs text-white/40 font-mono">{rule.pack.slug}</span>
+                )}
             </div>
         ),
     },
     {
         key: "drop_type",
-        header: "Drop Type",
+        header: i18n.t("admin.dropRules.columns.dropType"),
         align: "left",
         render: (rule) => {
             const typeStr = rule.drop_type || rule.item_type || 'unknown';
             return (
                 <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold uppercase bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    {typeStr.replace('_', ' ')}
+                    {i18n.t(`admin.dropRules.dropTypes.${typeStr}`, { defaultValue: typeStr.replace('_', ' ') })}
                 </span>
             );
         },
@@ -31,23 +36,28 @@ export const getPackDropRuleTableColumns = (): TableColumn<PackDropRule>[] => [
                 onChange={(e) => onChange({ drop_type: e.target.value, item_type: e.target.value })}
                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-2 py-1 text-xs text-white focus:outline-none [&>option]:bg-gray-900 [&>option]:text-white"
             >
-                <option value="player_card">Player Card</option>
-                <option value="powerup">Powerup</option>
-                <option value="cosmetic">Cosmetic</option>
-                <option value="coins">Coins</option>
+                <option value="player_card">{i18n.t("admin.dropRules.dropTypes.player_card")}</option>
+                <option value="powerup">{i18n.t("admin.dropRules.dropTypes.powerup")}</option>
+                <option value="cosmetic">{i18n.t("admin.dropRules.dropTypes.cosmetic")}</option>
+                <option value="coins">{i18n.t("admin.dropRules.dropTypes.coins")}</option>
             </select>
         ),
     },
     {
         key: "rarity",
-        header: "Target Rarity",
+        header: i18n.t("admin.dropRules.columns.targetRarity"),
         align: "left",
         render: (rule) => {
-            if (rule.rarity == null) return <span className="text-white/30 text-xs italic">Any</span>;
+            if (rule.rarity == null) {
+                return <span className="text-white/30 text-xs italic">{i18n.t("admin.dropRules.columns.any")}</span>;
+            }
             const rarityNum = Number(rule.rarity);
+            const rarityKey = CardRarity[rarityNum as keyof typeof CardRarity];
             return (
                 <span className="text-xs text-white/80 font-medium">
-                    {CardRarity[rarityNum as keyof typeof CardRarity] || `Rarity ${rule.rarity}`}
+                    {rarityKey
+                        ? i18n.t(`admin.packsAdmin.rarities.${rarityKey}`, { defaultValue: String(rarityKey) })
+                        : i18n.t("admin.dropRules.columns.rarityFallback", { rarity: rule.rarity })}
                 </span>
             );
         },
@@ -57,12 +67,12 @@ export const getPackDropRuleTableColumns = (): TableColumn<PackDropRule>[] => [
                 onChange={(e) => onChange({ rarity: e.target.value ? Number(e.target.value) : null })}
                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-2 py-1 text-xs text-white focus:outline-none [&>option]:bg-gray-900 [&>option]:text-white"
             >
-                <option value="">Any Rarity</option>
+                <option value="">{i18n.t("admin.dropRules.columns.anyRarity")}</option>
                 {Object.entries(CardRarity)
                     .filter(([key]) => isNaN(Number(key)))
                     .map(([key, value]) => (
                         <option key={value} value={value}>
-                            {key}
+                            {i18n.t(`admin.packsAdmin.rarities.${key}`, { defaultValue: key })}
                         </option>
                     ))}
             </select>
@@ -70,12 +80,12 @@ export const getPackDropRuleTableColumns = (): TableColumn<PackDropRule>[] => [
     },
     {
         key: "drop_percentage",
-        header: "Drop Chance (%)",
+        header: i18n.t("admin.dropRules.columns.dropChance"),
         align: "left",
         sortable: true,
         render: (rule) => (
             <div className="flex items-center gap-1.5">
-                <span className="font-mono font-bold text-amber-400">
+                <span dir="ltr" className="font-mono font-bold text-amber-400">
                     {(Number(rule.drop_percentage) || Number(rule.drop_chance) || 0).toFixed(2)}%
                 </span>
             </div>
@@ -97,24 +107,24 @@ export const getPackDropRuleTableColumns = (): TableColumn<PackDropRule>[] => [
     },
     {
         key: "coins",
-        header: "Coins Range",
+        header: i18n.t("admin.dropRules.columns.coinsRange"),
         align: "left",
         render: (rule) => (
-            <span className="text-xs text-white/60 font-mono">
+            <span dir="ltr" className="text-xs text-white/60 font-mono">
                 {rule.min_coins || rule.max_coins ? `${rule.min_coins || 0} - ${rule.max_coins || 0}` : '-'}
             </span>
         ),
     },
     {
         key: "event",
-        header: "Target Event",
+        header: i18n.t("admin.dropRules.columns.targetEvent"),
         align: "left",
         render: (rule) => rule.event ? (
             <span className="text-xs text-white/80 font-medium">
                 {rule.event.name}
             </span>
         ) : (
-            <span className="text-white/30 text-xs italic">None</span>
+            <span className="text-white/30 text-xs italic">{i18n.t("common.none")}</span>
         ),
     },
 ];
@@ -122,16 +132,16 @@ export const getPackDropRuleTableColumns = (): TableColumn<PackDropRule>[] => [
 export const getPackDropRuleTableActions = (
     onDelete: (rule: PackDropRule) => void
 ): TableAction<PackDropRule>[] => [
-        {
-            label: "Edit",
-            icon: "edit",
-            isEditAction: true,
-            className: "text-primary-600 dark:text-primary-300",
-        },
-        {
-            label: "Delete",
-            icon: "delete",
-            onClick: onDelete,
-            className: "text-red-500",
-        },
-    ];
+    {
+        label: i18n.t("common.edit"),
+        icon: "edit",
+        isEditAction: true,
+        className: "text-primary-600 dark:text-primary-300",
+    },
+    {
+        label: i18n.t("common.delete"),
+        icon: "delete",
+        onClick: onDelete,
+        className: "text-red-500",
+    },
+];

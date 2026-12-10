@@ -78,6 +78,32 @@ export interface SyncScraperRequest {
   slug?: string;
 }
 
+export interface ScrapingStageProgress {
+  status: 'pending' | 'running' | 'completed' | 'paused' | 'failed' | 'cancelled';
+  processed: number;
+  errors: number;
+}
+
+export interface ScrapingJobCheckpoint {
+  stage?: string;
+  offset?: number;
+  error_count?: number;
+  stages?: Record<string, ScrapingStageProgress>;
+}
+
+export interface ScrapingJobErrorItem {
+  id: number;
+  scraping_job_id: number;
+  entity_type: string;
+  identifier?: string | null;
+  payload?: Record<string, any> | null;
+  error_message: string;
+  status: 'pending' | 'resolved' | 'dismissed';
+  attempts: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ScrapingJobItem {
   id: number;
   job_uuid: string;
@@ -89,12 +115,14 @@ export interface ScrapingJobItem {
   fields?: string[] | null;
   auto_format: boolean;
   auto_sync: boolean;
-  status: 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+  status: 'pending' | 'running' | 'pausing' | 'paused' | 'completed' | 'completed_with_errors' | 'failed' | 'cancelled';
   progress: number;
   stage: string;
   process_pid?: number | null;
   records_scraped: number;
   sync_summary?: ScraperSyncSummary | null;
+  checkpoint?: ScrapingJobCheckpoint | null;
+  error_log_path?: string | null;
   log_output?: string | null;
   error_message?: string | null;
   created_at: string;
@@ -134,6 +162,49 @@ export const scraperApi = mainApi.injectEndpoints({
       }),
       invalidatesTags: [{ type: 'Admin', id: 'ScraperJobs' }],
     }),
+    pauseScraperJob: builder.mutation<{ message: string; job?: ScrapingJobItem }, string>({
+      query: (uuid) => ({
+        url: `${BASE_URL}/jobs/${uuid}/pause`,
+        method: 'POST',
+      }),
+      invalidatesTags: [{ type: 'Admin', id: 'ScraperJobs' }],
+    }),
+    resumeScraperJob: builder.mutation<{ message: string; job?: ScrapingJobItem }, string>({
+      query: (uuid) => ({
+        url: `${BASE_URL}/jobs/${uuid}/resume`,
+        method: 'POST',
+      }),
+      invalidatesTags: [{ type: 'Admin', id: 'ScraperJobs' }],
+    }),
+    retryScraperJob: builder.mutation<{ message: string; job?: ScrapingJobItem }, string>({
+      query: (uuid) => ({
+        url: `${BASE_URL}/jobs/${uuid}/retry`,
+        method: 'POST',
+      }),
+      invalidatesTags: [{ type: 'Admin', id: 'ScraperJobs' }],
+    }),
+    getScraperJobErrors: builder.query<{ data: ScrapingJobErrorItem[]; total: number }, { uuid: string; status?: string }>({
+      query: ({ uuid, status }) => ({
+        url: `${BASE_URL}/jobs/${uuid}/errors`,
+        params: status ? { status } : undefined,
+      }),
+    }),
+    retryScraperJobErrors: builder.mutation<{ message: string; resolved: number; failed: number }, { uuid: string; error_ids?: number[] }>({
+      query: ({ uuid, error_ids }) => ({
+        url: `${BASE_URL}/jobs/${uuid}/errors/retry`,
+        method: 'POST',
+        body: error_ids ? { error_ids } : {},
+      }),
+      invalidatesTags: [{ type: 'Admin', id: 'ScraperJobs' }],
+    }),
+    dismissScraperJobErrors: builder.mutation<{ message: string; dismissed: number }, { uuid: string; error_ids?: number[] }>({
+      query: ({ uuid, error_ids }) => ({
+        url: `${BASE_URL}/jobs/${uuid}/errors/dismiss`,
+        method: 'POST',
+        body: error_ids ? { error_ids } : {},
+      }),
+      invalidatesTags: [{ type: 'Admin', id: 'ScraperJobs' }],
+    }),
     syncScraperDatabase: builder.mutation<{ message: string; job: ScrapingJobItem }, SyncScraperRequest | void>({
       query: (body) => ({
         url: `${BASE_URL}/sync`,
@@ -152,5 +223,11 @@ export const {
   useGetScraperJobsQuery,
   useGetScraperJobStatusQuery,
   useCancelScraperJobMutation,
+  usePauseScraperJobMutation,
+  useResumeScraperJobMutation,
+  useRetryScraperJobMutation,
+  useGetScraperJobErrorsQuery,
+  useRetryScraperJobErrorsMutation,
+  useDismissScraperJobErrorsMutation,
   useSyncScraperDatabaseMutation,
 } = scraperApi;

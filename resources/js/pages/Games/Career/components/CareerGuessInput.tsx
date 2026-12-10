@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
+﻿import React, { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Search, Loader2, Send, X, ArrowUpRight } from "lucide-react";
 import { useGetPlayersLookupQuery } from "@/store/apis";
 import { LookupOption } from "@/types";
@@ -16,6 +17,7 @@ export default function CareerGuessInput({
   isLoading,
   errorMessage,
 }: CareerGuessInputProps) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [selectedPlayer, setSelectedPlayer] = useState<LookupOption | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -78,10 +80,10 @@ export default function CareerGuessInput({
     >
       <div className="flex items-center justify-between">
         <label className="text-xs uppercase tracking-wider text-on-surface-variant font-extrabold block">
-          Guess the Player
+          {t("games.career.guessLabel")}
         </label>
         <span className="text-[11px] text-on-surface-variant/70 font-medium">
-          Type to search & tap to guess
+          {t("games.career.guessHint")}
         </span>
       </div>
 
@@ -89,12 +91,12 @@ export default function CareerGuessInput({
         <div className="flex gap-2">
           {/* Search Input Container with Dropdown opening towards the TOP */}
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/60 z-10" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/60 z-10" />
 
             <input
               ref={inputRef}
               type="text"
-              placeholder="Search player name (e.g., Mohamed Salah)..."
+              placeholder={t("games.career.searchPlaceholder")}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -102,7 +104,7 @@ export default function CareerGuessInput({
                 setIsOpen(true);
               }}
               onFocus={() => setIsOpen(true)}
-              className="w-full bg-surface border border-outline/40 rounded-xl pl-9 pr-9 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary transition-all"
+              className="w-full bg-surface border border-outline/40 rounded-xl ps-9 pe-9 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary transition-all"
             />
 
             {/* Clear button */}
@@ -114,7 +116,7 @@ export default function CareerGuessInput({
                   setSelectedPlayer(null);
                   setIsOpen(false);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer z-10"
+                className="absolute end-3 top-1/2 -translate-y-1/2 p-0.5 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer z-10"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -122,23 +124,23 @@ export default function CareerGuessInput({
 
             {/* Dropdown Suggestions: Opens to the TOP so it's never hidden on mobile */}
             {isOpen && query.trim().length >= 2 && (
-              <div className="absolute bottom-[calc(100%+8px)] left-0 w-full bg-surface-container-high/95 backdrop-blur-2xl border border-outline/50 rounded-2xl shadow-2xl max-h-64 sm:max-h-72 overflow-y-auto z-50 divide-y divide-outline/10">
+              <div className="absolute bottom-[calc(100%+8px)] start-0 w-full bg-surface-container-high/95 backdrop-blur-2xl border border-outline/50 rounded-2xl shadow-2xl max-h-64 sm:max-h-72 overflow-y-auto z-50 divide-y divide-outline/10">
                 {isFetching ? (
                   <div className="p-4 text-center text-xs text-on-surface-variant flex items-center justify-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                    <span>Searching players...</span>
+                    <span>{t("games.career.searchingPlayers")}</span>
                   </div>
                 ) : players.length > 0 ? (
                   <>
                     <div className="px-3 py-2 bg-surface-container text-[10px] uppercase font-bold text-on-surface-variant/80 tracking-wider">
-                      Tap a player to submit guess
+                      {t("games.career.tapToSubmit")}
                     </div>
                     {players.map((player) => (
                       <button
                         key={player.value}
                         type="button"
                         onClick={() => handleSelectAndSubmit(player)}
-                        className="w-full flex items-center justify-between gap-3 p-2.5 sm:p-3 text-left hover:bg-surface-variant/90 transition-colors cursor-pointer group"
+                        className="w-full flex items-center justify-between gap-3 p-2.5 sm:p-3 text-start hover:bg-surface-variant/90 transition-colors cursor-pointer group"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-9 h-9 rounded-full bg-surface-container-highest p-0.5 border border-outline/30 overflow-hidden shrink-0 flex items-center justify-center">
@@ -157,15 +159,15 @@ export default function CareerGuessInput({
                         </div>
 
                         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-primary opacity-80 group-hover:opacity-100 shrink-0">
-                          <span>Guess</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          <span>{t("games.career.guessBtn")}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 rtl:-scale-x-100 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                         </span>
                       </button>
                     ))}
                   </>
                 ) : (
                   <div className="p-4 text-center text-xs text-on-surface-variant">
-                    No players found matching "{query}"
+                    {t("games.career.noPlayersFound", { query })}
                   </div>
                 )}
               </div>

@@ -1,3 +1,4 @@
+﻿import { useTranslation } from "react-i18next";
 import { CompetitionSeason } from "@/types";
 
 interface CompetitionSeasonCardProps {
@@ -13,6 +14,7 @@ export default function CompetitionSeasonCard({
     onEditWinner,
     onDelete,
 }: CompetitionSeasonCardProps) {
+    const { t } = useTranslation();
     const { id, season, winner_team } = competitionSeason;
 
     return (
@@ -36,12 +38,12 @@ export default function CompetitionSeasonCard({
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e17] via-[#0b0e17]/40 to-transparent"></div>
 
                 {/* Season Title Overlay */}
-                <div className="absolute bottom-3 left-4 right-4">
+                <div className="absolute bottom-3 start-4 end-4">
                     <span className="text-[10px] font-black uppercase tracking-widest text-accent-cyan block mb-0.5">
-                        Season
+                        {t('admin.columns.season')}
                     </span>
                     <h3 className="text-xl font-headline font-bold text-white tracking-tight truncate">
-                        {season?.name || `Season #${id}`}
+                        {season?.name || t('admin.seasons.seasonFallback', { id })}
                     </h3>
                 </div>
             </div>
@@ -59,10 +61,10 @@ export default function CompetitionSeasonCard({
                     <div className="min-w-0 flex-1">
                         <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider flex items-center gap-1">
                             <span className="material-symbols-outlined text-xs">workspace_premium</span>
-                            Winner Team
+                            {t('admin.competitions.details.winnerTeam')}
                         </span>
                         <div className="text-sm font-bold text-white truncate">
-                            {winner_team ? winner_team.name : <span className="text-white/40 italic font-normal">Not assigned</span>}
+                            {winner_team ? winner_team.name : <span className="text-white/40 italic font-normal">{t('admin.competitions.details.notAssigned')}</span>}
                         </div>
                     </div>
                 </div>
@@ -76,14 +78,14 @@ export default function CompetitionSeasonCard({
                         className="flex-1 py-2 px-3 rounded-xl bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/20 text-accent-cyan text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                     >
                         <span className="material-symbols-outlined text-sm">visibility</span>
-                        Details
+                        {t('common.details')}
                     </button>
 
                     {/* Edit Winner */}
                     <button
                         type="button"
                         onClick={() => onEditWinner(competitionSeason)}
-                        title="Edit Winner Team"
+                        title={t('admin.competitions.details.editWinnerTooltip')}
                         className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 hover:text-white text-xs font-medium transition-all"
                     >
                         <span className="material-symbols-outlined text-sm">edit</span>
@@ -93,7 +95,7 @@ export default function CompetitionSeasonCard({
                     <button
                         type="button"
                         onClick={() => onDelete(id)}
-                        title="Delete Season"
+                        title={t('admin.competitions.details.deleteSeasonTooltip')}
                         className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-medium transition-all"
                     >
                         <span className="material-symbols-outlined text-sm">delete</span>

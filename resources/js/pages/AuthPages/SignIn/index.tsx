@@ -4,8 +4,10 @@ import SignInForm from "./components/SignInForm";
 import { useAppAuth } from "@/hooks/useAppAuth";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function SignIn() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated, isAdmin } = useAppAuth();
 
@@ -18,8 +20,8 @@ export default function SignIn() {
   return (
     <>
       <PageMeta
-        title="Login"
-        description="This is Login page"
+        title={t("auth.signInMetaTitle")}
+        description={t("auth.signInMetaDescription")}
       />
       <AuthLayout>
         <SignInForm />

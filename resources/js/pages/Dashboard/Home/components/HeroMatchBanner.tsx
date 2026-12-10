@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { useTranslation } from "react-i18next";
 import { Flame, Users, Award, Clock, Play, BookOpen, Check } from "lucide-react";
 
@@ -16,8 +16,8 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
   return (
     <section className="relative w-full rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 p-6 sm:p-8 border border-emerald-500/25 shadow-2xl shadow-emerald-950/30">
       {/* Background Floodlight Glows */}
-      <div className="absolute -right-16 -top-16 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute right-1/3 -bottom-16 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -end-16 -top-16 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute end-1/3 -bottom-16 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
         {/* Left Banner Info */}
@@ -36,13 +36,13 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
 
           <div>
             <h1 className="text-2xl sm:text-4xl font-black italic uppercase text-white tracking-tight leading-tight">
-              UCL SEMI-FINAL{" "}
+              {t("gamesHub.hero.titlePrefix")}{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300">
-                BINGO SHOWDOWN
+                {t("gamesHub.hero.titleHighlight")}
               </span>
             </h1>
             <p className="text-slate-300 text-xs sm:text-sm mt-2 font-normal leading-relaxed">
-              Predict live match occurrences in real-time. Link player passes, goals, and cards on the dynamic 3x3 grid to claim tournament domination.
+              {t("gamesHub.hero.description")}
             </p>
           </div>
 
@@ -52,7 +52,7 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
               <Award className="w-4 h-4 text-amber-400" />
               <div className="text-xs">
                 <span className="text-slate-400">{t("gamesHub.prizePool", "Prize Pool")}:</span>
-                <span className="font-bold text-white font-mono ml-1 rtl:mr-1">5,000 Coins + Epic Trophy</span>
+                <span className="font-bold text-white font-mono ms-1 rtl:me-1">{t("gamesHub.hero.prizePoolValue")}</span>
               </div>
             </div>
 
@@ -60,7 +60,7 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
               <Clock className="w-4 h-4 text-cyan-400" />
               <div className="text-xs">
                 <span className="text-slate-400">{t("gamesHub.timeLeft", "Time Left")}:</span>
-                <span className="font-bold text-cyan-400 font-mono ml-1 rtl:mr-1">04h : 22m : 18s</span>
+                <span dir="ltr" className="font-bold text-cyan-400 font-mono ms-1 rtl:me-1">04h : 22m : 18s</span>
               </div>
             </div>
           </div>
@@ -71,7 +71,7 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
               onClick={onEnterMatch}
               className="bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black uppercase text-xs sm:text-sm px-6 py-3 rounded-2xl shadow-lg shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center space-x-2 rtl:space-x-reverse"
             >
-              <Play className="w-4 h-4 fill-slate-950 stroke-[3]" />
+              <Play className="w-4 h-4 fill-slate-950 stroke-[3] rtl:rotate-180" />
               <span>{t("gamesHub.enterMatchDay", "Enter Match Day Bingo")}</span>
             </button>
 
@@ -93,7 +93,7 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
               <span className="text-red-400 font-bold">{t("gamesHub.liveStage", "LIVE STAGE")}</span>
             </span>
             <span className="text-xs font-mono text-slate-300 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
-              Minute 68&apos;
+              {t("gamesHub.hero.minute", { min: 68 })}
             </span>
           </div>
 
@@ -105,16 +105,16 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
                 RMA
               </div>
               <span className="text-xs font-bold text-white">Real Madrid</span>
-              <span className="text-[10px] text-slate-400">Home</span>
+              <span className="text-[10px] text-slate-400">{t("gamesHub.hero.home")}</span>
             </div>
 
             {/* Score */}
             <div className="flex flex-col items-center">
-              <div className="text-2xl font-mono font-black text-white tracking-widest bg-slate-900/90 px-3 py-1 rounded-xl border border-white/10">
+              <div dir="ltr" className="text-2xl font-mono font-black text-white tracking-widest bg-slate-900/90 px-3 py-1 rounded-xl border border-white/10">
                 2 <span className="text-emerald-400">:</span> 1
               </div>
               <span className="text-[10px] text-emerald-400 font-mono font-bold mt-1">
-                AGG 4 - 3
+                {t("gamesHub.hero.agg", { home: 4, away: 3 })}
               </span>
             </div>
 
@@ -124,45 +124,45 @@ export const HeroMatchBanner: React.FC<HeroMatchBannerProps> = ({
                 FCB
               </div>
               <span className="text-xs font-bold text-white">Bayern Munich</span>
-              <span className="text-[10px] text-slate-400">Away</span>
+              <span className="text-[10px] text-slate-400">{t("gamesHub.hero.away")}</span>
             </div>
           </div>
 
           {/* Micro Bingo Mini-Grid (3x3 Preview) */}
           <div className="bg-slate-900/90 rounded-2xl p-2.5 border border-white/10 space-y-1.5">
             <div className="flex justify-between items-center text-[10px] text-slate-400 font-mono">
-              <span>LIVE BINGO MATRIX</span>
-              <span className="text-emerald-400 font-bold">2/3 COMPLETED</span>
+              <span>{t("gamesHub.hero.liveBingoMatrix")}</span>
+              <span className="text-emerald-400 font-bold">{t("gamesHub.hero.completedCount", { done: 2, total: 3 })}</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5 text-[9px] text-center font-bold uppercase">
               <div className="p-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 flex items-center justify-center gap-0.5">
-                <span>Vinícius Goal</span>
+                <span>{t("gamesHub.hero.cells.viniciusGoal")}</span>
                 <Check className="w-2.5 h-2.5 stroke-[3]" />
               </div>
               <div className="p-1 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 flex items-center justify-center gap-0.5">
-                <span>5+ Corners</span>
+                <span>{t("gamesHub.hero.cells.fiveCorners")}</span>
                 <Check className="w-2.5 h-2.5 stroke-[3]" />
               </div>
               <div className="p-1 rounded-lg bg-slate-800 border border-white/10 text-slate-300">
-                Kane Penalty
+                {t("gamesHub.hero.cells.kanePenalty")}
               </div>
               <div className="p-1 rounded-lg bg-slate-800 border border-white/10 text-slate-300">
-                Yellow Card
+                {t("gamesHub.hero.cells.yellowCard")}
               </div>
               <div className="p-1 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300">
-                Bellingham Ast
+                {t("gamesHub.hero.cells.bellinghamAst")}
               </div>
               <div className="p-1 rounded-lg bg-slate-800 border border-white/10 text-slate-300">
-                Over 2.5 Goals
+                {t("gamesHub.hero.cells.over25Goals")}
               </div>
               <div className="p-1 rounded-lg bg-slate-800 border border-white/10 text-slate-300">
-                VAR Check
+                {t("gamesHub.hero.cells.varCheck")}
               </div>
               <div className="p-1 rounded-lg bg-slate-800 border border-white/10 text-slate-300">
-                Sub 70&apos;+
+                {t("gamesHub.hero.cells.sub70")}
               </div>
               <div className="p-1 rounded-lg bg-slate-800 border border-white/10 text-slate-300">
-                Clean Sheet
+                {t("gamesHub.hero.cells.cleanSheet")}
               </div>
             </div>
           </div>

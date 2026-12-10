@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetTeamByIdQuery } from '@/store/apis';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
@@ -14,6 +15,7 @@ import TeamStandingsTab from './components/TeamStandingsTab';
 import TeamManagerTab from './components/TeamManagerTab';
 
 export default function TeamDetails() {
+    const { t } = useTranslation();
     const { id: teamIdStr } = useParams<{ id: string }>();
     const teamId = parseInt(teamIdStr || '') || 0;
     const navigate = useNavigate();
@@ -23,8 +25,8 @@ export default function TeamDetails() {
     const { data: teamResponse, isLoading, isError } = useGetTeamByIdQuery(teamId);
     const team = teamResponse?.data;
 
-    if (isLoading) return <LoadingScreen message="Loading Team Profile & Squad..." accentColor="cyan" />;
-    if (isError || !team) return <ErrorScreen title="Team Not Found" message="Unable to retrieve team details." />;
+    if (isLoading) return <LoadingScreen message={t('admin.teams.details.loading')} accentColor="cyan" />;
+    if (isError || !team) return <ErrorScreen title={t('admin.teams.details.notFoundTitle')} message={t('admin.teams.details.notFoundDesc')} />;
 
     const squad = team.current_squad || [];
     const honors = team.honors || [];
@@ -33,31 +35,34 @@ export default function TeamDetails() {
 
     return (
         <>
-            <PageMeta title={`${team.name} - Team Details`} description={`Detailed overview of ${team.name}`} />
+            <PageMeta
+                title={t('admin.teams.details.metaTitle', { name: team.name })}
+                description={t('admin.teams.details.metaDesc', { name: team.name })}
+            />
 
             <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
                 {/* Breadcrumbs */}
                 <Breadcrumbs items={[
-                    { label: 'Home', path: '/dashboard/admin' },
-                    { label: 'Teams', path: '/dashboard/admin/teams' },
+                    { label: t('nav.home'), path: '/dashboard/admin' },
+                    { label: t('nav.teams'), path: '/dashboard/admin/teams' },
                     { label: team.name, path: `/dashboard/admin/teams/${team.id}` },
                 ]} />
 
                 {/* Top Action & Header */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <PageHeader
-                        chipText={`${team.country?.name || 'International'} • ${team.abbr || 'Club'}`}
+                        chipText={`${team.country?.name || t('common.international')} • ${team.abbr || t('admin.teams.details.clubFallback')}`}
                         titlePrefix={`${team.name} `}
-                        gradientText=" Details"
-                        description="Comprehensive breakdown of squad roster, trophy cabinet, standings history, and managerial staff."
+                        gradientText={t('admin.teams.details.gradientText')}
+                        description={t('admin.teams.details.description')}
                     />
                     <Button
                         variant="outline"
                         onClick={() => navigate('/dashboard/admin/teams')}
                         className="shrink-0 flex items-center gap-2"
                     >
-                        <span className="material-symbols-outlined text-sm">arrow_back</span>
-                        Back to Teams
+                        <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
+                        {t('admin.actions.backToTeams')}
                     </Button>
                 </div>
 
@@ -75,7 +80,7 @@ export default function TeamDetails() {
                         }`}
                     >
                         <span className="material-symbols-outlined text-base">groups</span>
-                        Squad ({squad.length})
+                        {t('admin.teams.details.squadTab', { count: squad.length })}
                     </button>
 
                     <button
@@ -87,7 +92,7 @@ export default function TeamDetails() {
                         }`}
                     >
                         <span className="material-symbols-outlined text-base">emoji_events</span>
-                        Honors & Trophies ({honors.length})
+                        {t('admin.teams.details.honorsTab', { count: honors.length })}
                     </button>
 
                     <button
@@ -99,7 +104,7 @@ export default function TeamDetails() {
                         }`}
                     >
                         <span className="material-symbols-outlined text-base">table_rows</span>
-                        Competitions ({standings.length})
+                        {t('admin.teams.details.competitionsTab', { count: standings.length })}
                     </button>
 
                     <button
@@ -111,7 +116,7 @@ export default function TeamDetails() {
                         }`}
                     >
                         <span className="material-symbols-outlined text-base">sports</span>
-                        Manager & Staff
+                        {t('admin.teams.details.managerStaffTab')}
                     </button>
                 </div>
 

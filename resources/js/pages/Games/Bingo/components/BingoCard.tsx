@@ -1,5 +1,6 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { BingoCondition, BingoGuess } from "@/types";
 
 interface BingoCardProps {
@@ -13,6 +14,7 @@ export default function BingoCard({
     guess,
     onClick,
 }: BingoCardProps) {
+    const { t } = useTranslation();
     const [isWrong, setIsWrong] = useState(false);
 
     if (!bingoCondition) return null;
@@ -24,7 +26,7 @@ export default function BingoCard({
         object && "img_src" in object && object.img_src
             ? object.img_src
             : "https://via.placeholder.com/40";
-    const name = object && "name" in object ? object.name : "Unknown";
+    const name = object && "name" in object ? object.name : t("common.unknown");
 
     const matchedPlayer = guess?.bingo_match?.player;
     const answerImg =
@@ -116,7 +118,7 @@ export default function BingoCard({
                             />
                         </div>
                         {/* Checkmark Badge */}
-                        <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-pitch-green flex items-center justify-center text-on-secondary shadow-md">
+                        <div className="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-pitch-green flex items-center justify-center text-on-secondary shadow-md">
                             <span className="material-symbols-outlined text-[10px] font-black">
                                 check
                             </span>

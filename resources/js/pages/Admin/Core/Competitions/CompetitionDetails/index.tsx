@@ -1,4 +1,5 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     useGetCompetitionByIdQuery,
@@ -6,6 +7,7 @@ import {
     useDeleteCompetitionSeasonMutation,
     useGetCompetitionTeamsQuery,
 } from '@/store/apis';
+import PageMeta from '@/components/common/PageMeta';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { ErrorScreen, LoadingScreen } from '@/components/ui/Feedback/StatusScreens';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -22,6 +24,7 @@ import EditWinnerModal from './components/EditWinnerModal';
 import CreateCompetitionSeasonModal from './components/CreateCompetitionSeasonModal';
 
 export default function CompetitionDetails() {
+    const { t } = useTranslation();
     const { id: competitionIdStr } = useParams<{ id: string }>();
     const competitionId = parseInt(competitionIdStr || '') || 0;
     const navigate = useNavigate();
@@ -82,9 +85,9 @@ export default function CompetitionDetails() {
 
         try {
             await deleteCompetitionSeason(selectedSeasonToDelete).unwrap();
-            showToast.success('Season Deleted', 'Competition season removed successfully.');
+            showToast.success(t('admin.competitions.details.seasonDeletedTitle'), t('admin.competitions.details.seasonDeletedDesc'));
         } catch (error: any) {
-            showToast.error('Delete Failed', error.data?.message || 'Failed to remove competition season.');
+            showToast.error(t('admin.modals.deletionFailed'), error.data?.message || t('admin.competitions.details.seasonDeleteFailed'));
         } finally {
             setIsDeleteDialogOpen(false);
             setSelectedSeasonToDelete(null);
@@ -95,8 +98,8 @@ export default function CompetitionDetails() {
         currentOrderBy: seasonsQueryState.orderBy,
         currentSortOrder: seasonsQueryState.sortOrder,
         options: [
-            { label: 'Newest First', orderBy: 'season.start_year', sortOrder: 'desc' as const },
-            { label: 'Oldest First', orderBy: 'season.start_year', sortOrder: 'asc' as const },
+            { label: t('admin.filters.newestFirst'), orderBy: 'season.start_year', sortOrder: 'desc' as const },
+            { label: t('admin.filters.oldestFirst'), orderBy: 'season.start_year', sortOrder: 'asc' as const },
         ],
         onChange: (newOrderBy: string, newSortOrder: 'asc' | 'desc') => {
             setSeasonsQueryState({ orderBy: newOrderBy, sortOrder: newSortOrder });
@@ -104,30 +107,46 @@ export default function CompetitionDetails() {
         }
     };
 
-    if (isCompetitionLoading) return <LoadingScreen message="Accessing Competition Details..." accentColor="purple" />;
-    if (!competition) return <ErrorScreen title="Competition Not Found" message="Unable to retrieve competition details." />;
+    if (isCompetitionLoading) return <LoadingScreen message={t('admin.competitions.details.loading')} accentColor="purple" />;
+    if (!competition) return <ErrorScreen title={t('admin.competitions.details.notFoundTitle')} message={t('admin.competitions.details.notFoundDesc')} />;
 
-    const typeLabel = typeof competition.type === 'number'
+    const rawTypeKey = typeof competition.type === 'number'
         ? CompetitionType[competition.type]
         : String(competition.type || '');
+    const typeLabel = rawTypeKey
+        ? t(`admin.modals.competitionTypes.${rawTypeKey}`, { defaultValue: rawTypeKey.replace(/_/g, ' ') })
+        : '';
 
     return (
         <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
+            <PageMeta
+                title={`${competition.name} - ${t('nav.competitionDetails')}`}
+                description={t('admin.competitions.details.description')}
+            />
+
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: 'Home', path: '/dashboard/admin' },
-                { label: 'Competitions', path: '/dashboard/admin/competitions' },
+                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.competitions'), path: '/dashboard/admin/competitions' },
                 { label: competition.name, path: `/dashboard/admin/competitions/${competition.id}` },
             ]} />
 
             {/* Page Header */}
-            <div>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <PageHeader
-                    chipText={`${competition.country?.name || 'International'} • ${typeLabel.replace(/_/g, ' ')}`}
+                    chipText={`${competition.country?.name || t('common.international')} • ${typeLabel}`}
                     titlePrefix={`${competition.name}`}
-                    gradientText=" Overview"
-                    description="Detailed view of competition info, associated seasons, and participating teams."
+                    gradientText={t('admin.competitions.details.gradientText')}
+                    description={t('admin.competitions.details.description')}
                 />
+                <Button
+                    variant="outline"
+                    onClick={() => navigate('/dashboard/admin/competitions')}
+                    className="shrink-0 flex items-center gap-2"
+                >
+                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
+                    {t('admin.actions.backToCompetitions')}
+                </Button>
             </div>
 
             {/* Competition Hero Section */}
@@ -144,7 +163,7 @@ export default function CompetitionDetails() {
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">calendar_month</span>
-                        Seasons ({seasonsData?.totalCount ?? seasons.length})
+                        {t('admin.competitions.details.seasonsTab', { count: seasonsData?.totalCount ?? seasons.length })}
                     </button>
 
                     <button
@@ -155,7 +174,7 @@ export default function CompetitionDetails() {
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">shield</span>
-                        Teams ({teamsData?.totalCount ?? teams.length})
+                        {t('admin.competitions.details.teamsTab', { count: teamsData?.totalCount ?? teams.length })}
                     </button>
                 </div>
 
@@ -165,7 +184,7 @@ export default function CompetitionDetails() {
                     className="flex items-center gap-2"
                 >
                     <span className="material-symbols-outlined text-sm">add</span>
-                    Add Season
+                    {t('admin.competitions.details.addSeason')}
                 </Button>
             </div>
 
@@ -176,15 +195,15 @@ export default function CompetitionDetails() {
                         items={seasons}
                         isLoading={isSeasonsLoading}
                         error={seasonsError}
-                        loadingMessage="Loading seasons..."
-                        errorTitle="Network Error"
-                        errorMessage="Failed to fetch seasons. Please try again."
-                        emptyStateMessage="No seasons found for this competition."
+                        loadingMessage={t('admin.seasons.loading')}
+                        errorTitle={t('admin.modals.networkError')}
+                        errorMessage={t('admin.competitions.details.fetchSeasonsError')}
+                        emptyStateMessage={t('admin.competitions.details.noSeasonsFound')}
                         renderItem={(season) => (
                             <CompetitionSeasonCard
                                 key={season.id}
                                 competitionSeason={season}
-                                onViewDetails={(id) => navigate(`/admin/competition-seasons/${id}`)}
+                                onViewDetails={(id) => navigate(`/dashboard/admin/competition-seasons/${id}`)}
                                 onEditWinner={(seasonItem) => {
                                     setSelectedSeasonForEdit(seasonItem);
                                     setIsEditWinnerOpen(true);
@@ -210,13 +229,13 @@ export default function CompetitionDetails() {
                     {/* Teams Search Bar */}
                     <div className="flex items-center gap-4 max-w-md">
                         <div className="relative flex-1">
-                            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">search</span>
+                            <span className="material-symbols-outlined absolute start-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">search</span>
                             <input
                                 type="text"
-                                placeholder="Search teams..."
+                                placeholder={t('admin.competitions.details.searchTeamsPlaceholder')}
                                 value={teamsSearch}
                                 onChange={(e) => { setTeamsSearch(e.target.value); setTeamsPage(1); }}
-                                className="w-full pl-9 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-accent-cyan/50 transition-colors"
+                                className="w-full ps-9 pe-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-accent-cyan/50 transition-colors"
                             />
                         </div>
                     </div>
@@ -225,10 +244,10 @@ export default function CompetitionDetails() {
                         items={teams}
                         isLoading={isTeamsLoading}
                         error={teamsError}
-                        loadingMessage="Loading teams..."
-                        errorTitle="Network Error"
-                        errorMessage="Failed to fetch teams. Please try again."
-                        emptyStateMessage="No teams found matching search criteria."
+                        loadingMessage={t('admin.teams.loading')}
+                        errorTitle={t('admin.modals.networkError')}
+                        errorMessage={t('admin.competitions.details.fetchTeamsError')}
+                        emptyStateMessage={t('admin.competitions.details.noTeamsMatching')}
                         renderItem={(team) => (
                             <CompetitionTeamCard key={team.id} team={team} />
                         )}
@@ -267,9 +286,9 @@ export default function CompetitionDetails() {
                     setSelectedSeasonToDelete(null);
                 }}
                 onConfirm={handleDeleteSeason}
-                title="Delete Competition Season"
-                description="Are you sure you want to delete this season record? This action cannot be undone."
-                confirmText="Delete Season"
+                title={t('admin.competitions.details.deleteSeasonTitle')}
+                description={t('admin.competitions.details.deleteSeasonDesc')}
+                confirmText={t('admin.competitions.details.deleteSeasonConfirm')}
                 variant="danger"
                 isLoading={isDeletingSeason}
             />

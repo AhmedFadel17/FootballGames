@@ -12,8 +12,13 @@
   }
 
   /* RTL Support for Arabic */
-  html[dir="rtl"] {
-    font-family: 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  html[dir="rtl"],
+  html[dir="rtl"] body,
+  html[dir="rtl"] .font-body,
+  html[dir="rtl"] .font-headline,
+  html[dir="rtl"] .font-sans,
+  html[dir="rtl"] .font-archivo {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   }
 }
 

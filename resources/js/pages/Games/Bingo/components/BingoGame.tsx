@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   useGetBingoConditionsQuery,
@@ -30,6 +31,7 @@ interface BingoGameProps {
 }
 
 export default function BingoGame({ isActive }: BingoGameProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -196,7 +198,7 @@ export default function BingoGame({ isActive }: BingoGameProps) {
   if (!isActive || !bingoInstance) {
     return (
       <div className="flex items-center justify-center text-center p-4 border-2 border-purple-200 min-h-[20rem] rounded">
-        <p className="text-xl font-[900]">Bingo</p>
+        <p className="text-xl font-[900]">{t("games.bingo.title")}</p>
       </div>
     );
   }
@@ -218,7 +220,7 @@ export default function BingoGame({ isActive }: BingoGameProps) {
                   onClick={handleCancelClick}
                   className="btn btn-error btn-sm underline text-xs font-bold text-red-400 hover:text-red-300 transition-colors cursor-pointer bg-transparent border-none p-0"
                 >
-                  End Game
+                  {t("games.maker.endGame")}
                 </button>
               </div>
               <BingoSelector
@@ -241,7 +243,7 @@ export default function BingoGame({ isActive }: BingoGameProps) {
 
         {isConditionsLoading && conditions.length === 0 ? (
           <div className="text-center p-8 text-on-surface-variant font-medium">
-            Loading grid...
+            {t("games.bingo.loadingGrid")}
           </div>
         ) : (
           <BingoGrid

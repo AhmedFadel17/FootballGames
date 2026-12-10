@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { UserPlayerCard, SquadLineup, PlayerCard, PlayerSubPosition } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
@@ -37,6 +38,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
     onSaveLineup,
     isSaving = false,
 }) => {
+    const { t } = useTranslation();
     // Current slot assignments: slotId -> UserPlayerCard | null
     const [slots, setSlots] = useState<Record<string, UserPlayerCard | null>>(() => {
         return (
@@ -105,7 +107,12 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
 
         newSlots[activeSlotModal.id] = card;
         setSlots(newSlots);
-        toast.success(`${card.card?.player?.name || 'Player'} placed at ${activeSlotModal.position || activeSlotModal.id}`);
+        toast.success(
+            t('user.myTeam.pitch.placedToast', {
+                name: card.card?.player?.name || t('user.myTeam.defaultPlayer'),
+                slot: PlayerSubPosition[activeSlotModal.position] || activeSlotModal.id,
+            })
+        );
     };
 
     // Remove player from slot
@@ -117,7 +124,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
     // Auto-Build Best 11
     const handleAutoBuild = () => {
         if (availableCards.length === 0) {
-            toast.error('No player cards available in your club.');
+            toast.error(t('user.myTeam.pitch.noCardsToast'));
             return;
         }
 
@@ -148,7 +155,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
         });
 
         setSlots(newSlots);
-        toast.success('Auto-built strongest Starting 11 squad!');
+        toast.success(t('user.myTeam.pitch.autoBuiltToast'));
     };
 
     // Clear all slots
@@ -166,7 +173,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
             RB: null,
             GK: null,
         });
-        toast('Squad cleared', { icon: '🧹' });
+        toast(t('user.myTeam.pitch.clearedToast'), { icon: '🧹' });
     };
 
     // Save Lineup
@@ -176,9 +183,9 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                 formation: '4-3-3',
                 slots,
             });
-            toast.success('Starting 11 saved successfully!');
+            toast.success(t('user.myTeam.pitch.savedToast'));
         } catch {
-            toast.error('Failed to save squad lineup.');
+            toast.error(t('user.myTeam.pitch.saveFailedToast'));
         }
     };
 
@@ -194,10 +201,10 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                         </span>
                         <div>
                             <span className="text-[10px] font-mono text-white/40 block leading-none">
-                                SQUAD RATING
+                                {t('user.myTeam.pitch.squadRating')}
                             </span>
                             <span className="font-headline font-black text-xl text-white">
-                                {squadRating > 0 ? `${squadRating} OVR` : '--'}
+                                {squadRating > 0 ? t('user.myTeam.pitch.ratingOvr', { rating: squadRating }) : '--'}
                             </span>
                         </div>
                     </div>
@@ -209,9 +216,9 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                         </span>
                         <div>
                             <span className="text-[10px] font-mono text-white/40 block leading-none">
-                                CHEMISTRY
+                                {t('user.myTeam.pitch.chemistry')}
                             </span>
-                            <span className="font-headline font-black text-xl text-primary">
+                            <span dir="ltr" className="font-headline font-black text-xl text-primary">
                                 {squadChemistry}/33
                             </span>
                         </div>
@@ -219,7 +226,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
 
                     {/* Formation Label */}
                     <span className="hidden sm:inline-block text-xs font-mono font-bold text-white/60 bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
-                        FORMATION: 4-3-3 ATTACK
+                        {t('user.myTeam.pitch.formationLabel')}
                     </span>
                 </div>
 
@@ -230,13 +237,13 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                         className="bg-white/10 hover:bg-white/20 text-white font-headline font-bold text-xs px-3.5 py-2.5 rounded-xl border border-white/10 transition-colors flex items-center gap-1.5"
                     >
                         <span className="material-symbols-outlined text-base">auto_fix_high</span>
-                        <span className="hidden sm:inline">AUTO-BUILD</span>
+                        <span className="hidden sm:inline">{t('user.myTeam.pitch.autoBuild')}</span>
                     </button>
 
                     <button
                         onClick={handleClearPitch}
                         className="bg-white/5 hover:bg-rose-500/20 text-white/60 hover:text-rose-300 font-headline font-bold text-xs px-3 py-2.5 rounded-xl border border-white/5 transition-colors"
-                        title="Clear Pitch"
+                        title={t('user.myTeam.pitch.clearPitchTitle')}
                     >
                         <span className="material-symbols-outlined text-base">delete_sweep</span>
                     </button>
@@ -247,7 +254,7 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                         className="bg-gradient-to-r from-emerald-500 to-primary text-black font-headline font-black text-xs md:text-sm px-5 py-2.5 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:brightness-110 transition-all flex items-center gap-1.5"
                     >
                         <span className="material-symbols-outlined text-base">save</span>
-                        <span>{isSaving ? 'SAVING...' : 'SAVE LINEUP'}</span>
+                        <span>{isSaving ? t('user.myTeam.pitch.saving') : t('user.myTeam.pitch.saveLineup')}</span>
                     </button>
                 </div>
             </div>
@@ -309,8 +316,8 @@ export const PitchSquadBuilder: React.FC<PitchSquadBuilderProps> = ({
                                         {/* Remove button badge */}
                                         <button
                                             onClick={(e) => handleRemovePlayer(slot.id, e)}
-                                            className="absolute -top-1 -right-1 z-30 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
-                                            title="Remove from slot"
+                                            className="absolute -top-1 -end-1 z-30 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                                            title={t('user.myTeam.pitch.removeFromSlot')}
                                         >
                                             <span className="material-symbols-outlined text-[12px]">close</span>
                                         </button>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { SidebarUserRoutes, SidebarAdminRoutes } from '@/routes/sidebar';
 import { ChevronDownIcon } from '@/icons';
@@ -29,6 +30,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
+    const { t } = useTranslation();
     const [isHovered, setIsHovered] = useState(false);
     const { pathname } = useLocation();
     const navigate = useNavigate();
@@ -127,10 +129,10 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                         </span>
 
                         <span
-                            className={`font-semibold text-[13px] tracking-wide text-left flex-1 transition-all duration-300 overflow-hidden whitespace-nowrap ${!isExpanded ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100'
+                            className={`font-semibold text-[13px] tracking-wide text-start flex-1 transition-all duration-300 overflow-hidden whitespace-nowrap ${!isExpanded ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100'
                                 }`}
                         >
-                            {nav.label}
+                            <span className="truncate">{t(nav.label, { defaultValue: nav.label })}</span>
                         </span>
 
                         {isExpanded && (
@@ -167,11 +169,11 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                                     : 'w-auto opacity-100 flex-1'
                                     }`}
                             >
-                                {nav.label}
+                                <span className="truncate">{t(nav.label, { defaultValue: nav.label })}</span>
                             </span>
 
                             {isParentActive && isExpanded && (
-                                <div className="ml-auto w-1.5 h-5 bg-accent-purple rounded-full shadow-[0_0_10px_#8a2be2]"></div>
+                                <div className="ms-auto w-1.5 h-5 bg-accent-purple rounded-full shadow-[0_0_10px_#8a2be2]"></div>
                             )}
                         </Link>
                     )
@@ -188,7 +190,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                             height: isSubOpen ? `${subMenuHeight[key] || 0}px` : '0px',
                         }}
                     >
-                        <ul className="mt-1 space-y-1 ml-5 pl-3 border-l border-white/10">
+                        <ul className="mt-1 space-y-1 ms-5 ps-3 border-s border-white/10">
                             {nav.subItems?.map((subItem) => {
                                 const isSubActive = isActive(subItem.path);
                                 return (
@@ -206,7 +208,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                                                 </span>
                                             )}
                                             <span className="whitespace-nowrap">
-                                                {subItem.label}
+                                                <span>{t(subItem.label, { defaultValue: subItem.label })}</span>
                                             </span>
                                         </Link>
                                     </li>
@@ -223,8 +225,8 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
         <aside
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className={`h-screen fixed left-0 top-0 z-40 ${isAdmin ? 'bg-surface-container' : 'bg-dashboard-bg'
-                } border-r border-white/5 flex flex-col py-6 overflow-y-auto transition-all duration-300 ease-in-out hidden lg:flex ${!isExpanded ? 'w-20' : 'w-72'
+            className={`h-screen fixed start-0 top-0 z-40 ${isAdmin ? 'bg-surface-container' : 'bg-dashboard-bg'
+                } border-e border-white/5 flex flex-col py-6 overflow-y-auto transition-all duration-300 ease-in-out hidden lg:flex ${!isExpanded ? 'w-20' : 'w-72'
                 }`}
         >
             {/* Logo Header */}
@@ -243,7 +245,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                         className={`flex font-headline gap-x-2 font-bold text-xl transition-all duration-300 overflow-hidden ${!isExpanded ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100'
                             }`}
                     >
-                        <span className="font-headline font-black italic tracking-tighter text-xl md:text-2xl pr-1 text-primary uppercase">{appName}</span>
+                        <span className="font-headline font-black italic tracking-tighter text-xl md:text-2xl pe-1 text-primary uppercase">{appName}</span>
 
                     </div>
                 </div>
@@ -261,7 +263,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                             <div key={route.group || groupIdx} className="space-y-1.5">
                                 {isExpanded && route.group && (
                                     <div className="px-3 pt-2 text-[11px] font-bold tracking-wider text-white/30 uppercase select-none">
-                                        {route.group}
+                                        {t(route.group, { defaultValue: route.group })}
                                     </div>
                                 )}
                                 <ul className="space-y-1">

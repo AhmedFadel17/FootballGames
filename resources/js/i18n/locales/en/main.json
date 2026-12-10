@@ -1,0 +1,411 @@
+{
+  "home": {
+    "metaTitle": "Football Arena - The Ultimate Experience",
+    "metaDescription": "Compete. Win. Dominate. The world's #1 football gaming & trivia platform designed for the tactical elite.",
+    "hero": {
+      "seasonBadge": "Season 4 Now Live",
+      "titleTop": "The Ultimate",
+      "titleHighlight": "Football Arena",
+      "subtitle": "Compete. Win. Dominate. The world's #1 football gaming & trivia platform designed for the tactical elite.",
+      "playNow": "Play Now",
+      "viewRankings": "View Rankings"
+    },
+    "universe": {
+      "title": "Enter The Arena",
+      "startGame": "Start Game"
+    },
+    "games": {
+      "bingo": {
+        "title": "Football Bingo",
+        "category": "Tactical Grid",
+        "description": "A strategic puzzle connecting leagues and nations. Test your deep tactical knowledge.",
+        "badge": "Popular"
+      },
+      "guess": {
+        "title": "Guess the Player",
+        "category": "Trivia & Mystery",
+        "description": "Identify the mystery star from their career path, transfer history, and stats.",
+        "badge": "Daily Challenge"
+      },
+      "grid": {
+        "title": "Football Grid",
+        "category": "Matrix Challenge",
+        "description": "Build your grid, match teams and countries, and showcase your football IQ.",
+        "badge": "Esports Ready"
+      },
+      "toplist": {
+        "title": "Top List",
+        "category": "Stats & Ranking",
+        "description": "Rank players and teams based on real stats. Every wrong guess costs a heart!",
+        "badge": "High Stakes"
+      }
+    },
+    "rewards": {
+      "title": "Win Legendary Rewards",
+      "subtitle": "Convert your football knowledge into exclusive trophies and digital assets.",
+      "viewStore": "View Reward Store",
+      "arenaCoinsTitle": "Arena Coins",
+      "arenaCoinsDesc": "Daily Match Payouts",
+      "eliteGemsTitle": "Elite Gems",
+      "eliteGemsDesc": "Tournament Trophies",
+      "iconPacksTitle": "Icon Packs",
+      "iconPacksDesc": "Unlock legendary historical players for your custom squads.",
+      "iconPacksBadge": "Ultra Rare Drop"
+    },
+    "features": {
+      "leaderboardsTitle": "Live Global Leaderboards",
+      "leaderboardsDesc": "Track your standing against the world's best tacticians in real-time. Seasonal resets mean fresh opportunities for glory.",
+      "youRankLabel": "2. You (Lvl 24)",
+      "pts": "PTS",
+      "dailyTitle": "Daily Challenges",
+      "dailyDesc": "Log in daily for time-sensitive, high-stakes challenges. Complete them before the whistle blows for multiplier bonuses.",
+      "resetIn": "Reset in",
+      "esportsTitle": "Pro-Grade Esports Aesthetic",
+      "esportsDesc": "Built for intense gaming sessions. Deep obsidian themes, high-contrast data visualization, and instant WebSocket performance ensure total focus."
+    },
+    "bottomNav": {
+      "home": "Home",
+      "bingo": "Bingo",
+      "guess": "Guess",
+      "grid": "Grid",
+      "topList": "Top List"
+    }
+  },
+  "howToPlay": {
+    "metaTitle": "How to Play & Win - Football Arena",
+    "metaDescription": "Master the rules for all football game modes, boost your accuracy, and climb the global leaderboards.",
+    "badge": "Game Rules & Strategies",
+    "titlePrefix": "HOW TO",
+    "titleHighlight": "PLAY & WIN",
+    "subtitle": "Master the rules for all football game modes, boost your accuracy, and climb the global leaderboards.",
+    "playNow": "Play Now",
+    "stepByStepRules": "Step-By-Step Rules",
+    "howToWin": "How to Win",
+    "proStrategy": "Pro Strategy",
+    "faqTitlePrefix": "FREQUENTLY ASKED",
+    "faqTitleHighlight": "QUESTIONS",
+    "guides": {
+      "topList": {
+        "title": "Top List",
+        "badge": "Hot",
+        "tagline": "Rank football stats in correct chronological or numerical order.",
+        "rules": [
+          {
+            "title": "Read the Prompt",
+            "desc": "You will be given a category like \"Top Champions League Goalscorers of All Time\"."
+          },
+          {
+            "title": "Rank the Items",
+            "desc": "Drag and drop or select items to place them in the correct 1 through 10 order."
+          },
+          {
+            "title": "Submit & Score",
+            "desc": "Submit your ranking before time runs out. Gain bonus multiplier points for perfect placement."
+          }
+        ],
+        "winningCondition": "Get as many items in the exact position as possible before timer runs out.",
+        "proTip": "Focus on securing the top 3 and bottom 2 first—they are often easier to place!"
+      },
+      "guessPlayer": {
+        "title": "Guess The Player",
+        "tagline": "Identify the mystery player using career clues and transfer history.",
+        "rules": [
+          {
+            "title": "Examine Clues",
+            "desc": "Analyze the revealed club history, nationality, position, and shirt numbers."
+          },
+          {
+            "title": "Type Your Guess",
+            "desc": "Use the auto-complete search box to guess player names."
+          },
+          {
+            "title": "Use Hints Wisely",
+            "desc": "Locked clues (like age or current team) can be unlocked, but costs score points."
+          }
+        ],
+        "winningCondition": "Guess the mystery footballer in 6 attempts or fewer.",
+        "proTip": "Look at loan spells and nationality—they narrow down choices fast."
+      },
+      "footballGrid": {
+        "title": "Football Grid",
+        "tagline": "Fill the 3x3 grid with players matching both row and column criteria.",
+        "rules": [
+          {
+            "title": "Check Row & Column",
+            "desc": "Each cell requires a player who played for both clubs or met both criteria."
+          },
+          {
+            "title": "Select Valid Players",
+            "desc": "Search and select an active or retired player who fits the combination."
+          },
+          {
+            "title": "Mind Your Guesses",
+            "desc": "You only have 9 total guesses for 9 grid cells. Mistakes count against accuracy!"
+          }
+        ],
+        "winningCondition": "Complete all 9 grid squares with a rarity score as low as possible.",
+        "proTip": "Obscure players yield higher rarity points than famous superstars!"
+      },
+      "bingoFootball": {
+        "title": "Football Bingo",
+        "tagline": "Match live match events or player stats to complete your bingo card.",
+        "rules": [
+          {
+            "title": "Get Your Card",
+            "desc": "Receive a randomized 5x5 card with match events (e.g., \"Yellow Card\", \"Header Goal\")."
+          },
+          {
+            "title": "Mark Events",
+            "desc": "As you watch or play along, check off events when they occur."
+          },
+          {
+            "title": "Call Bingo",
+            "desc": "Connect 5 squares in a row horizontally, vertically, or diagonally to win."
+          }
+        ],
+        "winningCondition": "Complete a line or full board ahead of rival players.",
+        "proTip": "Keep an eye on the corner squares—they unlock multiple line opportunities."
+      }
+    },
+    "faqs": [
+      {
+        "question": "Do I need an account to play?",
+        "answer": "No! You can jump straight into any game mode as a guest. Logging in allows you to save high scores and track rank stats."
+      },
+      {
+        "question": "How often are games updated?",
+        "answer": "Daily Quests, Football Grid, and Guess The Player refresh every 24 hours with fresh questions and player pools."
+      },
+      {
+        "question": "How is the Rarity Score calculated in Grid?",
+        "answer": "Rarity score measures how unique your player pick is. If only 1% of players guessed your choice, you score a low, elite percentage!"
+      },
+      {
+        "question": "Can I challenge my friends?",
+        "answer": "Yes, share your result link at the end of any round to let your friends attempt the exact same puzzle or grid setup."
+      }
+    ]
+  },
+  "leaderboard": {
+    "metaTitle": "Global Leaderboard - Football Arena",
+    "metaDescription": "Compete against football minds worldwide. Climb the ranks in daily challenges and master all game modes.",
+    "subtitle": "Compete against football minds worldwide. Climb the ranks in daily challenges and master all game modes.",
+    "timeframes": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "alltime": "All-Time"
+    },
+    "filters": {
+      "all": "All Modes",
+      "footballGrid": "Grid",
+      "guessThePlayer": "Guess Player",
+      "topList": "Top List",
+      "footballBingo": "Bingo"
+    },
+    "games": {
+      "football-grid": "Football Grid",
+      "guess-the-player": "Guess The Player",
+      "top-list": "Top List",
+      "football-bingo": "Football Bingo"
+    },
+    "badges": {
+      "gridMaster": "Grid Master",
+      "scoutKing": "Scout King",
+      "statWhiz": "Stat Whiz"
+    },
+    "searchPlaceholder": "Search player...",
+    "pts": "PTS",
+    "winStreak": "{{count}} Win Streak",
+    "table": {
+      "rank": "Rank",
+      "player": "Player",
+      "favoriteGame": "Favorite Game",
+      "streak": "Streak",
+      "score": "Score",
+      "empty": "No players found matching your filters."
+    }
+  },
+  "dailyChallenge": {
+    "metaTitle": "Daily Challenge - Football Arena",
+    "metaDescription": "Test your football IQ in today's Daily Challenge and extend your winning streak.",
+    "badge": "Daily Quiz",
+    "title": "TODAY'S CHALLENGE",
+    "dayStreak": "{{count}} DAY STREAK",
+    "pts": "{{count}} PTS",
+    "questionProgress": "Question {{current}} of {{total}}",
+    "nextQuestion": "Next Question",
+    "seeResults": "See Results",
+    "completeTitlePrefix": "DAILY CHALLENGE",
+    "completeTitleHighlight": "COMPLETE!",
+    "completeSubtitle": "You've extended your daily playing streak and earned bonus rank points.",
+    "finalScore": "Final Score",
+    "currentStreak": "Current Streak",
+    "daysCount": "{{count}} DAYS",
+    "globalBonus": "Global Bonus",
+    "bonusXp": "+250 XP",
+    "checkLeaderboard": "Check Leaderboard",
+    "playMoreGames": "Play More Games",
+    "questions": {
+      "q1": {
+        "category": "Champions League",
+        "question": "Which player holds the record for the fastest goal scored in UEFA Champions League history?",
+        "options": ["Roy Makaay", "Jonas", "Alexandre Pato", "Clarence Seedorf"],
+        "explanation": "Roy Makaay scored in 10.12 seconds for Bayern Munich against Real Madrid in 2007."
+      },
+      "q2": {
+        "category": "World Cup",
+        "question": "Which nation has won the most FIFA World Cup titles?",
+        "options": ["Germany", "Italy", "Brazil", "Argentina"],
+        "explanation": "Brazil has won the FIFA World Cup 5 times (1958, 1962, 1970, 1994, 2002)."
+      },
+      "q3": {
+        "category": "Transfer History",
+        "question": "Who was the first player to be transferred for a fee exceeding €100 million?",
+        "options": ["Cristiano Ronaldo", "Paul Pogba", "Neymar Jr", "Gareth Bale"],
+        "explanation": "Paul Pogba transferred from Juventus to Manchester United in 2016 for £89m (€105m)."
+      }
+    }
+  },
+  "privacy": {
+    "metaTitle": "Privacy Policy - Football Arena",
+    "metaDescription": "Learn how we handle and protect your data while you play on Football Arena.",
+    "badge": "Data & Trust",
+    "titlePrefix": "PRIVACY",
+    "titleHighlight": "POLICY",
+    "subtitle": "Last updated: August 27, 2026. Learn how we handle and protect your data while you play on Football Arena.",
+    "sections": {
+      "collection": {
+        "title": "1. Information We Collect",
+        "content": "We collect minimal information necessary to deliver gameplay features. This includes session statistics, game scores, win streaks, and optional profile data (such as display names and email addresses) if you choose to register an account."
+      },
+      "usage": {
+        "title": "2. How We Use Your Data",
+        "content": "Your data is exclusively used to maintain leaderboards, process daily challenge streaks, prevent cheating, and improve overall game performance. We do not sell or rent user personal data to third parties."
+      },
+      "cookies": {
+        "title": "3. Cookies & Local Storage",
+        "content": "Football Arena utilizes browser LocalStorage and cookies to preserve your game progress, active streaks, and preference settings locally without requiring an active user login for guest sessions."
+      },
+      "thirdParty": {
+        "title": "4. Third-Party Services",
+        "content": "We may use trusted third-party services for identity authentication (e.g., OpenID Connect/OIDC) and analytics. These providers operate under strict privacy compliance and process data securely on our behalf."
+      },
+      "security": {
+        "title": "5. Data Security & Retention",
+        "content": "We employ modern encryption standards and secure access protocols to safeguard your information. Game progress and profile records are retained only as long as necessary to maintain active service features."
+      },
+      "rights": {
+        "title": "6. Your Privacy Rights",
+        "content": "You have the right to request access to, correction of, or permanent deletion of your stored user data at any time. You can clear local gameplay history directly through your browser settings."
+      }
+    },
+    "footerGuarantee": "Your privacy and game integrity are guaranteed.",
+    "termsOfService": "Terms of Service",
+    "backToHome": "Back to Home"
+  },
+  "terms": {
+    "metaTitle": "Terms of Service - Football Arena",
+    "metaDescription": "Review the rules and conditions governing your use of Football Arena.",
+    "badge": "Legal & Compliance",
+    "titlePrefix": "TERMS OF",
+    "titleHighlight": "SERVICE",
+    "subtitle": "Last updated: August 27, 2026. Please review the rules and conditions governing your use of Football Arena.",
+    "sections": {
+      "acceptance": {
+        "title": "1. Acceptance of Terms",
+        "content": "By accessing or using Football Arena, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site."
+      },
+      "license": {
+        "title": "2. User Conduct & Fair Play",
+        "content": "You agree to use Football Arena solely for lawful entertainment purposes. Automated bots, scraping scripts, exploiting game glitches, or attempting to manipulate daily quiz results and leaderboard rankings is strictly prohibited."
+      },
+      "accounts": {
+        "title": "3. Accounts & Security",
+        "content": "When creating an account, you must provide accurate information. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account."
+      },
+      "intellectualProperty": {
+        "title": "4. Intellectual Property",
+        "content": "All game mechanics, designs, trademarks, and custom assets are the intellectual property of Football Arena. Football player names, club logos, and historical trivia are used for informational and commentary purposes under fair use guidelines."
+      },
+      "disclaimer": {
+        "title": "5. Limitation of Liability",
+        "content": "Football Arena is provided on an \"as is\" and \"as available\" basis without warranties of any kind. We are not liable for any service interruptions, loss of streak data, or technical inaccuracies in quiz statistics."
+      },
+      "changes": {
+        "title": "6. Modifications to Terms",
+        "content": "We reserve the right to modify or replace these terms at any time. Continued use of Football Arena following any changes constitutes acceptance of those updated terms."
+      }
+    },
+    "footerQuestion": "Have questions regarding our terms?",
+    "backToHome": "Back to Home",
+    "howToPlay": "How to Play"
+  },
+  "support": {
+    "metaTitle": "Help & Support Center - Football Arena",
+    "metaDescription": "Need help with your account, spotted a bug, or have suggestions? Browse our FAQs or contact Football Arena support.",
+    "badge": "Help & Support Center",
+    "titlePrefix": "WE'RE HERE TO",
+    "titleHighlight": "HELP",
+    "subtitle": "Need help with your account, spotted a bug, or have suggestions? Search our FAQs or send us a message directly.",
+    "cards": {
+      "emailTitle": "Email Support",
+      "emailDesc": "Direct response within 24 hours.",
+      "communityTitle": "Community Hub",
+      "communityDesc": "Join other football minds online.",
+      "reportTitle": "Report an Issue",
+      "reportDesc": "Flag bugs or stats errors quickly.",
+      "submitReport": "Submit Report"
+    },
+    "faqTitle": "FREQUENTLY ASKED QUESTIONS",
+    "faqs": [
+      {
+        "question": "How do daily challenge streaks work?",
+        "answer": "Playing and completing the Daily Quiz once every 24 hours increments your streak counter. If you miss a calendar day, your streak resets to zero unless you use a Streak Saver from your account dashboard."
+      },
+      {
+        "question": "I found an incorrect player stat or quiz answer. How can I report it?",
+        "answer": "You can submit data corrections through the contact form below with the subject \"Data Correction\". Please include the game mode and question details so our team can verify and fix it."
+      },
+      {
+        "question": "How are global leaderboard ranks calculated?",
+        "answer": "Leaderboard points are awarded based on quiz speed, accuracy, and difficulty level. Completing daily streaks and solving rare grids provides extra multiplier bonuses."
+      },
+      {
+        "question": "Can I link my progress across multiple devices?",
+        "answer": "Yes, log in using your registered account on any device to automatically sync your stats, level progression, and streak history."
+      }
+    ],
+    "form": {
+      "titlePrefix": "SEND US A",
+      "titleHighlight": "MESSAGE",
+      "subtitle": "Have a specific issue or feedback? Fill out the form below and our team will get back to you.",
+      "nameLabel": "Your Name",
+      "namePlaceholder": "Alex Hunter",
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "alex@example.com",
+      "subjectLabel": "Topic / Subject",
+      "subjects": {
+        "general": "General Inquiry",
+        "account": "Account / Login Issue",
+        "correction": "Data & Stat Correction",
+        "bug": "Report a Bug"
+      },
+      "messageLabel": "Message",
+      "messagePlaceholder": "Describe your issue or feedback in detail...",
+      "sendButton": "Send Message",
+      "toastMissingTitle": "Missing Details",
+      "toastMissingDesc": "Please fill in all required fields.",
+      "toastSentTitle": "Message Sent!",
+      "toastSentDesc": "We've received your request and will respond shortly."
+    }
+  },
+  "notFound": {
+    "metaTitle": "404 Page Not Found - Football Arena",
+    "metaDescription": "The page you are looking for could not be found on Football Arena.",
+    "heading": "ERROR",
+    "imageAlt": "404 Not Found",
+    "message": "We can't seem to find the page you are looking for!",
+    "backHome": "Back to Home Page",
+    "copyright": "© {{year}} - FotFun"
+  }
+}

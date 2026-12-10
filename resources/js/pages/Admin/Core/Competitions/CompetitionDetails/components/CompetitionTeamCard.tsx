@@ -1,3 +1,4 @@
+﻿import { useTranslation } from "react-i18next";
 import { Team } from "@/types";
 
 interface CompetitionTeamCardProps {
@@ -5,10 +6,12 @@ interface CompetitionTeamCardProps {
 }
 
 export default function CompetitionTeamCard({ team }: CompetitionTeamCardProps) {
+    const { t } = useTranslation();
+
     return (
         <div className="glass-card rounded-2xl p-5 border border-white/5 hover:border-accent-cyan/30 transition-all duration-300 group relative overflow-hidden flex flex-col justify-between">
             {/* Background accent glow */}
-            <div className="absolute top-0 right-0 w-24 h-24 bg-accent-cyan/5 blur-2xl group-hover:bg-accent-cyan/15 transition-all duration-500"></div>
+            <div className="absolute top-0 end-0 w-24 h-24 bg-accent-cyan/5 blur-2xl group-hover:bg-accent-cyan/15 transition-all duration-500"></div>
 
             <div className="relative z-10 flex items-start gap-4">
                 {/* Team Logo / Crest */}
@@ -54,10 +57,14 @@ export default function CompetitionTeamCard({ team }: CompetitionTeamCardProps) 
                 {team.titles_won !== undefined ? (
                     <div className="flex items-center gap-1.5 text-amber-400 font-bold bg-amber-400/10 px-2.5 py-1 rounded-lg border border-amber-400/20">
                         <span className="material-symbols-outlined text-sm">emoji_events</span>
-                        <span>{team.titles_won} {team.titles_won === 1 ? 'Title Won' : 'Titles Won'}</span>
+                        <span>
+                            {team.titles_won === 1
+                                ? t('admin.competitions.details.titleWon', { count: team.titles_won })
+                                : t('admin.competitions.details.titlesWon', { count: team.titles_won })}
+                        </span>
                     </div>
                 ) : (
-                    <span>Popularity</span>
+                    <span>{t('admin.columns.popularity')}</span>
                 )}
                 <div className="flex items-center gap-1 text-amber-400 font-bold">
                     <span>{team.popularity ?? 0}</span>

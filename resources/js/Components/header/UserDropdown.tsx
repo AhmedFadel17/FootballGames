@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { useNavigate } from "react-router-dom";
@@ -37,13 +37,13 @@ export default function UserDropdown() {
         className="flex items-center text-white dropdown-toggle dark:text-gray-400"
       >
         {avatar &&
-          <span className="mr-3 overflow-hidden rounded-full h-11 w-11">
+          <span className="me-3 overflow-hidden rounded-full h-11 w-11">
             <img src={avatar} alt="User" />
           </span>
         }
 
 
-        <span className="block mr-1 font-medium text-theme-sm">{username}</span>
+        <span className="block me-1 font-medium text-theme-sm">{username}</span>
         <svg
           className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
             }`}
@@ -65,7 +65,7 @@ export default function UserDropdown() {
       <Dropdown
         isOpen={isOpen}
         onClose={closeDropdown}
-        className="absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+        className="absolute end-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
       >
 
 

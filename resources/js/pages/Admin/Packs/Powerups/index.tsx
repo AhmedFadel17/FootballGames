@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -11,12 +12,11 @@ import { useDeletePowerupMutation, useGetPowerupsQuery, useUpdatePowerupMutation
 import { showToast } from "@/utils/toast";
 import AddPowerupModal from "./components/AddPowerupModal";
 
-import { useNavigate } from "react-router-dom";
 import { FilterGroupConfig } from "@/components/ui/Grids/GenericDataGrid";
 import { getPowerupTableActions, getPowerupTableColumns } from "./components/PowerupsTableConfig";
 
-export default function CosmeticsPage() {
-  const navigate = useNavigate();
+export default function PowerupsPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,7 +57,7 @@ export default function CosmeticsPage() {
     });
 
     if (Object.keys(changedFields).length === 0) {
-      showToast.info('No Changes', 'No fields were modified.');
+      showToast.info(t('admin.packsAdmin.shared.noChangesTitle'), t('admin.packsAdmin.shared.noChangesMsg'));
       return;
     }
 
@@ -66,9 +66,9 @@ export default function CosmeticsPage() {
         id: updatedPowerup.id,
         body: changedFields,
       }).unwrap();
-      showToast.success('Powerup Updated', 'Powerup profile has been updated successfully.');
+      showToast.success(t('admin.powerups.toastUpdatedTitle'), t('admin.powerups.toastUpdatedMsg'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.updateFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
       throw error;
     }
   };
@@ -77,9 +77,9 @@ export default function CosmeticsPage() {
     if (!selectedId) return;
     try {
       await deletePowerup(selectedId).unwrap();
-      showToast.success('Powerup Deleted', 'Powerup has been removed successfully.');
+      showToast.success(t('admin.powerups.toastDeletedTitle'), t('admin.powerups.toastDeletedMsg'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.deleteFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
@@ -87,34 +87,34 @@ export default function CosmeticsPage() {
 
   const filterFields: FilterGroupConfig[] = [];
 
-  if (isLoading) return <LoadingScreen message="Loading powerups..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch powerups" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.powerups.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.powerups.errorTitle')} message={t('admin.packsAdmin.shared.pleaseTryAgain')} />;
 
   const powerupsData = response?.data;
   const powerups: Powerup[] = powerupsData?.items || [];
 
   return (
     <>
-      <PageMeta title="Powerups" description="This is Powerups Admin Dashboard page" />
+      <PageMeta title={t('admin.powerups.metaTitle')} description={t('admin.powerups.metaDesc')} />
 
       <div className="max-w-full flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard' },
-            { label: 'Powerups' }
+            { label: t('common.home'), path: '/dashboard' },
+            { label: t('admin.powerups.breadcrumb') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Powerups"
-              titlePrefix="Powerups"
-              gradientText=" Management"
-              description="Manage and track all powerups and their activities."
+              chipText={t('admin.powerups.chip')}
+              titlePrefix={t('admin.powerups.titlePrefix')}
+              gradientText={t('admin.powerups.gradientText')}
+              description={t('admin.powerups.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Powerup"
-                subtitle="Tap to add new powerup"
+                title={t('admin.powerups.addBtnTitle')}
+                subtitle={t('admin.powerups.addBtnSubtitle')}
                 iconName="auto_awesome"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -133,7 +133,7 @@ export default function CosmeticsPage() {
             }
           )}
           searchOption={{
-            placeholder: "Search by name...",
+            placeholder: t('admin.powerups.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -166,9 +166,9 @@ export default function CosmeticsPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Powerup"
-          description="Are you sure you want to remove this powerup?"
-          confirmText="Delete"
+          title={t('admin.powerups.deleteTitle')}
+          description={t('admin.powerups.deleteDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

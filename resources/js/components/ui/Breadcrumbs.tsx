@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 export interface BreadcrumbItem {
     label: string;
@@ -10,45 +11,94 @@ export interface BreadcrumbItem {
 interface BreadcrumbsProps {
     items: BreadcrumbItem[];
 }
-<div className="flex items-center gap-2 text-on-surface-variant text-xs uppercase tracking-wider mb-2 font-semibold">
-    <span>Home</span>
-    <span className="material-symbols-outlined text-[14px]">
-        chevron_right
-    </span>
-    <span className="text-primary font-bold">Bingo</span>
-</div>
+
+const BREADCRUMB_KEY_MAP: Record<string, string> = {
+    'Home': 'common.home',
+    'Dashboard': 'common.dashboard',
+    'Admin': 'common.admin',
+    'Admin Dashboard': 'common.adminDashboard',
+    'Games': 'nav.games',
+    'Games List': 'nav.gamesList',
+    'Bingo': 'nav.bingo',
+    'Football Bingo': 'nav.footballBingo',
+    'Player Career': 'nav.careerPath',
+    'Career Path': 'nav.careerPath',
+    'Football Grid': 'nav.grid',
+    'Grid Puzzle': 'nav.grid',
+    'Top List': 'nav.topList',
+    'Football Top 10': 'nav.topList',
+    'Guess The Player': 'nav.guessPlayer',
+    'Store': 'nav.shop',
+    'My Team': 'nav.myTeam',
+    'Competitions': 'nav.competitions',
+    'Competition Details': 'nav.competitionDetails',
+    'Competition Season Details': 'nav.competitionSeasonDetails',
+    'Teams': 'nav.teams',
+    'Team Details': 'nav.teamDetails',
+    'Players': 'nav.players',
+    'Player Details': 'nav.playerDetails',
+    'Managers': 'nav.managers',
+    'Manager Details': 'nav.managerDetails',
+    'Seasons': 'nav.seasons',
+    'Countries': 'nav.countries',
+    'Country Details': 'nav.countryDetails',
+    'Continents': 'nav.continents',
+    'Scraper': 'nav.scraperHub',
+    'Data Scraper': 'nav.scraperHub',
+    'Scraper & Health Hub': 'nav.scraperHub',
+    'Packs': 'nav.packs',
+    'Events': 'nav.events',
+    'Player Cards': 'nav.playerCards',
+    'Drop Rules': 'nav.dropRules',
+    'Pack Drop Rules': 'nav.dropRules',
+    'Powerups': 'nav.powerups',
+    'Cosmetics': 'nav.cosmetics',
+    'App Versions': 'nav.appVersions',
+    'Push Notifications': 'nav.pushNotifications',
+    'Details': 'common.details',
+};
+
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
+    const { t } = useTranslation();
+
+    const resolveLabel = (label: string) => {
+        const mappedKey = BREADCRUMB_KEY_MAP[label];
+        if (mappedKey) {
+            return t(mappedKey, { defaultValue: label });
+        }
+        return t(label, { defaultValue: label });
+    };
+
     return (
-        <nav className="flex items-center">
+        <nav className="flex items-center flex-wrap">
             {items.map((item, index) => (
                 <React.Fragment key={index}>
                     <div className="flex items-center gap-2 text-on-surface-variant text-xs uppercase tracking-wider mb-2 font-semibold">
                         {item.path ? (
                             <Link
                                 to={item.path}
-                                className=""
+                                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                             >
                                 {item.icon && (
                                     <span className="material-symbols-outlined text-lg opacity-60 group-hover:opacity-100 transition-opacity">
                                         {item.icon}
                                     </span>
                                 )}
-                                <span className="">{item.label}</span>
+                                <span>{resolveLabel(item.label)}</span>
                             </Link>
                         ) : (
-                            <div className="text-primary font-bold">
+                            <div className="inline-flex items-center gap-1.5 text-primary font-bold">
                                 {item.icon && (
                                     <span className="material-symbols-outlined text-lg text-accent-cyan">
                                         {item.icon}
                                     </span>
                                 )}
-                                <span className="">{item.label}</span>
+                                <span>{resolveLabel(item.label)}</span>
                             </div>
                         )}
 
-
                         {index < items.length - 1 && (
-                            <span className="material-symbols-outlined text-[14px] pr-2">
+                            <span className="material-symbols-outlined text-[14px] pe-2 rtl:rotate-180">
                                 chevron_right
                             </span>
                         )}

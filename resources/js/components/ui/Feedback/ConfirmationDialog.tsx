@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
+import { useTranslation } from 'react-i18next'
 
 interface ConfirmationDialogProps {
   isOpen: boolean
@@ -19,11 +20,15 @@ export default function ConfirmationDialog({
   onConfirm,
   title,
   description,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText,
+  cancelText,
   variant = 'info',
   isLoading = false
 }: ConfirmationDialogProps) {
+  const { t } = useTranslation()
+  const resolvedConfirmText = confirmText ?? t('common.confirm')
+  const resolvedCancelText = cancelText ?? t('common.cancel')
+
   const variantStyles = {
     danger: {
       icon: 'delete_forever',
@@ -79,14 +84,14 @@ export default function ConfirmationDialog({
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className={`relative transform overflow-hidden rounded-2xl bg-surface-container-high p-8 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border ${styles.border} ${styles.glow}`}>
+              <Dialog.Panel className={`relative transform overflow-hidden rounded-2xl bg-surface-container-high p-8 text-start shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border ${styles.border} ${styles.glow}`}>
                 <div className="flex items-start gap-5">
                   <div className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl ${styles.iconBg}`}>
                     <span className={`material-symbols-outlined text-2xl ${styles.iconText}`}>
                       {styles.icon}
                     </span>
                   </div>
-                  <div className="mt-0 text-left">
+                  <div className="mt-0 text-start">
                     <Dialog.Title as="h3" className="text-xl font-headline font-bold text-on-surface">
                       {title}
                     </Dialog.Title>
@@ -101,13 +106,13 @@ export default function ConfirmationDialog({
                   <button
                     type="button"
                     disabled={isLoading}
-                    className={`inline-flex w-full justify-center rounded-xl px-6 py-3 text-sm font-bold shadow-sm transition-all active:scale-95 sm:ml-0 sm:w-auto ${styles.buttonBg} disabled:opacity-50`}
+                    className={`inline-flex w-full justify-center rounded-xl px-6 py-3 text-sm font-bold shadow-sm transition-all active:scale-95 sm:ms-0 sm:w-auto ${styles.buttonBg} disabled:opacity-50`}
                     onClick={onConfirm}
                   >
                     {isLoading ? (
                       <span className="material-symbols-outlined animate-spin text-xl">sync</span>
                     ) : (
-                      confirmText
+                      resolvedConfirmText
                     )}
                   </button>
                   <button
@@ -115,7 +120,7 @@ export default function ConfirmationDialog({
                     className="inline-flex w-full justify-center rounded-xl bg-surface-container px-6 py-3 text-sm font-bold text-on-surface border border-outline-variant/10 hover:bg-surface-variant transition-all active:scale-95 sm:mt-0 sm:w-auto"
                     onClick={onClose}
                   >
-                    {cancelText}
+                    {resolvedCancelText}
                   </button>
                 </div>
               </Dialog.Panel>

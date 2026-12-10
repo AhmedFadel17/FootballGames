@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -15,6 +16,7 @@ import ManagerFormModal from "./components/ManagerFormModal";
 import { getManagerTableColumns, getManagerTableActions } from "./components/ManagersTableConfig";
 
 export default function ManagersPage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(8);
@@ -49,44 +51,44 @@ export default function ManagersPage() {
         if (!selectedId) return;
         try {
             await deleteManager(selectedId).unwrap();
-            showToast.success("Manager Deleted", "Manager has been removed successfully.");
+            showToast.success(t("admin.managers.deletedTitle"), t("admin.managers.deletedDesc"));
         } catch (error: any) {
-            showToast.error("Deletion Failed", error.data?.message || "System error occurred.");
+            showToast.error(t("admin.modals.deletionFailed"), error.data?.message || t("admin.modals.systemError"));
         } finally {
             setIsDeleteDialogOpen(false);
         }
     };
 
-    if (isLoading) return <LoadingScreen message="Loading managers..." />;
-    if (isError) return <ErrorScreen title="Failed to fetch managers" message="Please try again." />;
+    if (isLoading) return <LoadingScreen message={t("admin.managers.loading")} />;
+    if (isError) return <ErrorScreen title={t("admin.managers.fetchError")} message={t("admin.modals.pleaseTryAgain")} />;
 
     const managersData = response?.data;
     const managers: Manager[] = managersData?.items || [];
 
     return (
         <>
-            <PageMeta title="Managers" description="Managers Admin Dashboard" />
+            <PageMeta title={t("admin.managers.metaTitle")} description={t("admin.managers.metaDesc")} />
 
             <div className="flex flex-col h-full overflow-hidden">
                 <div>
                     <Breadcrumbs
                         items={[
-                            { label: "Home", path: "/dashboard/admin" },
-                            { label: "Managers" },
+                            { label: t("nav.home"), path: "/dashboard/admin" },
+                            { label: t("nav.managers") },
                         ]}
                     />
 
                     <div className="py-5 flex flex-wrap justify-between items-center gap-6">
                         <PageHeader
-                            chipText="Managers"
-                            titlePrefix="Managers"
-                            gradientText=" Management"
-                            description="Manage football head coaches, club assignments, and profile metadata."
+                            chipText={t("admin.managers.chip")}
+                            titlePrefix={t("admin.managers.titlePrefix")}
+                            gradientText={t("admin.managers.gradientText")}
+                            description={t("admin.managers.description")}
                         />
                         <div className="flex justify-end items-center">
                             <GlassLaunchButton
-                                title="Add New Manager"
-                                subtitle="Register a new manager"
+                                title={t("admin.managers.addTitle")}
+                                subtitle={t("admin.managers.addSubtitle")}
                                 iconName="auto_awesome"
                                 variant="cyan"
                                 onClick={() =>
@@ -111,7 +113,7 @@ export default function ManagersPage() {
                         },
                     })}
                     searchOption={{
-                        placeholder: "Search managers by name...",
+                        placeholder: t("admin.managers.searchPlaceholder"),
                         value: searchTerm,
                         onChange: (val) => {
                             setSearchTerm(val);
@@ -144,9 +146,9 @@ export default function ManagersPage() {
                     isOpen={isDeleteDialogOpen}
                     onClose={() => setIsDeleteDialogOpen(false)}
                     onConfirm={handleDelete}
-                    title="Remove Manager"
-                    description="Are you sure you want to remove this manager?"
-                    confirmText="Delete"
+                    title={t("admin.managers.removeTitle")}
+                    description={t("admin.managers.removeDesc")}
+                    confirmText={t("common.delete")}
                     variant="danger"
                     isLoading={isDeleting}
                 />

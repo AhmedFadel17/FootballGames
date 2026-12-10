@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+﻿import { useRef, useState } from "react";
 
 interface VideoPlayerProps {
     videoSource: string;
@@ -86,7 +86,7 @@ export default function VideoPlayer({ videoSource }: VideoPlayerProps) {
 
 
                 {/* Cinematic Top Overlay */}
-                <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-start opacity-0 group-hover/player:opacity-100 transition-opacity duration-300 bg-gradient-to-b from-[#0b1326]/70 to-transparent">
+                <div className="absolute top-0 start-0 end-0 p-6 flex justify-between items-start opacity-0 group-hover/player:opacity-100 transition-opacity duration-300 bg-gradient-to-b from-[#0b1326]/70 to-transparent">
                     <div className="bg-[#0b1326]/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-xs font-label text-[#dae2fd] border border-[#494456]/20">
                         FinalVideo_v2.mp4
                     </div>
@@ -99,16 +99,16 @@ export default function VideoPlayer({ videoSource }: VideoPlayerProps) {
                 {!isPlaying && (
                     <button
                         onClick={togglePlay}
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[#ddb7ff]/90 hover:bg-[#ddb7ff] text-[#490080] rounded-full flex items-center justify-center hover:scale-110 transition-all shadow-[0_0_30px_rgba(221,183,255,0.4)] backdrop-blur-sm"
+                        className="absolute top-1/2 start-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[#ddb7ff]/90 hover:bg-[#ddb7ff] text-[#490080] rounded-full flex items-center justify-center hover:scale-110 transition-all shadow-[0_0_30px_rgba(221,183,255,0.4)] backdrop-blur-sm"
                     >
-                        <span className="material-symbols-outlined text-[32px] ml-1 fill-[1]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        <span className="material-symbols-outlined text-[32px] ms-1 fill-[1]" style={{ fontVariationSettings: "'FILL' 1" }}>
                             play_arrow
                         </span>
                     </button>
                 )}
 
                 {/* Cinematic Bottom Controls Overlay */}
-                <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col gap-3 opacity-0 group-hover/player:opacity-100 transition-opacity duration-300 bg-gradient-to-t from-[#0b1326]/80 to-transparent">
+                <div className="absolute bottom-0 start-0 end-0 p-6 flex flex-col gap-3 opacity-0 group-hover/player:opacity-100 transition-opacity duration-300 bg-gradient-to-t from-[#0b1326]/80 to-transparent">
                     {/* Custom Interactive Progress Bar */}
                     <div className="relative w-full flex items-center group/progress">
                         <input
@@ -120,7 +120,7 @@ export default function VideoPlayer({ videoSource }: VideoPlayerProps) {
                             className="w-full h-1.5 bg-[#494456]/30 hover:h-2 rounded-full appearance-none cursor-pointer accent-[#ddb7ff] transition-all"
                         />
                         <div
-                            className="absolute left-0 top-1/2 -translate-y-1/2 h-1.5 bg-gradient-to-r from-[#ddb7ff] to-[#4cd7f6] rounded-full pointer-events-none"
+                            className="absolute start-0 top-1/2 -translate-y-1/2 h-1.5 bg-gradient-to-r from-[#ddb7ff] to-[#4cd7f6] rounded-full pointer-events-none"
                             style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
                         />
                     </div>

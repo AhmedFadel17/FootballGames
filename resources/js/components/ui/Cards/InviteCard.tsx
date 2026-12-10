@@ -1,25 +1,27 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 export default function InviteCard() {
+    const { t } = useTranslation();
     const [copied, setCopied] = useState(false);
-    const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://vidimetrics.com";
+    const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://fotfun.com";
     const inviteLink = `${baseUrl}`;
 
     const handleCopyLink = async () => {
         try {
             await navigator.clipboard.writeText(inviteLink);
             setCopied(true);
-            toast.success("Invite link copied to your clipboard!");
+            toast.success(t("common.invite.copiedToast"));
 
             setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            toast.error("Failed to copy link.");
+        } catch {
+            toast.error(t("common.invite.copyFailed"));
         }
     };
 
     const shareToSocial = (platform: 'twitter' | 'linkedin' | 'whatsapp') => {
-        const text = encodeURIComponent("I'm using VidiMetrics to track my content compute metrics. Invite your team and scale your allocations together!");
+        const text = encodeURIComponent(t("common.invite.description"));
         const url = encodeURIComponent(inviteLink);
 
         const links = {
@@ -34,29 +36,29 @@ export default function InviteCard() {
     return (
         <div className="lg:col-span-4 space-y-8">
             <div className="glass-panel p-6 rounded-xl relative overflow-hidden border border-white/5 bg-gradient-to-br from-accent-purple/[0.05] via-transparent to-transparent shadow-xl">
-                <div className="absolute -top-12 -right-12 w-32 h-32 bg-accent-purple/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div className="absolute -top-12 -end-12 w-32 h-32 bg-accent-purple/10 rounded-full blur-2xl pointer-events-none"></div>
 
                 <div className="mb-5">
                     <div className="flex items-center gap-2 mb-1.5">
                         <span className="material-symbols-outlined text-accent-cyan text-lg">group_add</span>
                         <h4 className="text-lg font-display font-black text-white">
-                            Invite Collaborators
+                            {t("common.invite.title")}
                         </h4>
                     </div>
                     <p className="text-xs text-white/50 leading-relaxed">
-                        Unlock shared team dashboards by adding up to 5 team members to your active workspace allocations.
+                        {t("common.invite.description")}
                     </p>
                 </div>
 
-                {/* Interactive Link Input Row */}
                 <div className="space-y-1.5 mb-5">
-                    <label className="text-[10px] font-label uppercase tracking-widest text-white/40 ml-1">
-                        Your Dedicated Team Link
+                    <label className="text-[10px] font-label uppercase tracking-widest text-white/40 ms-1">
+                        {t("common.invite.linkLabel")}
                     </label>
                     <div className="flex items-center gap-2 bg-black/40 border border-white/5 p-1.5 rounded-xl focus-within:border-accent-purple/40 transition-all">
                         <input
                             type="text"
                             readOnly
+                            dir="ltr"
                             value={inviteLink}
                             className="w-full bg-transparent text-xs text-white/60 font-mono px-2 outline-none select-all"
                         />
@@ -71,18 +73,19 @@ export default function InviteCard() {
                             <span className="material-symbols-outlined text-sm">
                                 {copied ? 'check' : 'content_copy'}
                             </span>
-                            {copied ? 'Copied!' : 'Copy'}
+                            {copied ? t("common.invite.copied") : t("common.invite.copy")}
                         </button>
                     </div>
                 </div>
 
                 <div className="relative flex py-2 items-center">
                     <div className="flex-grow border-t border-white/5"></div>
-                    <span className="flex-shrink mx-3 text-[10px] uppercase font-bold tracking-widest text-white/20 select-none">or share via</span>
+                    <span className="flex-shrink mx-3 text-[10px] uppercase font-bold tracking-widest text-white/20 select-none">
+                        {t("common.invite.orShareVia")}
+                    </span>
                     <div className="flex-grow border-t border-white/5"></div>
                 </div>
 
-                {/* Social Share Buttons */}
                 <div className="grid grid-cols-3 gap-2.5 mt-3">
                     <button
                         onClick={() => shareToSocial('twitter')}

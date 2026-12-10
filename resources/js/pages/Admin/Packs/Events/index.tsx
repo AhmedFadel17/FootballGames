@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,6 +15,7 @@ import { FilterGroupConfig } from "@/components/ui/Grids/GenericDataGrid";
 import { getEventTableActions, getEventTableColumns } from "./components/EventsTableConfig";
 
 export default function EventsPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [searchTerm, setSearchTerm] = useState('');
@@ -52,7 +54,7 @@ export default function EventsPage() {
     });
 
     if (Object.keys(changedFields).length === 0) {
-      showToast.info('No Changes', 'No fields were modified.');
+      showToast.info(t('admin.packsAdmin.shared.noChangesTitle'), t('admin.packsAdmin.shared.noChangesMsg'));
       return;
     }
 
@@ -61,9 +63,9 @@ export default function EventsPage() {
         id: updatedEvent.id,
         body: changedFields as any,
       }).unwrap();
-      showToast.success('Event Updated', 'Event details have been updated successfully.');
+      showToast.success(t('admin.events.toastUpdatedTitle'), t('admin.events.toastUpdatedMsg'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.updateFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
       throw error;
     }
   };
@@ -72,9 +74,9 @@ export default function EventsPage() {
     if (!selectedId) return;
     try {
       await deleteEvent(selectedId).unwrap();
-      showToast.success('Event Deleted', 'Event has been removed successfully.');
+      showToast.success(t('admin.events.toastDeletedTitle'), t('admin.events.toastDeletedMsg'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.deleteFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
@@ -82,34 +84,34 @@ export default function EventsPage() {
 
   const filterFields: FilterGroupConfig[] = [];
 
-  if (isLoading) return <LoadingScreen message="Loading events..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch events" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.events.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.events.errorTitle')} message={t('admin.packsAdmin.shared.pleaseTryAgain')} />;
 
   const eventsData = response?.data;
   const events: Event[] = eventsData?.items || [];
 
   return (
     <>
-      <PageMeta title="Card Events" description="Card Events Admin Dashboard page" />
+      <PageMeta title={t('admin.events.metaTitle')} description={t('admin.events.metaDesc')} />
 
       <div className="max-w-full flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard' },
-            { label: 'Events' }
+            { label: t('common.home'), path: '/dashboard' },
+            { label: t('admin.events.breadcrumb') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Card Events"
-              titlePrefix="Card Events"
-              gradientText=" Management"
-              description="Manage thematic campaigns, operational time windows, and card event themes."
+              chipText={t('admin.events.chip')}
+              titlePrefix={t('admin.events.titlePrefix')}
+              gradientText={t('admin.events.gradientText')}
+              description={t('admin.events.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Event"
-                subtitle="Tap to add new event"
+                title={t('admin.events.addBtnTitle')}
+                subtitle={t('admin.events.addBtnSubtitle')}
                 iconName="event"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -128,7 +130,7 @@ export default function EventsPage() {
             }
           )}
           searchOption={{
-            placeholder: "Search by name or slug...",
+            placeholder: t('admin.events.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -161,9 +163,9 @@ export default function EventsPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Event"
-          description="Are you sure you want to remove this event? Associated cards and packs may have their event reference cleared."
-          confirmText="Delete"
+          title={t('admin.events.deleteTitle')}
+          description={t('admin.events.deleteDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

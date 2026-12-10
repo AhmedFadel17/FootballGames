@@ -1,10 +1,11 @@
+import i18n from "@/i18n";
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
 import { Event } from "@/types";
 
 export const getEventTableColumns = (): TableColumn<Event>[] => [
     {
         key: "name",
-        header: "Event",
+        header: i18n.t("admin.events.columns.event"),
         align: "left",
         sortable: true,
         render: (event) => (
@@ -16,7 +17,7 @@ export const getEventTableColumns = (): TableColumn<Event>[] => [
                 />
                 <div>
                     <span className="font-semibold text-white/90">{event.name}</span>
-                    <span className="block text-xs text-white/40 font-mono">{event.slug}</span>
+                    <span dir="ltr" className="block text-xs text-white/40 font-mono">{event.slug}</span>
                 </div>
             </div>
         ),
@@ -25,14 +26,14 @@ export const getEventTableColumns = (): TableColumn<Event>[] => [
                 type="text"
                 value={event.name || ''}
                 onChange={(e) => onChange({ name: e.target.value })}
-                placeholder="Event Name"
+                placeholder={i18n.t("admin.events.columns.eventNamePlaceholder")}
                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none transition-colors"
             />
         ),
     },
     {
         key: "theme_color",
-        header: "Theme Color",
+        header: i18n.t("admin.events.columns.themeColor"),
         align: "left",
         render: (event) => (
             <div className="flex items-center gap-2">
@@ -40,7 +41,7 @@ export const getEventTableColumns = (): TableColumn<Event>[] => [
                     className="w-5 h-5 rounded border border-white/20"
                     style={{ backgroundColor: event.theme_color || '#3b82f6' }}
                 />
-                <span className="text-xs text-white/70 font-mono">{event.theme_color || '#3b82f6'}</span>
+                <span dir="ltr" className="text-xs text-white/70 font-mono">{event.theme_color || '#3b82f6'}</span>
             </div>
         ),
         editRender: (event, onChange) => (
@@ -53,6 +54,7 @@ export const getEventTableColumns = (): TableColumn<Event>[] => [
                 />
                 <input
                     type="text"
+                    dir="ltr"
                     value={event.theme_color || ''}
                     onChange={(e) => onChange({ theme_color: e.target.value })}
                     placeholder="#HEX"
@@ -63,12 +65,16 @@ export const getEventTableColumns = (): TableColumn<Event>[] => [
     },
     {
         key: "start_date",
-        header: "Starts At",
+        header: i18n.t("admin.events.columns.startsAt"),
         align: "left",
         sortable: true,
         render: (event) => {
             const dateStr = event.start_date || event.starts_at;
-            return <span className="text-xs text-white/70">{dateStr ? new Date(dateStr).toLocaleDateString() : 'Permanent'}</span>;
+            return (
+                <span className="text-xs text-white/70">
+                    {dateStr ? new Date(dateStr).toLocaleDateString() : i18n.t("admin.events.columns.permanent")}
+                </span>
+            );
         },
         editRender: (event, onChange) => (
             <input
@@ -81,12 +87,16 @@ export const getEventTableColumns = (): TableColumn<Event>[] => [
     },
     {
         key: "end_date",
-        header: "Ends At",
+        header: i18n.t("admin.events.columns.endsAt"),
         align: "left",
         sortable: true,
         render: (event) => {
             const dateStr = event.end_date || event.ends_at;
-            return <span className="text-xs text-white/70">{dateStr ? new Date(dateStr).toLocaleDateString() : 'No expiry'}</span>;
+            return (
+                <span className="text-xs text-white/70">
+                    {dateStr ? new Date(dateStr).toLocaleDateString() : i18n.t("admin.events.columns.noExpiry")}
+                </span>
+            );
         },
         editRender: (event, onChange) => (
             <input
@@ -99,34 +109,35 @@ export const getEventTableColumns = (): TableColumn<Event>[] => [
     },
     {
         key: "img_src",
-        header: "Banner",
+        header: i18n.t("admin.events.columns.banner"),
         align: "left",
         render: (event) => event.img_src ? (
             <img src={event.img_src} alt={event.name} className="w-12 h-7 object-cover rounded border border-white/10" />
         ) : (
-            <span className="text-white/30 text-xs italic">No image</span>
+            <span className="text-white/30 text-xs italic">{i18n.t("common.noImage")}</span>
         ),
         editRender: (event, onChange) => (
             <input
                 type="text"
+                dir="ltr"
                 value={event.img_src || ''}
                 onChange={(e) => onChange({ img_src: e.target.value })}
-                placeholder="Banner URL"
+                placeholder={i18n.t("admin.events.columns.bannerUrlPlaceholder")}
                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/40 rounded px-2 py-1.5 text-xs text-white placeholder-white/20 focus:outline-none"
             />
         ),
     },
     {
         key: "is_active",
-        header: "Status",
+        header: i18n.t("common.status"),
         align: "left",
         render: (event) => event.is_active ? (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Active
+                {i18n.t("common.active")}
             </span>
         ) : (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                Inactive
+                {i18n.t("common.inactive")}
             </span>
         ),
         editRender: (event, onChange) => (
@@ -144,13 +155,13 @@ export const getEventTableActions = (
     onDelete: (event: Event) => void
 ): TableAction<Event>[] => [
     {
-        label: "Edit",
+        label: i18n.t("common.edit"),
         icon: "edit",
         isEditAction: true,
         className: "text-primary-600 dark:text-primary-300",
     },
     {
-        label: "Delete",
+        label: i18n.t("common.delete"),
         icon: "delete",
         onClick: onDelete,
         className: "text-red-500",

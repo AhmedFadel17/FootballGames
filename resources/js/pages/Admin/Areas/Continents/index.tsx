@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -6,13 +7,14 @@ import GlassLaunchButton from "@/components/ui/Buttons/GlassLaunchButton";
 import ConfirmationDialog from "@/components/ui/Feedback/ConfirmationDialog";
 import { GenericTable } from "@/components/ui/Tables/GenericTable";
 import { ErrorScreen, LoadingScreen } from "@/components/ui/Feedback/StatusScreens";
-import { Continent, Season } from "@/types";
+import { Continent } from "@/types";
 import { showToast } from "@/utils/toast";
 import AddContinentModal from "./components/AddContinentModal";
 import { useDeleteContinentMutation, useGetContinentsQuery, useUpdateContinentMutation } from "@/store/apis";
 import { getContinentTableActions, getContinentTableColumns } from "./components/ContinentsTableConfig";
 
 export default function ContinentsPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [searchTerm, setSearchTerm] = useState('');
@@ -49,9 +51,9 @@ export default function ContinentsPage() {
           img_src: updatedContinent.img_src,
         },
       }).unwrap();
-      showToast.success('Continent Updated', 'Continent profile has been updated successfully.');
+      showToast.success(t('admin.continents.updatedTitle'), t('admin.continents.updatedDesc'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.modals.updateFailed'), error.data?.message || t('admin.modals.systemError'));
       throw error;
     }
   };
@@ -60,42 +62,42 @@ export default function ContinentsPage() {
     if (!selectedId) return;
     try {
       await deleteContinent(selectedId).unwrap();
-      showToast.success('Continent Deleted', 'Continent has been removed successfully.');
+      showToast.success(t('admin.continents.deletedTitle'), t('admin.continents.deletedDesc'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.modals.deletionFailed'), error.data?.message || t('admin.modals.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
   };
 
-  if (isLoading) return <LoadingScreen message="Loading continents..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch continents" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.continents.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.continents.fetchError')} message={t('admin.modals.pleaseTryAgain')} />;
 
   const continentsData = response?.data;
   const continents: Continent[] = continentsData?.items || [];
 
   return (
     <>
-      <PageMeta title="Continents" description="This is Continents Admin Dashboard page" />
+      <PageMeta title={t('admin.continents.metaTitle')} description={t('admin.continents.metaDesc')} />
 
       <div className="flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard/admin' },
-            { label: 'Continents' }
+            { label: t('nav.home'), path: '/dashboard/admin' },
+            { label: t('nav.continents') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Continents"
-              titlePrefix="Continents"
-              gradientText=" Management"
-              description="Manage and track all continents and their activities."
+              chipText={t('admin.continents.chip')}
+              titlePrefix={t('admin.continents.titlePrefix')}
+              gradientText={t('admin.continents.gradientText')}
+              description={t('admin.continents.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Continent"
-                subtitle="Tap to add new continent"
+                title={t('admin.continents.addTitle')}
+                subtitle={t('admin.continents.addSubtitle')}
                 iconName="auto_awesome"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -112,7 +114,7 @@ export default function ContinentsPage() {
             setIsDeleteDialogOpen(true);
           })}
           searchOption={{
-            placeholder: "Search by name...",
+            placeholder: t('admin.continents.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -145,9 +147,9 @@ export default function ContinentsPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Continent"
-          description="Are you sure you want to remove this continent?"
-          confirmText="Delete"
+          title={t('admin.continents.removeTitle')}
+          description={t('admin.continents.removeDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

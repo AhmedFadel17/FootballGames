@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from "react";
+﻿import React, { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Search, Loader2, X } from "lucide-react";
 import { useGetPlayersLookupQuery } from "@/store/apis";
@@ -22,6 +23,7 @@ export default function PlayerSearchModal({
   onSelectPlayer,
   onClose,
 }: PlayerSearchModalProps) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -67,7 +69,7 @@ export default function PlayerSearchModal({
         <div className="px-5 py-4 border-b border-outline/20 bg-surface-variant/30">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-base font-bold text-on-surface">
-              Select a Player
+              {t("games.grid.selectPlayerTitle")}
             </h3>
             <button
               onClick={onClose}
@@ -112,15 +114,15 @@ export default function PlayerSearchModal({
         {/* Search Input */}
         <div className="px-5 py-3 border-b border-outline/10">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/50" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant/50" />
             <input
               ref={inputRef}
               type="text"
-              placeholder="Search player name..."
+              placeholder={t("games.grid.searchPlaceholder")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               disabled={isSubmitting}
-              className="w-full bg-surface-container-low border border-outline/30 rounded-xl pl-9 pr-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary transition-all disabled:opacity-50"
+              className="w-full bg-surface-container-low border border-outline/30 rounded-xl ps-9 pe-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary transition-all disabled:opacity-50"
             />
           </div>
         </div>
@@ -129,12 +131,12 @@ export default function PlayerSearchModal({
         <div className="max-h-72 overflow-y-auto">
           {query.trim().length < 2 ? (
             <div className="p-6 text-center text-sm text-on-surface-variant/60">
-              Type at least 2 characters to search...
+              {t("games.grid.minCharsHint")}
             </div>
           ) : isFetching ? (
             <div className="p-6 text-center flex items-center justify-center gap-2 text-sm text-on-surface-variant">
               <Loader2 className="w-4 h-4 animate-spin" />
-              Searching players...
+              {t("games.grid.searchingPlayers")}
             </div>
           ) : players.length > 0 ? (
             <div className="divide-y divide-outline/10">
@@ -150,7 +152,7 @@ export default function PlayerSearchModal({
                       img_src: player.img_src ?? "",
                     })
                   }
-                  className="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-surface-variant/50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center gap-3 px-5 py-3 text-start hover:bg-surface-variant/50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {player.img_src ? (
                     <img
@@ -171,7 +173,7 @@ export default function PlayerSearchModal({
             </div>
           ) : (
             <div className="p-6 text-center text-sm text-on-surface-variant/60">
-              No players found for "{query}"
+              {t("games.grid.noPlayersFound", { query })}
             </div>
           )}
         </div>
@@ -181,7 +183,7 @@ export default function PlayerSearchModal({
           <div className="absolute inset-0 bg-surface/60 backdrop-blur-sm flex items-center justify-center z-20">
             <div className="flex items-center gap-2 text-sm font-semibold text-primary">
               <Loader2 className="w-5 h-5 animate-spin" />
-              Submitting answer...
+              {t("games.grid.submittingAnswer")}
             </div>
           </div>
         )}

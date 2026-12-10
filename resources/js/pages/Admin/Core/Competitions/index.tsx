@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import GlassLaunchButton from "@/components/ui/Buttons/GlassLaunchButton";
 import ConfirmationDialog from "@/components/ui/Feedback/ConfirmationDialog";
 import { GenericTable, FilterGroupConfig } from "@/components/ui/Tables/GenericTable";
-import { HEALTH_STATUS_FILTER_OPTIONS } from "@/components/ui/Badges/HealthScoreBadge";
 import QuickScrapeModal, { QuickScrapeTarget } from "@/components/ui/Modals/QuickScrapeModal";
 import { ErrorScreen, LoadingScreen } from "@/components/ui/Feedback/StatusScreens";
 import { Competition } from "@/types";
@@ -21,6 +21,7 @@ import CompetitionFormModal from "./components/CompetitionFormModal";
 import { getCompetitionTableColumns, getCompetitionTableActions } from "./components/CompetitionsTableConfig";
 
 export default function CompetitionsPage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(8);
@@ -69,24 +70,32 @@ export default function CompetitionsPage() {
         if (!selectedId) return;
         try {
             await deleteCompetition(selectedId).unwrap();
-            showToast.success("Competition Deleted", "Competition has been removed successfully.");
+            showToast.success(t("admin.competitions.deletedTitle"), t("admin.competitions.deletedDesc"));
         } catch (error: any) {
-            showToast.error("Deletion Failed", error.data?.message || "System error occurred.");
+            showToast.error(t("admin.modals.deletionFailed"), error.data?.message || t("admin.modals.systemError"));
         } finally {
             setIsDeleteDialogOpen(false);
         }
     };
 
+    const healthFilterOptions = [
+        { label: t("admin.filters.allStates"), value: "all" },
+        { label: t("admin.filters.upToDate"), value: "healthy" },
+        { label: t("admin.filters.needsRefresh"), value: "warning" },
+        { label: t("admin.filters.stale30d"), value: "stale" },
+        { label: t("admin.filters.missingData"), value: "missing" },
+    ];
+
     const filterFields: FilterGroupConfig[] = [
         {
             id: "health_status",
-            label: "Data Health",
+            label: t("admin.filters.dataHealth"),
             type: "radio",
-            options: HEALTH_STATUS_FILTER_OPTIONS,
+            options: healthFilterOptions,
         },
         {
             id: "country_id",
-            label: "Country",
+            label: t("admin.filters.country"),
             type: "select",
             searchable: true,
             isLoading: isCountriesLoading,
@@ -96,42 +105,42 @@ export default function CompetitionsPage() {
                 }
             },
             options: [
-                { label: "All Countries", value: "all" },
+                { label: t("admin.filters.allCountries"), value: "all" },
                 ...(countriesLookup?.data || []),
             ],
         },
     ];
 
-    if (isLoading) return <LoadingScreen message="Loading competitions..." />;
-    if (isError) return <ErrorScreen title="Failed to fetch competitions" message="Please try again." />;
+    if (isLoading) return <LoadingScreen message={t("admin.competitions.loading")} />;
+    if (isError) return <ErrorScreen title={t("admin.competitions.fetchError")} message={t("admin.modals.pleaseTryAgain")} />;
 
     const competitionsData = response?.data;
     const competitions: Competition[] = competitionsData?.items || [];
 
     return (
         <>
-            <PageMeta title="Competitions" description="Competitions Admin Dashboard" />
+            <PageMeta title={t("admin.competitions.metaTitle")} description={t("admin.competitions.metaDesc")} />
 
             <div className="flex flex-col h-full overflow-hidden">
                 <div>
                     <Breadcrumbs
                         items={[
-                            { label: "Home", path: "/dashboard/admin" },
-                            { label: "Competitions" },
+                            { label: t("nav.home"), path: "/dashboard/admin" },
+                            { label: t("nav.competitions") },
                         ]}
                     />
 
                     <div className="py-5 flex flex-wrap justify-between items-center gap-6">
                         <PageHeader
-                            chipText="Competitions"
-                            titlePrefix="Competitions"
-                            gradientText=" Management"
-                            description="Monitor league data health, scraped season coverage, and trigger targeted updates."
+                            chipText={t("admin.competitions.chip")}
+                            titlePrefix={t("admin.competitions.titlePrefix")}
+                            gradientText={t("admin.competitions.gradientText")}
+                            description={t("admin.competitions.description")}
                         />
                         <div className="flex justify-end items-center">
                             <GlassLaunchButton
-                                title="Add New Competition"
-                                subtitle="Create a league or tournament"
+                                title={t("admin.competitions.addTitle")}
+                                subtitle={t("admin.competitions.addSubtitle")}
                                 iconName="auto_awesome"
                                 variant="cyan"
                                 onClick={() =>
@@ -151,13 +160,17 @@ export default function CompetitionsPage() {
                             const years = comp.seasons_count ?? 0;
                             const range =
                                 years > 0 && comp.min_season_year && comp.max_season_year
-                                    ? `${years} yrs scraped (${comp.min_season_year}–${comp.max_season_year})`
-                                    : "No seasons scraped yet";
+                                    ? t("admin.competitions.yrsScraped", {
+                                          count: years,
+                                          min: comp.min_season_year,
+                                          max: comp.max_season_year,
+                                      })
+                                    : t("admin.competitions.noSeasonsScrapedYet");
                             setScrapeTarget({
                                 entityType: "competition",
                                 entityId: comp.id,
                                 name: comp.name,
-                                subtitle: `${comp.country?.name || "International"} · ${range}`,
+                                subtitle: `${comp.country?.name || t("common.international")} · ${range}`,
                                 imageUrl: comp.img_src,
                             });
                         },
@@ -170,7 +183,7 @@ export default function CompetitionsPage() {
                         },
                     })}
                     searchOption={{
-                        placeholder: "Search competitions by name or abbreviation...",
+                        placeholder: t("admin.competitions.searchPlaceholder"),
                         value: searchTerm,
                         onChange: (val) => {
                             setSearchTerm(val);
@@ -218,9 +231,9 @@ export default function CompetitionsPage() {
                     isOpen={isDeleteDialogOpen}
                     onClose={() => setIsDeleteDialogOpen(false)}
                     onConfirm={handleDelete}
-                    title="Remove Competition"
-                    description="Are you sure you want to remove this competition?"
-                    confirmText="Delete"
+                    title={t("admin.competitions.removeTitle")}
+                    description={t("admin.competitions.removeDesc")}
+                    confirmText={t("common.delete")}
                     variant="danger"
                     isLoading={isDeleting}
                 />

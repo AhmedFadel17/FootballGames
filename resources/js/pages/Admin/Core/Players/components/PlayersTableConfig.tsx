@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
 import HealthScoreBadge from "@/components/ui/Badges/HealthScoreBadge";
 import CoverageMetricCell from "@/components/ui/Tables/CoverageMetricCell";
@@ -5,9 +6,19 @@ import { Player, PlayerPosition, PlayerPreferredFoot } from "@/types";
 import { Link } from "react-router-dom";
 
 const formatPosition = (pos?: PlayerPosition) => {
-    if (pos == null || !PlayerPosition[pos]) return "N/A";
-    const raw = String(PlayerPosition[pos]);
-    return raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+    if (pos == null) return i18n.t("common.na");
+    const raw = typeof pos === "number" ? PlayerPosition[pos] : String(pos);
+    if (!raw) return i18n.t("common.na");
+    return i18n.t(`admin.modals.positions.${raw}`, {
+        defaultValue: raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase(),
+    });
+};
+
+const formatPreferredFoot = (foot?: PlayerPreferredFoot) => {
+    if (foot == null) return "—";
+    const raw = typeof foot === "number" ? PlayerPreferredFoot[foot] : String(foot);
+    if (!raw) return "—";
+    return i18n.t(`admin.modals.feet.${raw}`, { defaultValue: raw });
 };
 
 const formatMarketValue = (val?: number) => {
@@ -20,8 +31,8 @@ const formatMarketValue = (val?: number) => {
 export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     {
         key: "name",
-        header: "Player",
-        label: "Player",
+        header: i18n.t("admin.columns.player"),
+        label: i18n.t("admin.columns.player"),
         align: "left",
         sortable: true,
         locked: true,
@@ -59,7 +70,7 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
                             {formatPosition(player.position)}
                         </span>
                         {player.is_retired && (
-                            <span className="text-[10px] text-amber-400 font-semibold">Retired</span>
+                            <span className="text-[10px] text-amber-400 font-semibold">{i18n.t("admin.columns.retired")}</span>
                         )}
                     </div>
                 </div>
@@ -68,8 +79,8 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "current_team_id",
-        header: "Club",
-        label: "Club",
+        header: i18n.t("admin.columns.club"),
+        label: i18n.t("admin.columns.club"),
         align: "left",
         render: (player) =>
             player.current_team ? (
@@ -89,13 +100,13 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
                     </span>
                 </Link>
             ) : (
-                <span className="text-xs text-slate-500">Free Agent</span>
+                <span className="text-xs text-slate-500">{i18n.t("admin.columns.freeAgent")}</span>
             ),
     },
     {
         key: "market_value",
-        header: "Value & Rating",
-        label: "Value & Rating",
+        header: i18n.t("admin.columns.valueRating"),
+        label: i18n.t("admin.columns.valueRating"),
         align: "left",
         sortable: true,
         render: (player) => (
@@ -110,15 +121,15 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
                     <span className="material-symbols-outlined text-[13px] text-amber-400">
                         star
                     </span>
-                    ELO {player.rating || "—"}
+                    {i18n.t("admin.columns.elo", { rating: player.rating || "—" })}
                 </span>
             </div>
         ),
     },
     {
         key: "coverage",
-        header: "Career Data",
-        label: "Career Data",
+        header: i18n.t("admin.columns.careerData"),
+        label: i18n.t("admin.columns.careerData"),
         align: "left",
         render: (player) => {
             const seasons = player.career_seasons_count ?? 0;
@@ -128,12 +139,15 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
                     items={[
                         {
                             icon: "monitoring",
-                            label: seasons > 0 ? `${seasons} season records` : "No career stats",
+                            label:
+                                seasons > 0
+                                    ? i18n.t("admin.players.seasonRecordsCount", { count: seasons })
+                                    : i18n.t("admin.players.noCareerStats"),
                             accent: seasons > 0 ? "cyan" : "muted",
                         },
                         {
                             icon: "swap_horiz",
-                            label: `${transfers} transfers`,
+                            label: i18n.t("admin.players.transfersCount", { count: transfers }),
                             accent: transfers > 0 ? "purple" : "muted",
                         },
                     ]}
@@ -143,8 +157,8 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "health",
-        header: "Health",
-        label: "Health",
+        header: i18n.t("admin.columns.health"),
+        label: i18n.t("admin.columns.health"),
         align: "left",
         render: (player) => (
             <HealthScoreBadge
@@ -156,8 +170,8 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "fullname",
-        header: "Fullname",
-        label: "Full Name",
+        header: i18n.t("admin.columns.fullName"),
+        label: i18n.t("admin.columns.fullName"),
         align: "left",
         sortable: true,
         defaultHidden: true,
@@ -165,8 +179,8 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "date_of_birth",
-        header: "Birth Date",
-        label: "Birth Date",
+        header: i18n.t("admin.columns.birthDate"),
+        label: i18n.t("admin.columns.birthDate"),
         align: "left",
         sortable: true,
         defaultHidden: true,
@@ -176,49 +190,47 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "height_cm",
-        header: "Height",
-        label: "Height (cm)",
+        header: i18n.t("admin.columns.height"),
+        label: i18n.t("admin.columns.heightCm"),
         align: "center",
         sortable: true,
         defaultHidden: true,
         render: (player) => (
             <span className="font-mono text-xs text-slate-300">
-                {player.height_cm ? `${player.height_cm} cm` : "—"}
+                {player.height_cm ? i18n.t("admin.columns.cmValue", { value: player.height_cm }) : "—"}
             </span>
         ),
     },
     {
         key: "weight_kg",
-        header: "Weight",
-        label: "Weight (kg)",
+        header: i18n.t("admin.columns.weight"),
+        label: i18n.t("admin.columns.weightKg"),
         align: "center",
         sortable: true,
         defaultHidden: true,
         render: (player) => (
             <span className="font-mono text-xs text-slate-300">
-                {player.weight_kg ? `${player.weight_kg} kg` : "—"}
+                {player.weight_kg ? i18n.t("admin.columns.kgValue", { value: player.weight_kg }) : "—"}
             </span>
         ),
     },
     {
         key: "preferred_foot",
-        header: "Foot",
-        label: "Preferred Foot",
+        header: i18n.t("admin.columns.foot"),
+        label: i18n.t("admin.columns.preferredFoot"),
         align: "center",
         sortable: true,
         defaultHidden: true,
         render: (player) => (
             <span className="text-xs text-slate-300">
-                {player.preferred_foot != null && PlayerPreferredFoot[player.preferred_foot]
-                    ? PlayerPreferredFoot[player.preferred_foot]
-                    : "—"}
+                {formatPreferredFoot(player.preferred_foot)}
             </span>
         ),
     },
     {
         key: "popularity",
-        header: "Popularity",
-        label: "Popularity",
+        header: i18n.t("admin.columns.popularity"),
+        label: i18n.t("admin.columns.popularity"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -228,8 +240,8 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "slug",
-        header: "Slug",
-        label: "Slug",
+        header: i18n.t("admin.columns.slug"),
+        label: i18n.t("admin.columns.slug"),
         align: "left",
         sortable: true,
         defaultHidden: true,
@@ -239,8 +251,8 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "api_id",
-        header: "API ID",
-        label: "API ID",
+        header: i18n.t("admin.columns.apiId"),
+        label: i18n.t("admin.columns.apiId"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -250,15 +262,15 @@ export const getPlayerTableColumns = (): TableColumn<Player>[] => [
     },
     {
         key: "is_retired",
-        header: "Retired",
-        label: "Retired Status",
+        header: i18n.t("admin.columns.retired"),
+        label: i18n.t("admin.columns.retiredStatus"),
         align: "center",
         defaultHidden: true,
         render: (player) =>
             player.is_retired ? (
-                <span className="text-xs font-semibold text-amber-400">Yes</span>
+                <span className="text-xs font-semibold text-amber-400">{i18n.t("common.yes")}</span>
             ) : (
-                <span className="text-xs text-slate-400">No</span>
+                <span className="text-xs text-slate-400">{i18n.t("common.no")}</span>
             ),
     },
 ];
@@ -270,25 +282,25 @@ export const getPlayerTableActions = (handlers: {
     onDelete: (player: Player) => void;
 }): TableAction<Player>[] => [
     {
-        label: "Scrape / Update",
+        label: i18n.t("admin.actions.scrapeUpdate"),
         icon: "sync",
         variant: "accent",
         onClick: handlers.onScrape,
     },
     {
-        label: "Edit",
+        label: i18n.t("admin.actions.edit"),
         icon: "edit",
         variant: "primary",
         onClick: handlers.onEdit,
     },
     {
-        label: "View Details",
+        label: i18n.t("admin.actions.viewDetails"),
         icon: "visibility",
         variant: "secondary",
         onClick: handlers.onView,
     },
     {
-        label: "Delete",
+        label: i18n.t("admin.actions.delete"),
         icon: "delete",
         variant: "danger",
         onClick: handlers.onDelete,

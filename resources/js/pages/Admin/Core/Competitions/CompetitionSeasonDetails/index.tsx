@@ -1,6 +1,8 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetCompetitionSeasonByIdQuery, useGetCompetitionSeasonStandingsQuery } from '@/store/apis';
+import PageMeta from '@/components/common/PageMeta';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { ErrorScreen, LoadingScreen } from '@/components/ui/Feedback/StatusScreens';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -8,6 +10,7 @@ import Button from '@/components/ui/Buttons/Button';
 import EditWinnerModal from '../CompetitionDetails/components/EditWinnerModal';
 
 export default function CompetitionSeasonDetails() {
+    const { t } = useTranslation();
     const { id: seasonIdStr } = useParams<{ id: string }>();
     const seasonId = parseInt(seasonIdStr || '') || 0;
     const navigate = useNavigate();
@@ -20,42 +23,47 @@ export default function CompetitionSeasonDetails() {
     const competitionSeason = seasonResponse?.data;
     const standings = standingsResponse?.data || [];
 
-    if (isLoading || isStandingsLoading) return <LoadingScreen message="Loading Competition Season details..." accentColor="purple" />;
-    if (isError || !competitionSeason) return <ErrorScreen title="Season Not Found" message="Unable to retrieve season details." />;
+    if (isLoading || isStandingsLoading) return <LoadingScreen message={t('admin.competitions.seasonDetails.loading')} accentColor="purple" />;
+    if (isError || !competitionSeason) return <ErrorScreen title={t('admin.competitions.seasonDetails.notFoundTitle')} message={t('admin.competitions.seasonDetails.notFoundDesc')} />;
 
     const { competition, season, winner_team } = competitionSeason;
 
     return (
         <div className="space-y-10 pb-20 antialiased text-[#dae2fd]">
+            <PageMeta
+                title={`${competition?.name || t('admin.columns.competition')} ${season?.name || ''} - ${t('nav.competitionSeasonDetails')}`}
+                description={t('admin.competitions.seasonDetails.description')}
+            />
+
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: 'Home', path: '/dashboard/admin' },
-                { label: 'Competitions', path: '/dashboard/admin/competitions' },
-                { label: competition?.name || 'Competition', path: `/dashboard/admin/competitions/${competition?.id}` },
-                { label: season?.name || `Season #${seasonId}` }
+                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.competitions'), path: '/dashboard/admin/competitions' },
+                { label: competition?.name || t('admin.columns.competition'), path: `/dashboard/admin/competitions/${competition?.id}` },
+                { label: season?.name || t('admin.seasons.seasonFallback', { id: seasonId }) }
             ]} />
 
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <PageHeader
-                    chipText={`${competition?.country?.name || 'Global'} • ${season?.name || 'Season Details'}`}
-                    titlePrefix={`${competition?.name || 'Competition'} `}
+                    chipText={`${competition?.country?.name || t('admin.competitions.seasonDetails.global')} • ${season?.name || t('admin.competitions.seasonDetails.seasonDetailsFallback')}`}
+                    titlePrefix={`${competition?.name || t('admin.columns.competition')} `}
                     gradientText={`${season?.name || ''}`}
-                    description="Comprehensive breakdown of season winner, participating teams, and standings."
+                    description={t('admin.competitions.seasonDetails.description')}
                 />
                 <Button
                     variant="outline"
                     onClick={() => navigate(`/dashboard/admin/competitions/${competition?.id}`)}
                     className="shrink-0 flex items-center gap-2"
                 >
-                    <span className="material-symbols-outlined text-sm">arrow_back</span>
-                    Back to Competition
+                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
+                    {t('admin.actions.backToCompetition')}
                 </Button>
             </div>
 
             {/* Hero / Header Spotlight */}
             <div className="glass-card rounded-3xl p-8 lg:p-10 border border-white/10 relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-8 bg-gradient-to-br from-white/5 via-dashboard-bg/80 to-accent-purple/5">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-accent-cyan/10 blur-[100px] pointer-events-none"></div>
+                <div className="absolute top-0 end-0 w-96 h-96 bg-accent-cyan/10 blur-[100px] pointer-events-none"></div>
 
                 <div className="relative z-10 space-y-4 max-w-2xl">
                     <div className="flex items-center gap-3">
@@ -68,14 +76,19 @@ export default function CompetitionSeasonDetails() {
                     </div>
 
                     <h1 className="text-4xl lg:text-5xl font-headline font-bold text-white tracking-tight">
-                        {season?.name || `Season ${seasonId}`}
+                        {season?.name || t('admin.seasons.seasonFallback', { id: seasonId })}
                     </h1>
 
                     <div className="flex flex-wrap items-center gap-6 text-sm text-white/60">
                         {season?.start_year && (
                             <div className="flex items-center gap-2">
                                 <span className="material-symbols-outlined text-accent-cyan text-base">calendar_today</span>
-                                <span>Years: {season.start_year} - {season.end_year}</span>
+                                <span>
+                                    {t('admin.competitions.seasonDetails.yearsRange', {
+                                        start: season.start_year,
+                                        end: season.end_year,
+                                    })}
+                                </span>
                             </div>
                         )}
                         {competition?.country && (
@@ -97,7 +110,7 @@ export default function CompetitionSeasonDetails() {
                         className="flex items-center gap-2 shadow-lg shadow-accent-cyan/10"
                     >
                         <span className="material-symbols-outlined text-sm">emoji_events</span>
-                        {winner_team ? 'Change Winner' : 'Assign Winner Team'}
+                        {winner_team ? t('admin.competitions.seasonDetails.changeWinner') : t('admin.competitions.seasonDetails.assignWinner')}
                     </Button>
                 </div>
             </div>
@@ -125,10 +138,10 @@ export default function CompetitionSeasonDetails() {
                             <div>
                                 <span className="text-xs font-bold uppercase tracking-widest text-amber-400 flex items-center gap-1 mb-1">
                                     <span className="material-symbols-outlined text-sm">workspace_premium</span>
-                                    Season Champion / Winner
+                                    {t('admin.competitions.seasonDetails.seasonChampion')}
                                 </span>
                                 <h2 className="text-2xl md:text-3xl font-headline font-bold text-white">
-                                    {winner_team ? winner_team.name : 'No Winner Assigned Yet'}
+                                    {winner_team ? winner_team.name : t('admin.competitions.seasonDetails.noWinnerYet')}
                                 </h2>
                                 {winner_team?.abbr && (
                                     <span className="text-xs font-bold text-accent-cyan bg-accent-cyan/10 px-2 py-0.5 rounded border border-accent-cyan/20 inline-block mt-2">
@@ -140,7 +153,7 @@ export default function CompetitionSeasonDetails() {
 
                         {!winner_team && (
                             <Button variant="outline" onClick={() => setIsEditWinnerOpen(true)}>
-                                Select Winner Team
+                                {t('admin.competitions.seasonDetails.selectWinner')}
                             </Button>
                         )}
                     </div>
@@ -152,11 +165,11 @@ export default function CompetitionSeasonDetails() {
                 <div className="flex items-center justify-between">
                     <h3 className="text-2xl font-headline font-bold text-white flex items-center gap-2">
                         <span className="material-symbols-outlined text-accent-cyan">format_list_numbered</span>
-                        League Standings
+                        {t('admin.competitions.seasonDetails.leagueStandings')}
                     </h3>
                     {standings && standings.length > 0 && (
                         <span className="text-xs font-semibold text-white/50 bg-white/5 px-3 py-1 rounded-full border border-white/10">
-                            {standings.length} Teams
+                            {t('admin.competitions.seasonDetails.teamsBadge', { count: standings.length })}
                         </span>
                     )}
                 </div>
@@ -164,19 +177,19 @@ export default function CompetitionSeasonDetails() {
                 {standings && standings.length > 0 ? (
                     <div className="glass-card rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
+                            <table className="w-full text-start border-collapse">
                                 <thead>
                                     <tr className="bg-white/5 text-[11px] font-black uppercase tracking-wider text-white/40 border-b border-white/10">
                                         <th className="py-4 px-4 text-center w-12">#</th>
-                                        <th className="py-4 px-6">Team</th>
-                                        <th className="py-4 px-3 text-center">P</th>
-                                        <th className="py-4 px-3 text-center">W</th>
-                                        <th className="py-4 px-3 text-center">D</th>
-                                        <th className="py-4 px-3 text-center">L</th>
-                                        <th className="py-4 px-3 text-center">GF</th>
-                                        <th className="py-4 px-3 text-center">GA</th>
-                                        <th className="py-4 px-3 text-center">GD</th>
-                                        <th className="py-4 px-6 text-center font-bold text-accent-cyan">PTS</th>
+                                        <th className="py-4 px-6">{t('admin.columns.team')}</th>
+                                        <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.playedShort')}</th>
+                                        <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.wonShort')}</th>
+                                        <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.drawnShort')}</th>
+                                        <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.lostShort')}</th>
+                                        <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.gfShort')}</th>
+                                        <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.gaShort')}</th>
+                                        <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.gdShort')}</th>
+                                        <th className="py-4 px-6 text-center font-bold text-accent-cyan">{t('admin.competitions.seasonDetails.ptsShort')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5 text-sm">
@@ -212,7 +225,7 @@ export default function CompetitionSeasonDetails() {
                                                             )}
                                                         </div>
                                                         <div>
-                                                            <span className="font-bold text-white block">{row.team?.name || `Team #${row.team_id}`}</span>
+                                                            <span className="font-bold text-white block">{row.team?.name || t('admin.teams.teamFallback', { id: row.team_id })}</span>
                                                             {row.team?.abbr && <span className="text-[10px] text-white/40">{row.team.abbr}</span>}
                                                         </div>
                                                     </div>
@@ -242,9 +255,9 @@ export default function CompetitionSeasonDetails() {
                         <div className="w-16 h-16 rounded-2xl bg-white/5 mx-auto flex items-center justify-center text-white/30 border border-white/10">
                             <span className="material-symbols-outlined text-3xl">table_chart</span>
                         </div>
-                        <h4 className="text-lg font-bold text-white">No Standings Table Available</h4>
+                        <h4 className="text-lg font-bold text-white">{t('admin.competitions.seasonDetails.noStandingsTitle')}</h4>
                         <p className="text-white/40 text-sm max-w-md mx-auto">
-                            The standings table for this season has not been created or populated yet.
+                            {t('admin.competitions.seasonDetails.noStandingsDesc')}
                         </p>
                     </div>
                 )}

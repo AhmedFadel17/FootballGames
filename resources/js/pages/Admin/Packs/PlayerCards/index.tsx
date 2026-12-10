@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,6 +15,7 @@ import { FilterGroupConfig } from "@/components/ui/Grids/GenericDataGrid";
 import { getPlayerCardTableActions, getPlayerCardTableColumns } from "./components/PlayerCardsTableConfig";
 
 export default function PlayerCardsPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [searchTerm, setSearchTerm] = useState('');
@@ -72,7 +74,7 @@ export default function PlayerCardsPage() {
     });
 
     if (Object.keys(changedFields).length === 0) {
-      showToast.info('No Changes', 'No fields were modified.');
+      showToast.info(t('admin.packsAdmin.shared.noChangesTitle'), t('admin.packsAdmin.shared.noChangesMsg'));
       return;
     }
 
@@ -81,9 +83,9 @@ export default function PlayerCardsPage() {
         id: updatedCard.id,
         body: changedFields as any,
       }).unwrap();
-      showToast.success('Card Updated', 'Player card has been updated successfully.');
+      showToast.success(t('admin.playerCards.toastUpdatedTitle'), t('admin.playerCards.toastUpdatedMsg'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.updateFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
       throw error;
     }
   };
@@ -92,9 +94,9 @@ export default function PlayerCardsPage() {
     if (!selectedId) return;
     try {
       await deletePlayerCard(selectedId).unwrap();
-      showToast.success('Card Deleted', 'Player card has been removed successfully.');
+      showToast.success(t('admin.playerCards.toastDeletedTitle'), t('admin.playerCards.toastDeletedMsg'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.deleteFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
@@ -103,7 +105,7 @@ export default function PlayerCardsPage() {
   const filterFields: FilterGroupConfig[] = [
     {
       id: "team_id",
-      label: "Team",
+      label: t("admin.playerCards.filterTeam"),
       type: "select",
       searchable: true,
       isLoading: isTeamsLoading,
@@ -113,13 +115,13 @@ export default function PlayerCardsPage() {
         }
       },
       options: [
-        { label: "All Teams", value: "all" },
+        { label: t("admin.playerCards.allTeams"), value: "all" },
         ...(teamssLookup?.data || []),
       ],
     },
     {
       id: "country_id",
-      label: "Country",
+      label: t("admin.playerCards.filterCountry"),
       type: "select",
       searchable: true,
       isLoading: isCountriesLoading,
@@ -129,40 +131,40 @@ export default function PlayerCardsPage() {
         }
       },
       options: [
-        { label: "All Countries", value: "all" },
+        { label: t("admin.playerCards.allCountries"), value: "all" },
         ...(countriesLookup?.data || []),
       ],
     },
   ];
 
-  if (isLoading) return <LoadingScreen message="Loading player cards..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch player cards" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.playerCards.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.playerCards.errorTitle')} message={t('admin.packsAdmin.shared.pleaseTryAgain')} />;
 
   const cardsData = response?.data;
   const cards: PlayerCard[] = cardsData?.items || [];
 
   return (
     <>
-      <PageMeta title="Player Cards" description="Player Cards Admin Dashboard page" />
+      <PageMeta title={t('admin.playerCards.metaTitle')} description={t('admin.playerCards.metaDesc')} />
 
       <div className="max-w-full flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard' },
-            { label: 'Player Cards' }
+            { label: t('common.home'), path: '/dashboard' },
+            { label: t('admin.playerCards.breadcrumb') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Player Cards"
-              titlePrefix="Player Cards"
-              gradientText=" Management"
-              description="Manage collectible player cards, ratings, rarity tiers, and thematic associations."
+              chipText={t('admin.playerCards.chip')}
+              titlePrefix={t('admin.playerCards.titlePrefix')}
+              gradientText={t('admin.playerCards.gradientText')}
+              description={t('admin.playerCards.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Card"
-                subtitle="Tap to add player card"
+                title={t('admin.playerCards.addBtnTitle')}
+                subtitle={t('admin.playerCards.addBtnSubtitle')}
                 iconName="style"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -181,7 +183,7 @@ export default function PlayerCardsPage() {
             }
           )}
           searchOption={{
-            placeholder: "Search by player name...",
+            placeholder: t('admin.playerCards.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -214,9 +216,9 @@ export default function PlayerCardsPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Player Card"
-          description="Are you sure you want to remove this player card? Existing user cards referring to this card may be impacted."
-          confirmText="Delete"
+          title={t('admin.playerCards.deleteTitle')}
+          description={t('admin.playerCards.deleteDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

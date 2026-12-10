@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, Circle, BatteryCharging, Trophy, Medal, History, Sparkles } from "lucide-react";
 
@@ -25,7 +25,7 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
             </h3>
           </div>
           <span className="text-[11px] font-mono text-slate-400">
-            {t("gamesHub.resetsIn", "Resets in")} 05:42:10
+            {t("gamesHub.resetsIn", "Resets in")} <span dir="ltr">05:42:10</span>
           </span>
         </div>
 
@@ -35,7 +35,7 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 dark:text-white flex items-center space-x-1.5 rtl:space-x-reverse">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Win 1 Bingo Match</span>
+                <span>{t("gamesHub.sidebar.quest1Title")}</span>
               </span>
               <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-black px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
                 {t("gamesHub.claimed", "CLAIMED")}
@@ -45,8 +45,8 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
               <div className="bg-emerald-500 h-full w-full" />
             </div>
             <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-              <span>Progress: 1/1 Done</span>
-              <span className="text-amber-500 font-bold">+150 Coins & 100 XP</span>
+              <span>{t("gamesHub.sidebar.quest1Progress")}</span>
+              <span className="text-amber-500 font-bold">{t("gamesHub.sidebar.quest1Reward")}</span>
             </div>
           </div>
 
@@ -55,9 +55,9 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 dark:text-white flex items-center space-x-1.5 rtl:space-x-reverse">
                 <Circle className="w-4 h-4 text-cyan-400" />
-                <span>Score 90% in Top List</span>
+                <span>{t("gamesHub.sidebar.quest2Title")}</span>
               </span>
-              <span className="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 font-bold">
+              <span dir="ltr" className="text-[10px] font-mono text-cyan-600 dark:text-cyan-400 font-bold">
                 0/1
               </span>
             </div>
@@ -65,8 +65,8 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
               <div className="bg-cyan-400 h-full w-[25%]" />
             </div>
             <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-              <span>Best: 72%</span>
-              <span className="text-amber-500 font-bold">+250 Coins & 200 XP</span>
+              <span>{t("gamesHub.sidebar.quest2Progress")}</span>
+              <span className="text-amber-500 font-bold">{t("gamesHub.sidebar.quest2Reward")}</span>
             </div>
           </div>
 
@@ -91,7 +91,7 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
               type="button"
               className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-bold px-3 py-1.5 rounded-xl shadow-md shadow-emerald-500/20 active:scale-95 transition-all whitespace-nowrap"
             >
-              +50 STA
+              {t("gamesHub.sidebar.rechargeBtn")}
             </button>
           </div>
         </div>
@@ -129,12 +129,12 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
                   <Medal className="w-3.5 h-3.5 text-amber-500" />
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                  LVL 42 • Master
+                  {t("gamesHub.sidebar.lvlTier", { level: 42, tier: t("gamesHub.sidebar.tiers.master") })}
                 </div>
               </div>
             </div>
             <span className="font-mono text-xs font-black text-amber-500">
-              18,450 PTS
+              {t("gamesHub.sidebar.ptsValue", { pts: "18,450" })}
             </span>
           </div>
 
@@ -149,12 +149,12 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
                   Kaiser_Franz
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                  LVL 39 • Elite
+                  {t("gamesHub.sidebar.lvlTier", { level: 39, tier: t("gamesHub.sidebar.tiers.elite") })}
                 </div>
               </div>
             </div>
             <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
-              15,920 PTS
+              {t("gamesHub.sidebar.ptsValue", { pts: "15,920" })}
             </span>
           </div>
 
@@ -169,27 +169,27 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
                   TikiTaka_99
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                  LVL 35 • Veteran
+                  {t("gamesHub.sidebar.lvlTier", { level: 35, tier: t("gamesHub.sidebar.tiers.veteran") })}
                 </div>
               </div>
             </div>
             <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
-              14,180 PTS
+              {t("gamesHub.sidebar.ptsValue", { pts: "14,180" })}
             </span>
           </div>
 
           {/* Current User Standing */}
           <div className="mt-3 pt-2 border-t border-slate-200 dark:border-white/5 flex items-center justify-between bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-2 rounded-2xl">
             <div className="flex items-center space-x-2 rtl:space-x-reverse">
-              <span className="text-xs font-mono font-black text-emerald-500">
+              <span dir="ltr" className="text-xs font-mono font-black text-emerald-500">
                 #42
               </span>
               <span className="text-xs font-bold text-emerald-600 dark:text-emerald-300">
-                You (Grand Tactician)
+                {t("gamesHub.sidebar.youStanding")}
               </span>
             </div>
             <span className="font-mono text-xs font-black text-emerald-500">
-              1,420 PTS
+              {t("gamesHub.sidebar.ptsValue", { pts: "1,420" })}
             </span>
           </div>
         </div>
@@ -204,37 +204,37 @@ export const ArenaSidebar: React.FC<ArenaSidebarProps> = ({
               {t("gamesHub.recentMatches", "Recent Matches")}
             </h3>
           </div>
-          <span className="text-[10px] text-slate-400 font-mono">Last 3</span>
+          <span className="text-[10px] text-slate-400 font-mono">{t("gamesHub.sidebar.last3")}</span>
         </div>
 
         <div className="space-y-2">
           <div className="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-white/5 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Football Bingo vs Alex_07
+                {t("gamesHub.sidebar.match1Title")}
               </div>
               <div className="text-[10px] text-emerald-500 font-mono font-bold">
-                VICTORY • 3 Lines (Full House)
+                {t("gamesHub.sidebar.match1Result")}
               </div>
             </div>
-            <div className="text-right rtl:text-left">
-              <div className="text-xs font-black font-mono text-emerald-500">+200 XP</div>
-              <div className="text-[10px] text-amber-500 font-mono">+50 Coins</div>
+            <div className="text-end rtl:text-start">
+              <div className="text-xs font-black font-mono text-emerald-500">{t("gamesHub.sidebar.match1Xp")}</div>
+              <div className="text-[10px] text-amber-500 font-mono">{t("gamesHub.sidebar.match1Coins")}</div>
             </div>
           </div>
 
           <div className="p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-white/5 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-slate-900 dark:text-white">
-                Top List EPL Scorers
+                {t("gamesHub.sidebar.match2Title")}
               </div>
               <div className="text-[10px] text-cyan-500 font-mono font-bold">
-                RANK 9/10 • Time: 01:14
+                {t("gamesHub.sidebar.match2Result")}
               </div>
             </div>
-            <div className="text-right rtl:text-left">
-              <div className="text-xs font-black font-mono text-emerald-500">+150 XP</div>
-              <div className="text-[10px] text-amber-500 font-mono">+30 Coins</div>
+            <div className="text-end rtl:text-start">
+              <div className="text-xs font-black font-mono text-emerald-500">{t("gamesHub.sidebar.match2Xp")}</div>
+              <div className="text-[10px] text-amber-500 font-mono">{t("gamesHub.sidebar.match2Coins")}</div>
             </div>
           </div>
         </div>

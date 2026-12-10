@@ -3,6 +3,7 @@
 namespace App\Models\Core;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ScrapingJob extends Model
 {
@@ -22,6 +23,8 @@ class ScrapingJob extends Model
         'process_pid',
         'records_scraped',
         'sync_summary',
+        'checkpoint',
+        'error_log_path',
         'log_output',
         'error_message',
     ];
@@ -34,5 +37,11 @@ class ScrapingJob extends Model
         'process_pid' => 'integer',
         'records_scraped' => 'integer',
         'sync_summary' => 'array',
+        'checkpoint' => 'array',
     ];
+
+    public function errors(): HasMany
+    {
+        return $this->hasMany(ScrapingJobError::class, 'scraping_job_id');
+    }
 }

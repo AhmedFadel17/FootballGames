@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
 import { Manager } from "@/types";
 import { Link } from "react-router-dom";
@@ -5,8 +6,8 @@ import { Link } from "react-router-dom";
 export const getManagerTableColumns = (): TableColumn<Manager>[] => [
     {
         key: "name",
-        header: "Manager",
-        label: "Manager",
+        header: i18n.t("admin.columns.manager"),
+        label: i18n.t("admin.columns.manager"),
         align: "left",
         sortable: true,
         locked: true,
@@ -40,11 +41,11 @@ export const getManagerTableColumns = (): TableColumn<Manager>[] => [
                                 className="w-4 h-2.5 object-cover rounded-[2px] shrink-0"
                             />
                         )}
-                        <span className="truncate">{manager.country?.name || "Unknown"}</span>
+                        <span className="truncate">{manager.country?.name || i18n.t("common.unknown")}</span>
                         {manager.is_retired && (
                             <>
                                 <span className="text-slate-600">·</span>
-                                <span className="text-[10px] text-amber-400 font-semibold">Retired</span>
+                                <span className="text-[10px] text-amber-400 font-semibold">{i18n.t("admin.columns.retired")}</span>
                             </>
                         )}
                     </div>
@@ -54,8 +55,8 @@ export const getManagerTableColumns = (): TableColumn<Manager>[] => [
     },
     {
         key: "current_team_id",
-        header: "Current Club",
-        label: "Current Club",
+        header: i18n.t("admin.columns.currentClub"),
+        label: i18n.t("admin.columns.currentClub"),
         align: "left",
         render: (manager) =>
             manager.current_team ? (
@@ -75,13 +76,13 @@ export const getManagerTableColumns = (): TableColumn<Manager>[] => [
                     </span>
                 </Link>
             ) : (
-                <span className="text-xs text-slate-500">Unattached</span>
+                <span className="text-xs text-slate-500">{i18n.t("admin.columns.unattached")}</span>
             ),
     },
     {
         key: "popularity",
-        header: "Popularity",
-        label: "Popularity",
+        header: i18n.t("admin.columns.popularity"),
+        label: i18n.t("admin.columns.popularity"),
         align: "center",
         sortable: true,
         render: (manager) => (
@@ -90,8 +91,8 @@ export const getManagerTableColumns = (): TableColumn<Manager>[] => [
     },
     {
         key: "slug",
-        header: "Slug",
-        label: "Slug",
+        header: i18n.t("admin.columns.slug"),
+        label: i18n.t("admin.columns.slug"),
         align: "left",
         sortable: true,
         defaultHidden: true,
@@ -101,8 +102,8 @@ export const getManagerTableColumns = (): TableColumn<Manager>[] => [
     },
     {
         key: "api_id",
-        header: "API ID",
-        label: "API ID",
+        header: i18n.t("admin.columns.apiId"),
+        label: i18n.t("admin.columns.apiId"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -112,15 +113,15 @@ export const getManagerTableColumns = (): TableColumn<Manager>[] => [
     },
     {
         key: "is_retired",
-        header: "Retired",
-        label: "Retired Status",
+        header: i18n.t("admin.columns.retired"),
+        label: i18n.t("admin.columns.retiredStatus"),
         align: "center",
         defaultHidden: true,
         render: (manager) =>
             manager.is_retired ? (
-                <span className="text-xs font-semibold text-amber-400">Yes</span>
+                <span className="text-xs font-semibold text-amber-400">{i18n.t("common.yes")}</span>
             ) : (
-                <span className="text-xs text-slate-400">No</span>
+                <span className="text-xs text-slate-400">{i18n.t("common.no")}</span>
             ),
     },
 ];
@@ -131,19 +132,19 @@ export const getManagerTableActions = (handlers: {
     onDelete: (manager: Manager) => void;
 }): TableAction<Manager>[] => [
     {
-        label: "Edit",
+        label: i18n.t("admin.actions.edit"),
         icon: "edit",
         variant: "primary",
         onClick: handlers.onEdit,
     },
     {
-        label: "View Details",
+        label: i18n.t("admin.actions.viewDetails"),
         icon: "visibility",
         variant: "secondary",
         onClick: handlers.onView,
     },
     {
-        label: "Delete",
+        label: i18n.t("admin.actions.delete"),
         icon: "delete",
         variant: "danger",
         onClick: handlers.onDelete,

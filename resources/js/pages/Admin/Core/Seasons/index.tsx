@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,6 +15,7 @@ import SeasonFormModal from "./components/SeasonFormModal";
 import { getSeasonTableColumns, getSeasonTableActions } from "./components/seasonTableConfig";
 
 export default function SeasonsPage() {
+    const { t } = useTranslation();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(8);
     const [searchTerm, setSearchTerm] = useState("");
@@ -47,44 +49,44 @@ export default function SeasonsPage() {
         if (!selectedId) return;
         try {
             await deleteSeason(selectedId).unwrap();
-            showToast.success("Season Deleted", "Season has been removed successfully.");
+            showToast.success(t("admin.seasons.deletedTitle"), t("admin.seasons.deletedDesc"));
         } catch (error: any) {
-            showToast.error("Deletion Failed", error.data?.message || "System error occurred.");
+            showToast.error(t("admin.modals.deletionFailed"), error.data?.message || t("admin.modals.systemError"));
         } finally {
             setIsDeleteDialogOpen(false);
         }
     };
 
-    if (isLoading) return <LoadingScreen message="Loading seasons..." />;
-    if (isError) return <ErrorScreen title="Failed to fetch seasons" message="Please try again." />;
+    if (isLoading) return <LoadingScreen message={t("admin.seasons.loading")} />;
+    if (isError) return <ErrorScreen title={t("admin.seasons.fetchError")} message={t("admin.modals.pleaseTryAgain")} />;
 
     const seasonsData = response?.data;
     const seasons: Season[] = seasonsData?.items || [];
 
     return (
         <>
-            <PageMeta title="Seasons" description="Seasons Admin Dashboard" />
+            <PageMeta title={t("admin.seasons.metaTitle")} description={t("admin.seasons.metaDesc")} />
 
             <div className="flex flex-col h-full overflow-hidden">
                 <div>
                     <Breadcrumbs
                         items={[
-                            { label: "Home", path: "/dashboard/admin" },
-                            { label: "Seasons" },
+                            { label: t("nav.home"), path: "/dashboard/admin" },
+                            { label: t("nav.seasons") },
                         ]}
                     />
 
                     <div className="py-5 flex flex-wrap justify-between items-center gap-6">
                         <PageHeader
-                            chipText="Seasons"
-                            titlePrefix="Seasons"
-                            gradientText=" Management"
-                            description="Manage football season spans used across competitions and statistics."
+                            chipText={t("admin.seasons.chip")}
+                            titlePrefix={t("admin.seasons.titlePrefix")}
+                            gradientText={t("admin.seasons.gradientText")}
+                            description={t("admin.seasons.description")}
                         />
                         <div className="flex justify-end items-center">
                             <GlassLaunchButton
-                                title="Add New Season"
-                                subtitle="Create a season span"
+                                title={t("admin.seasons.addTitle")}
+                                subtitle={t("admin.seasons.addSubtitle")}
                                 iconName="auto_awesome"
                                 variant="cyan"
                                 onClick={() =>
@@ -108,7 +110,7 @@ export default function SeasonsPage() {
                         },
                     })}
                     searchOption={{
-                        placeholder: "Search seasons by name...",
+                        placeholder: t("admin.seasons.searchPlaceholder"),
                         value: searchTerm,
                         onChange: (val) => {
                             setSearchTerm(val);
@@ -141,9 +143,9 @@ export default function SeasonsPage() {
                     isOpen={isDeleteDialogOpen}
                     onClose={() => setIsDeleteDialogOpen(false)}
                     onConfirm={handleDelete}
-                    title="Remove Season"
-                    description="Are you sure you want to remove this season?"
-                    confirmText="Delete"
+                    title={t("admin.seasons.removeTitle")}
+                    description={t("admin.seasons.removeDesc")}
+                    confirmText={t("common.delete")}
                     variant="danger"
                     isLoading={isDeleting}
                 />

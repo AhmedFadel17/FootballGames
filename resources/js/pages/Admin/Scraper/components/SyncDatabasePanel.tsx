@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { ScrapingJobItem, useSyncScraperDatabaseMutation } from "@/store/apis";
 import { FaDatabase, FaSync } from "react-icons/fa";
 import { showToast } from "@/utils/toast";
@@ -9,20 +10,21 @@ interface Props {
 }
 
 const SYNC_METRIC_CARDS = [
-  { key: "competitions", label: "Competitions", color: "text-sky-400" },
-  { key: "teams", label: "Teams", color: "text-cyan-400" },
-  { key: "players", label: "Players", color: "text-emerald-400" },
-  { key: "managers", label: "Managers", color: "text-purple-400" },
-  { key: "standings", label: "Standings Rows", color: "text-amber-400" },
-  { key: "player_season_stats", label: "Season Stats", color: "text-teal-400" },
-  { key: "player_career_summaries", label: "Career Summaries", color: "text-blue-400" },
-  { key: "transfers", label: "Transfers", color: "text-pink-400" },
-  { key: "player_team_periods", label: "Player Periods", color: "text-indigo-400" },
-  { key: "manager_team_periods", label: "Manager Periods", color: "text-violet-400" },
-  { key: "honours", label: "Honours Linked", color: "text-yellow-400" },
+  { key: "competitions", color: "text-sky-400" },
+  { key: "teams", color: "text-cyan-400" },
+  { key: "players", color: "text-emerald-400" },
+  { key: "managers", color: "text-purple-400" },
+  { key: "standings", color: "text-amber-400" },
+  { key: "player_season_stats", color: "text-teal-400" },
+  { key: "player_career_summaries", color: "text-blue-400" },
+  { key: "transfers", color: "text-pink-400" },
+  { key: "player_team_periods", color: "text-indigo-400" },
+  { key: "manager_team_periods", color: "text-violet-400" },
+  { key: "honours", color: "text-yellow-400" },
 ] as const;
 
 export const SyncDatabasePanel: React.FC<Props> = ({ latestSyncJob, onSyncStarted }) => {
+  const { t } = useTranslation();
   const [syncDatabase, { isLoading }] = useSyncScraperDatabaseMutation();
 
   const isSyncRunning =
@@ -32,12 +34,12 @@ export const SyncDatabasePanel: React.FC<Props> = ({ latestSyncJob, onSyncStarte
   const handleSync = async () => {
     try {
       const res = await syncDatabase({ target_type: "all" }).unwrap();
-      showToast.success(res.message || "Database synchronization queued!");
+      showToast.success(res.message || t("admin.scraper.sync.toastQueued"));
       if (res.job && onSyncStarted) {
         onSyncStarted(res.job);
       }
     } catch (err: any) {
-      showToast.error(err?.data?.message || "Failed to queue database sync");
+      showToast.error(err?.data?.message || t("admin.scraper.sync.toastFailed"));
     }
   };
 
@@ -54,10 +56,11 @@ export const SyncDatabasePanel: React.FC<Props> = ({ latestSyncJob, onSyncStarte
             <FaDatabase size={18} />
           </div>
           <div>
-            <h4 className="text-base font-bold text-white">Database Synchronization</h4>
+            <h4 className="text-base font-bold text-white">{t("admin.scraper.sync.title")}</h4>
             <p className="text-xs text-slate-400">
-              Asynchronously ingest fresh <code className="text-cyan-300">FootballDB/output/formatted/*.json</code>{" "}
-              artifacts across all 11 core PostgreSQL tables.
+              {t("admin.scraper.sync.descBeforeCode")}{" "}
+              <code dir="ltr" className="text-cyan-300">FootballDB/output/formatted/*.json</code>{" "}
+              {t("admin.scraper.sync.descAfterCode")}
             </p>
           </div>
         </div>
@@ -69,10 +72,10 @@ export const SyncDatabasePanel: React.FC<Props> = ({ latestSyncJob, onSyncStarte
         >
           <FaSync className={isLoading || isSyncRunning ? "animate-spin" : ""} size={13} />
           {isLoading
-            ? "Queuing Sync..."
+            ? t("admin.scraper.sync.queuing")
             : isSyncRunning
-            ? `Syncing (${latestSyncJob?.progress ?? 0}%)...`
-            : "Sync Formatted to Database"}
+            ? t("admin.scraper.sync.syncingProgress", { progress: latestSyncJob?.progress ?? 0 })
+            : t("admin.scraper.sync.syncButton")}
         </button>
       </div>
 
@@ -84,14 +87,16 @@ export const SyncDatabasePanel: React.FC<Props> = ({ latestSyncJob, onSyncStarte
                 <div className={`text-base font-bold font-mono ${m.color}`}>
                   {(summary as any)[m.key] ?? 0}
                 </div>
-                <div className="text-[10px] text-slate-400 font-medium">{m.label}</div>
+                <div className="text-[10px] text-slate-400 font-medium">
+                  {t(`admin.scraper.sync.metrics.${m.key}`)}
+                </div>
               </div>
             ))}
           </div>
 
           {skippedTotal > 0 && (
             <div className="text-[11px] text-amber-300/90 font-mono">
-              Skipped records (missing FK/future transfers): {skippedTotal}
+              {t("admin.scraper.sync.skippedRecords", { count: skippedTotal })}
             </div>
           )}
         </div>

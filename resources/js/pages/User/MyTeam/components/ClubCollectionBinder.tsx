@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { UserPlayerCard, UserInventoryPowerup, UserInventoryCosmetic, PlayerSubPosition } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
 import PackPlayerCard from '@/components/ui/Cards/PackPlayerCard';
@@ -14,6 +15,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
     powerups,
     cosmetics,
 }) => {
+    const { t } = useTranslation();
     const [activeSection, setActiveSection] = useState<'cards' | 'powerups' | 'cosmetics'>('cards');
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedRarityFilter, setSelectedRarityFilter] = useState<number | 'ALL'>('ALL');
@@ -54,7 +56,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">style</span>
-                        <span>CARDS ({totalCardsCount})</span>
+                        <span>{t('user.myTeam.binder.cardsTab', { count: totalCardsCount })}</span>
                     </button>
 
                     <button
@@ -65,7 +67,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">bolt</span>
-                        <span>POWER-UPS ({powerups.length})</span>
+                        <span>{t('user.myTeam.binder.powerupsTab', { count: powerups.length })}</span>
                     </button>
 
                     <button
@@ -76,13 +78,13 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">palette</span>
-                        <span>COSMETICS ({cosmetics.length})</span>
+                        <span>{t('user.myTeam.binder.cosmeticsTab', { count: cosmetics.length })}</span>
                     </button>
                 </div>
 
                 {activeSection === 'cards' && (
                     <div className="text-xs font-mono text-white/50">
-                        Showing <span className="text-white font-bold">{filteredCards.length}</span> unique cards
+                        {t('user.myTeam.binder.showingUnique', { count: filteredCards.length })}
                     </div>
                 )}
             </div>
@@ -93,15 +95,15 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                     {/* Search & Filter Controls */}
                     <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="relative flex-1 min-w-[240px] max-w-md">
-                            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">
+                            <span className="material-symbols-outlined absolute start-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">
                                 search
                             </span>
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search collection by player..."
-                                className="w-full bg-white/5 border border-white/10 rounded-xl py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-primary/50"
+                                placeholder={t('user.myTeam.binder.searchPlaceholder')}
+                                className="w-full bg-white/5 border border-white/10 rounded-xl py-2 ps-9 pe-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-primary/50"
                             />
                         </div>
 
@@ -116,7 +118,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                         : 'text-white/50 hover:text-white'
                                         }`}
                                 >
-                                    ALL
+                                    {t('user.myTeam.binder.rarities.all')}
                                 </button>
                                 <button
                                     onClick={() => setSelectedRarityFilter(4)}
@@ -125,7 +127,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                         : 'text-fuchsia-400/60 hover:text-fuchsia-400'
                                         }`}
                                 >
-                                    SPECIAL
+                                    {t('user.myTeam.binder.rarities.special')}
                                 </button>
                                 <button
                                     onClick={() => setSelectedRarityFilter(3)}
@@ -134,7 +136,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                         : 'text-amber-400/60 hover:text-amber-400'
                                         }`}
                                 >
-                                    LEGEND
+                                    {t('user.myTeam.binder.rarities.legend')}
                                 </button>
                                 <button
                                     onClick={() => setSelectedRarityFilter(2)}
@@ -143,7 +145,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                         : 'text-cyan-400/60 hover:text-cyan-400'
                                         }`}
                                 >
-                                    RARE
+                                    {t('user.myTeam.binder.rarities.rare')}
                                 </button>
                                 <button
                                     onClick={() => setSelectedRarityFilter(1)}
@@ -152,13 +154,13 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                         : 'text-slate-400/60 hover:text-slate-400'
                                         }`}
                                 >
-                                    COMMON
+                                    {t('user.myTeam.binder.rarities.common')}
                                 </button>
                             </div>
 
                             {/* Position Filters */}
                             <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/5">
-                                {['ALL', 'FWD', 'MID', 'DEF', 'GK'].map((pos) => (
+                                {(['ALL', 'FWD', 'MID', 'DEF', 'GK'] as const).map((pos) => (
                                     <button
                                         key={pos}
                                         onClick={() => setSelectedPositionFilter(pos)}
@@ -167,7 +169,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                             : 'text-white/50 hover:text-white'
                                             }`}
                                     >
-                                        {pos}
+                                        {t(`user.myTeam.binder.positions.${pos}`)}
                                     </button>
                                 ))}
                             </div>
@@ -180,9 +182,9 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                             <span className="material-symbols-outlined text-5xl text-white/30 mb-2">
                                 style
                             </span>
-                            <h3 className="font-headline font-bold text-lg text-white">No Cards Found</h3>
+                            <h3 className="font-headline font-bold text-lg text-white">{t('user.myTeam.binder.noCardsTitle')}</h3>
                             <p className="text-xs text-white/50 mt-1 max-w-sm mx-auto">
-                                You don't have any cards matching these filters. Visit the Store to open new packs!
+                                {t('user.myTeam.binder.noCardsSubtitle')}
                             </p>
                         </div>
                     ) : (
@@ -205,9 +207,9 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                             <span className="material-symbols-outlined text-5xl text-purple-400/40 mb-2">
                                 bolt
                             </span>
-                            <h3 className="font-headline font-bold text-lg text-white">No Power-ups in Inventory</h3>
+                            <h3 className="font-headline font-bold text-lg text-white">{t('user.myTeam.binder.noPowerupsTitle')}</h3>
                             <p className="text-xs text-white/50 mt-1">
-                                Power-ups drop from card packs and give you coin boosters, streak shields, and score multipliers!
+                                {t('user.myTeam.binder.noPowerupsSubtitle')}
                             </p>
                         </div>
                     ) : (
@@ -220,10 +222,10 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                     <div>
                                         <div className="flex items-center justify-between">
                                             <span className="text-[10px] font-mono font-bold text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full">
-                                                {inv.powerup?.multiplier}x BOOST
+                                                {t('user.myTeam.binder.boostBadge', { multiplier: inv.powerup?.multiplier })}
                                             </span>
                                             <span className="font-headline font-black text-xs text-primary px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/40">
-                                                x{inv.quantity} OWNED
+                                                {t('user.myTeam.binder.ownedBadge', { count: inv.quantity })}
                                             </span>
                                         </div>
                                         <h4 className="font-headline font-bold text-base text-white mt-3">
@@ -234,7 +236,7 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                         </p>
                                     </div>
                                     <div className="mt-4 pt-3 border-t border-white/5 text-[10px] font-mono text-white/40">
-                                        Active automatically during matches
+                                        {t('user.myTeam.binder.autoActiveHint')}
                                     </div>
                                 </div>
                             ))}
@@ -251,9 +253,9 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                             <span className="material-symbols-outlined text-5xl text-cyan-400/40 mb-2">
                                 palette
                             </span>
-                            <h3 className="font-headline font-bold text-lg text-white">No Cosmetics Collected</h3>
+                            <h3 className="font-headline font-bold text-lg text-white">{t('user.myTeam.binder.noCosmeticsTitle')}</h3>
                             <p className="text-xs text-white/50 mt-1">
-                                Unlock badges, jerseys, stadiums, and trophies by opening packs!
+                                {t('user.myTeam.binder.noCosmeticsSubtitle')}
                             </p>
                         </div>
                     ) : (
@@ -266,9 +268,9 @@ export const ClubCollectionBinder: React.FC<ClubCollectionBinderProps> = ({
                                     <div>
                                         <div className="flex items-center justify-between">
                                             <span className="text-[10px] font-mono font-bold text-cyan-300 bg-cyan-500/20 px-2 py-0.5 rounded-full">
-                                                COLLECTED
+                                                {t('user.myTeam.binder.collectedBadge')}
                                             </span>
-                                            <span className="font-headline font-black text-xs text-cyan-400 px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/40">
+                                            <span dir="ltr" className="font-headline font-black text-xs text-cyan-400 px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/40">
                                                 x{inv.quantity}
                                             </span>
                                         </div>

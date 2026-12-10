@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import Pagination from '../Pagination';
 import { ErrorScreen, LoadingScreen } from '@/components/ui/Feedback/StatusScreens';
 
@@ -144,7 +145,7 @@ export function GenericTable<T>({
     items,
     columns,
     actions,
-    actionsHeader = "Actions",
+    actionsHeader,
     actionsAlign = "right",
     searchOption,
     filterOptions,
@@ -155,10 +156,10 @@ export function GenericTable<T>({
     pageSizeValues = [8, 12, 16, 20, 50],
     isLoading = false,
     error = null,
-    loadingMessage = "Loading table records...",
-    errorTitle = "Failed to Fetch Data",
-    errorMessage = "Failed to load the requested database records. Please try again.",
-    emptyStateMessage = "No matching records found.",
+    loadingMessage,
+    errorTitle,
+    errorMessage,
+    emptyStateMessage,
     className = "",
     tableClassName = "",
     responsiveStyle = "scroll",
@@ -169,6 +170,12 @@ export function GenericTable<T>({
     defaultSortOrder,
     onSaveRow
 }: GenericTableProps<T>) {
+    const { t } = useTranslation();
+    actionsHeader = actionsHeader ?? t("admin.table.actions");
+    loadingMessage = loadingMessage ?? t("common.loading");
+    errorTitle = errorTitle ?? t("common.error");
+    errorMessage = errorMessage ?? t("errors.unexpected");
+    emptyStateMessage = emptyStateMessage ?? t("admin.table.noRecords");
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [isSortOpen, setIsSortOpen] = useState(false);
     const [isColumnsOpen, setIsColumnsOpen] = useState(false);
@@ -410,16 +417,18 @@ export function GenericTable<T>({
         const field = filterOptions?.fields.find((f) => f.id === fieldId);
         if (!field) return { fieldLabel: fieldId, valueLabel: String(value) };
         const matchedOpt = field.options?.find((o) => String(o.value) === String(value));
+        const rawFieldLabel = t(field.label, { defaultValue: field.label });
+        const rawValLabel = matchedOpt ? t(matchedOpt.label, { defaultValue: matchedOpt.label }) : String(value);
         return {
-            fieldLabel: field.label,
-            valueLabel: matchedOpt ? matchedOpt.label : String(value),
+            fieldLabel: rawFieldLabel,
+            valueLabel: rawValLabel,
         };
     };
 
     const getAlignmentClass = (align?: 'left' | 'center' | 'right') => {
         if (align === 'center') return 'text-center';
-        if (align === 'right') return 'text-right';
-        return 'text-left';
+        if (align === 'right') return 'text-end';
+        return 'text-start';
     };
 
     const getAlignmentJustify = (align?: 'left' | 'center' | 'right') => {
@@ -452,7 +461,7 @@ export function GenericTable<T>({
                         type="button"
                         onClick={() => handleSave(index)}
                         disabled={isSaving}
-                        title="Save"
+                        title={t("common.save")}
                         className="flex items-center justify-center w-8 h-8 rounded-lg text-[#4cd7f6] hover:text-white bg-cyan-500/10 hover:bg-cyan-500/25 border border-cyan-500/20 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none"
                     >
                         {isSaving ? (
@@ -465,7 +474,7 @@ export function GenericTable<T>({
                         type="button"
                         onClick={handleCancel}
                         disabled={isSaving}
-                        title="Cancel"
+                        title={t("common.cancel")}
                         className="flex items-center justify-center w-8 h-8 rounded-lg text-rose-400 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/15 transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none"
                     >
                         <span className="material-symbols-outlined text-base">close</span>
@@ -493,8 +502,8 @@ export function GenericTable<T>({
                         type="button"
                         onClick={handleClick}
                         disabled={disabled}
-                        title={act.label}
-                        aria-label={act.label}
+                        title={t(act.label, { defaultValue: act.label })}
+                        aria-label={t(act.label, { defaultValue: act.label })}
                         className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200 disabled:opacity-30 disabled:pointer-events-none cursor-pointer ${getActionVariantClass(act.variant)} ${act.className || ''}`}
                     >
                         {act.icon ? (
@@ -502,7 +511,7 @@ export function GenericTable<T>({
                                 {act.icon}
                             </span>
                         ) : (
-                            <span className="text-[10px] font-bold uppercase px-1">{act.label}</span>
+                            <span className="text-[10px] font-bold uppercase px-1">{t(act.label, { defaultValue: act.label })}</span>
                         )}
                     </button>
                 );
@@ -520,15 +529,15 @@ export function GenericTable<T>({
                         <div className="flex-1 max-w-md relative">
                             {searchOption && (
                                 <>
-                                    <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none">
+                                    <span className="material-symbols-outlined absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none">
                                         search
                                     </span>
                                     <input
                                         type="text"
-                                        placeholder={searchOption.placeholder || "Search records..."}
+                                        placeholder={searchOption.placeholder ? t(searchOption.placeholder, { defaultValue: searchOption.placeholder }) : t("common.searchRecords")}
                                         value={searchOption.value}
                                         onChange={(e) => searchOption.onChange(e.target.value)}
-                                        className="w-full bg-[#060e20]/60 border border-white/[0.06] focus:border-[#4cd7f6]/40 focus:ring-2 focus:ring-[#4cd7f6]/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#dae2fd] placeholder-slate-500 focus:outline-none transition-all font-medium"
+                                        className="w-full bg-[#060e20]/60 border border-white/[0.06] focus:border-[#4cd7f6]/40 focus:ring-2 focus:ring-[#4cd7f6]/15 rounded-xl ps-10 pe-4 py-2.5 text-xs text-[#dae2fd] placeholder-slate-500 focus:outline-none transition-all font-medium"
                                     />
                                 </>
                             )}
@@ -550,15 +559,15 @@ export function GenericTable<T>({
                                         <span className="material-symbols-outlined text-[16px]">
                                             {sortOption.currentSortOrder === 'asc' ? 'sort_by_alpha' : 'swap_vert'}
                                         </span>
-                                        <span className="text-slate-400 font-normal">Sort:</span>
-                                        <span>{currentSortObj?.label || "Default"}</span>
+                                        <span className="text-slate-400 font-normal">{t("common.sort")}:</span>
+                                        <span>{currentSortObj ? t(currentSortObj.label, { defaultValue: currentSortObj.label }) : t("common.default")}</span>
                                         <span className="material-symbols-outlined text-[15px] text-slate-400">keyboard_arrow_down</span>
                                     </button>
 
                                     {isSortOpen && (
-                                        <div className="absolute right-0 mt-2 w-56 rounded-xl bg-[#131b2e]/95 border border-white/10 shadow-[0_24px_60px_rgba(6,14,32,0.85)] backdrop-blur-2xl p-2.5 z-30">
+                                        <div className="absolute end-0 mt-2 w-56 rounded-xl bg-[#131b2e]/95 border border-white/10 shadow-[0_24px_60px_rgba(6,14,32,0.85)] backdrop-blur-2xl p-2.5 z-30">
                                             <div className="text-[10px] font-bold tracking-widest text-slate-400 uppercase mb-2 px-2">
-                                                Sort By
+                                                {t("common.sortBy")}
                                             </div>
                                             <div className="space-y-0.5">
                                                 {sortOption.options.map((opt, index) => {
@@ -568,12 +577,12 @@ export function GenericTable<T>({
                                                             key={index}
                                                             type="button"
                                                             onClick={() => handleSelectSort(opt)}
-                                                            className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-between cursor-pointer ${isSelected
+                                                            className={`w-full text-start px-3 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-between cursor-pointer ${isSelected
                                                                 ? 'bg-[#4cd7f6]/15 text-[#4cd7f6]'
                                                                 : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                                                                 }`}
                                                         >
-                                                            <span>{opt.label}</span>
+                                                            <span>{t(opt.label, { defaultValue: opt.label })}</span>
                                                             {isSelected && (
                                                                 <span className="material-symbols-outlined text-sm">check</span>
                                                             )}
@@ -602,7 +611,7 @@ export function GenericTable<T>({
                                             }`}
                                     >
                                         <span className="material-symbols-outlined text-[16px]">filter_list</span>
-                                        <span>Filters</span>
+                                        <span>{t("common.filters")}</span>
                                         {activeFiltersCount > 0 && (
                                             <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-purple-500 text-[10px] font-bold text-white">
                                                 {activeFiltersCount}
@@ -611,8 +620,8 @@ export function GenericTable<T>({
                                     </button>
 
                                     {isFilterOpen && (
-                                        <div className="absolute right-0 mt-2 w-[23rem] rounded-2xl bg-[#131b2e]/95 border border-white/10 shadow-[0_24px_60px_rgba(6,14,32,0.9)] backdrop-blur-2xl p-4 z-30 space-y-4">
-                                            <div className="max-h-[24rem] overflow-y-auto pr-1 custom-scrollbar space-y-4">
+                                        <div className="absolute end-0 mt-2 w-[23rem] rounded-2xl bg-[#131b2e]/95 border border-white/10 shadow-[0_24px_60px_rgba(6,14,32,0.9)] backdrop-blur-2xl p-4 z-30 space-y-4">
+                                            <div className="max-h-[24rem] overflow-y-auto pe-1 custom-scrollbar space-y-4">
                                                 {filterOptions.fields.map((field) => {
                                                     const localQuery = (filterSearchTerms[field.id] || '').toLowerCase();
                                                     const filteredOpts = (field.options || []).filter((opt) =>
@@ -625,7 +634,7 @@ export function GenericTable<T>({
                                                     return (
                                                         <div key={field.id} className="space-y-1.5">
                                                             <label className="text-[10px] font-bold tracking-widest text-slate-400 uppercase px-1 block">
-                                                                {field.label}
+                                                                {t(field.label, { defaultValue: field.label })}
                                                             </label>
 
                                                             {field.type === 'radio' && field.options && (
@@ -646,7 +655,7 @@ export function GenericTable<T>({
                                                                                 {isSelected && (
                                                                                     <span className="w-1.5 h-1.5 rounded-full bg-[#ddb7ff]" />
                                                                                 )}
-                                                                                <span>{opt.label}</span>
+                                                                                <span>{t(opt.label, { defaultValue: opt.label })}</span>
                                                                             </button>
                                                                         );
                                                                     })}
@@ -657,7 +666,7 @@ export function GenericTable<T>({
                                                                 <div className="space-y-1.5">
                                                                     {field.searchable && (
                                                                         <div className="relative">
-                                                                            <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none">
+                                                                            <span className="material-symbols-outlined absolute start-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm pointer-events-none">
                                                                                 search
                                                                             </span>
                                                                             <input
@@ -668,8 +677,8 @@ export function GenericTable<T>({
                                                                                     setFilterSearchTerms((prev) => ({ ...prev, [field.id]: val }));
                                                                                     field.onSearch?.(val);
                                                                                 }}
-                                                                                placeholder={`Search ${field.label.toLowerCase()}...`}
-                                                                                className="w-full bg-[#060e20]/70 border border-white/[0.08] focus:border-[#4cd7f6]/40 rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#dae2fd] placeholder-slate-500 focus:outline-none"
+                                                                                placeholder={t("common.search")}
+                                                                                className="w-full bg-[#060e20]/70 border border-white/[0.08] focus:border-[#4cd7f6]/40 rounded-lg ps-8 pe-3 py-1.5 text-xs text-[#dae2fd] placeholder-slate-500 focus:outline-none"
                                                                             />
                                                                         </div>
                                                                     )}
@@ -677,10 +686,10 @@ export function GenericTable<T>({
                                                                         {field.isLoading ? (
                                                                             <div className="px-3 py-2 text-xs text-slate-400 flex items-center gap-2">
                                                                                 <span className="material-symbols-outlined text-sm animate-spin">sync</span>
-                                                                                Loading...
+                                                                                {t("common.loading")}
                                                                             </div>
                                                                         ) : filteredOpts.length === 0 ? (
-                                                                            <div className="px-3 py-2 text-xs text-slate-500">No matches</div>
+                                                                            <div className="px-3 py-2 text-xs text-slate-500">{t("common.noResults")}</div>
                                                                         ) : (
                                                                             filteredOpts.map((opt) => {
                                                                                 const currentVal = tempFilterValues[field.id] ?? 'all';
@@ -690,12 +699,12 @@ export function GenericTable<T>({
                                                                                         key={String(opt.value)}
                                                                                         type="button"
                                                                                         onClick={() => handleFieldChange(field.id, opt.value)}
-                                                                                        className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center justify-between cursor-pointer ${isSelected
+                                                                                        className={`w-full text-start px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center justify-between cursor-pointer ${isSelected
                                                                                             ? 'bg-[#4cd7f6]/15 text-[#4cd7f6]'
                                                                                             : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                                                                                             }`}
                                                                                     >
-                                                                                        <span className="truncate">{opt.label}</span>
+                                                                                        <span className="truncate">{t(opt.label, { defaultValue: opt.label })}</span>
                                                                                         {isSelected && (
                                                                                             <span className="material-symbols-outlined text-sm text-[#4cd7f6]">check</span>
                                                                                         )}
@@ -726,14 +735,14 @@ export function GenericTable<T>({
                                                     onClick={handleResetFilters}
                                                     className="flex-1 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-rose-300 bg-white/[0.04] border border-white/[0.06] hover:border-rose-500/25 transition-all cursor-pointer"
                                                 >
-                                                    Reset
+                                                    {t("common.reset")}
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={handleApplyFilters}
                                                     className="flex-1 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider text-[#003640] bg-[#4cd7f6] hover:bg-[#7ae2fa] shadow-[0_0_20px_rgba(76,215,246,0.25)] transition-all cursor-pointer"
                                                 >
-                                                    Apply
+                                                    {t("common.apply")}
                                                 </button>
                                             </div>
                                         </div>
@@ -757,32 +766,33 @@ export function GenericTable<T>({
                                             }`}
                                     >
                                         <span className="material-symbols-outlined text-[16px]">view_column</span>
-                                        <span>Columns</span>
+                                        <span>{t("common.columns")}</span>
                                         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/[0.06] text-slate-300">
                                             {visibleColumns.length}/{columns.length}
                                         </span>
                                     </button>
 
                                     {isColumnsOpen && (
-                                        <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#131b2e]/95 border border-white/10 shadow-[0_24px_60px_rgba(6,14,32,0.9)] backdrop-blur-2xl p-3.5 z-30 space-y-2.5">
+                                        <div className="absolute end-0 mt-2 w-64 rounded-2xl bg-[#131b2e]/95 border border-white/10 shadow-[0_24px_60px_rgba(6,14,32,0.9)] backdrop-blur-2xl p-3.5 z-30 space-y-2.5">
                                             <div className="flex items-center justify-between px-1">
                                                 <span className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">
-                                                    Visible Columns
+                                                    {t("common.visibleColumns")}
                                                 </span>
                                                 <button
                                                     type="button"
                                                     onClick={handleResetColumns}
                                                     className="text-[11px] font-semibold text-[#4cd7f6] hover:text-cyan-200 transition-colors cursor-pointer"
                                                 >
-                                                    Reset to Default
+                                                    {t("common.resetToDefault")}
                                                 </button>
                                             </div>
                                             <div className="max-h-64 overflow-y-auto custom-scrollbar space-y-1">
                                                 {columns.map((col) => {
                                                     const isVisible = col.locked || visibleColMap[col.key] !== false;
-                                                    const colLabel =
+                                                    const rawColLabel =
                                                         col.label ||
                                                         (typeof col.header === 'string' ? col.header : col.key);
+                                                    const colLabel = t(rawColLabel, { defaultValue: rawColLabel });
                                                     return (
                                                         <button
                                                             key={col.key}
@@ -814,7 +824,7 @@ export function GenericTable<T>({
                                                             {col.locked && (
                                                                 <span
                                                                     className="material-symbols-outlined text-[14px] text-slate-500"
-                                                                    title="Required column"
+                                                                    title={t("common.requiredColumn")}
                                                                 >
                                                                     lock
                                                                 </span>
@@ -834,14 +844,14 @@ export function GenericTable<T>({
                     {activeFiltersCount > 0 && (
                         <div className="flex flex-wrap items-center gap-2 px-1">
                             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                Active:
+                                {t("common.activeFilters")}
                             </span>
                             {activeFilterEntries.map(([fieldId, val]) => {
                                 const { fieldLabel, valueLabel } = getFilterDisplayLabel(fieldId, val);
                                 return (
                                     <span
                                         key={fieldId}
-                                        className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-[11px] font-semibold bg-[#4cd7f6]/10 text-[#4cd7f6] border border-[#4cd7f6]/25"
+                                        className="inline-flex items-center gap-1.5 ps-2.5 pe-1.5 py-1 rounded-full text-[11px] font-semibold bg-[#4cd7f6]/10 text-[#4cd7f6] border border-[#4cd7f6]/25"
                                     >
                                         <span className="text-slate-400 font-normal">{fieldLabel}:</span>
                                         <span>{valueLabel}</span>
@@ -859,9 +869,9 @@ export function GenericTable<T>({
                             <button
                                 type="button"
                                 onClick={handleResetFilters}
-                                className="text-[11px] font-semibold text-slate-400 hover:text-rose-300 ml-1 transition-colors cursor-pointer"
+                                className="text-[11px] font-semibold text-slate-400 hover:text-rose-300 ms-1 transition-colors cursor-pointer"
                             >
-                                Clear all
+                                {t("common.clearAll")}
                             </button>
                         </div>
                     )}
@@ -892,7 +902,7 @@ export function GenericTable<T>({
                                             className={`px-5 py-3.5 whitespace-nowrap ${isSortable ? 'cursor-pointer select-none group/th hover:text-[#dae2fd]' : ''} ${getAlignmentClass(col.align)} ${col.className || ''}`}
                                         >
                                             <div className={`flex items-center gap-1.5 ${getAlignmentJustify(col.align)}`}>
-                                                <span>{col.header}</span>
+                                                <span>{typeof col.header === 'string' ? t(col.header, { defaultValue: col.header }) : col.header}</span>
                                                 {isSortable && (
                                                     <span className={`material-symbols-outlined text-[15px] transition-all ${isActive ? 'text-[#4cd7f6] font-bold' : 'text-slate-600 group-hover/th:text-slate-300'}`}>
                                                         {isActive ? (currentSortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more'}
@@ -964,7 +974,7 @@ export function GenericTable<T>({
                                                 className="flex justify-between items-center gap-4 py-1.5 border-b border-white/[0.04] last:border-b-0"
                                             >
                                                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                                    {col.header}
+                                                    {typeof col.header === 'string' ? t(col.header, { defaultValue: col.header }) : col.header}
                                                 </div>
                                                 <div className={`text-xs text-[#dae2fd] ${col.className || ''}`}>
                                                     {isEditing && (col.editable || col.editRender) ? (
@@ -975,7 +985,7 @@ export function GenericTable<T>({
                                                                 type="text"
                                                                 value={(editValues as any)?.[col.key] || ''}
                                                                 onChange={(e) => setEditValues(prev => ({ ...prev, [col.key]: e.target.value } as any))}
-                                                                className="bg-[#060e20]/70 border border-white/10 rounded px-2 py-1 text-xs text-white text-right max-w-[150px] w-full"
+                                                                className="bg-[#060e20]/70 border border-white/10 rounded px-2 py-1 text-xs text-white text-end max-w-[150px] w-full"
                                                             />
                                                         )
                                                     ) : (

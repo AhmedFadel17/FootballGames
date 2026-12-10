@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+﻿import React, { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { PlayerSeasonStat } from "@/types";
 
 interface PlayerStatsTableProps {
@@ -6,6 +7,7 @@ interface PlayerStatsTableProps {
 }
 
 export default function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
+    const { t } = useTranslation();
     // Track expanded groups using a composite key: "seasonId_teamId"
     const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
@@ -39,8 +41,8 @@ export default function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
         stats.forEach((st) => {
             const seasonId = st.season_id ?? st.season?.id ?? 0;
             const teamId = st.team_id ?? st.team?.id ?? 0;
-            const seasonName = st.season?.name || `Season #${seasonId}`;
-            const teamName = st.team?.name || "N/A";
+            const seasonName = st.season?.name || t("admin.seasons.seasonFallback", { id: seasonId });
+            const teamName = st.team?.name || t("common.na");
 
             // Composite key so mid-season transfers get separate rows
             const groupKey = `${seasonId}_${teamId}`;
@@ -93,12 +95,12 @@ export default function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
         });
 
         return groups;
-    }, [stats]);
+    }, [stats, t]);
 
     if (!stats || stats.length === 0) {
         return (
             <div className="glass-card rounded-2xl p-12 text-center border border-white/5 text-white/40">
-                No season stats recorded for this player yet.
+                {t("admin.players.details.noSeasonStats")}
             </div>
         );
     }
@@ -106,18 +108,18 @@ export default function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
     return (
         <div className="glass-card rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
             <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
+                <table className="w-full text-start border-collapse text-sm">
                     <thead>
                         <tr className="bg-white/5 text-[11px] font-black uppercase tracking-wider text-white/40 border-b border-white/10">
-                            <th className="py-4 px-6">Season</th>
-                            <th className="py-4 px-6">Team</th>
-                            <th className="py-4 px-6">Competition</th>
-                            <th className="py-4 px-3 text-center">Apps</th>
-                            <th className="py-4 px-3 text-center text-emerald-400">Goals</th>
-                            <th className="py-4 px-3 text-center text-accent-cyan">Assists</th>
-                            <th className="py-4 px-3 text-center text-amber-300">YC</th>
-                            <th className="py-4 px-3 text-center text-rose-400">RC</th>
-                            <th className="py-4 px-3 text-center">Mins</th>
+                            <th className="py-4 px-6">{t("admin.columns.season")}</th>
+                            <th className="py-4 px-6">{t("admin.columns.team")}</th>
+                            <th className="py-4 px-6">{t("admin.columns.competition")}</th>
+                            <th className="py-4 px-3 text-center">{t("admin.players.details.appsShort")}</th>
+                            <th className="py-4 px-3 text-center text-emerald-400">{t("admin.players.details.goals")}</th>
+                            <th className="py-4 px-3 text-center text-accent-cyan">{t("admin.players.details.assists")}</th>
+                            <th className="py-4 px-3 text-center text-amber-300">{t("admin.players.details.ycShort")}</th>
+                            <th className="py-4 px-3 text-center text-rose-400">{t("admin.players.details.rcShort")}</th>
+                            <th className="py-4 px-3 text-center">{t("admin.players.details.minsShort")}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
@@ -136,7 +138,7 @@ export default function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
                                         <td className="py-4 px-6 text-white flex items-center gap-2">
                                             {hasDetails ? (
                                                 <span
-                                                    className={`material-symbols-outlined text-sm text-accent-cyan transition-transform duration-200 ${isExpanded ? "rotate-90" : ""
+                                                    className={`material-symbols-outlined text-sm text-accent-cyan transition-transform duration-200 ${isExpanded ? "rotate-90" : "rtl:rotate-180"
                                                         }`}
                                                 >
                                                     chevron_right
@@ -151,8 +153,8 @@ export default function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
                                         </td>
                                         <td className="py-4 px-6 text-white/60 text-xs italic">
                                             {group.detailItems.length > 0
-                                                ? `${group.detailItems.length} Competitions`
-                                                : group.summaryItem?.competition?.name || "All Competitions"}
+                                                ? t("admin.players.details.competitionsCount", { count: group.detailItems.length })
+                                                : group.summaryItem?.competition?.name || t("admin.players.details.allCompetitions")}
                                         </td>
                                         <td className="py-4 px-3 text-center text-white">{group.totals.appearances}</td>
                                         <td className="py-4 px-3 text-center font-bold text-emerald-400">{group.totals.goals}</td>
@@ -166,11 +168,11 @@ export default function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
                                     {isExpanded &&
                                         group.detailItems.map((st) => (
                                             <tr key={st.id} className="bg-black/20 hover:bg-white/5 transition-colors text-xs border-t border-white/5">
-                                                <td className="py-3 px-6 pl-12 text-white/40">↳</td>
+                                                <td className="py-3 px-6 ps-12 text-white/40"><span className="inline-block rtl:-scale-x-100">↳</span></td>
                                                 <td className="py-3 px-6 text-white/50 text-[11px]">
                                                     {st.team?.name || group.teamName}
                                                 </td>
-                                                <td className="py-3 px-6 text-white/90 font-medium">{st.competition?.name || "N/A"}</td>
+                                                <td className="py-3 px-6 text-white/90 font-medium">{st.competition?.name || t("common.na")}</td>
                                                 <td className="py-3 px-3 text-center text-white/70">{st.appearances ?? 0}</td>
                                                 <td className="py-3 px-3 text-center font-medium text-emerald-400/90">{st.goals ?? 0}</td>
                                                 <td className="py-3 px-3 text-center font-medium text-accent-cyan/90">{st.assists ?? 0}</td>

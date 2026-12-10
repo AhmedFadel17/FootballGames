@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CompetitionSeason } from '@/types';
 
 interface TeamHonorsTabProps {
@@ -6,6 +7,8 @@ interface TeamHonorsTabProps {
 }
 
 export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
+    const { t } = useTranslation();
+
     // Group titles won by competition
     const groupedHonors = useMemo(() => {
         const map = new Map<string, {
@@ -16,10 +19,10 @@ export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
         }>();
 
         honors.forEach((item) => {
-            const compName = item.competition?.name || 'Unknown Competition';
+            const compName = item.competition?.name || t('admin.teams.details.unknownCompetition');
             const seasonLabel = item.season
                 ? `${item.season.start_year}${item.season.end_year ? '/' + String(item.season.end_year).slice(-2) : ''}`
-                : `Season #${item.season_id}`;
+                : t('admin.seasons.seasonFallback', { id: item.season_id });
 
             if (!map.has(compName)) {
                 map.set(compName, {
@@ -36,7 +39,7 @@ export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
         });
 
         return Array.from(map.values()).sort((a, b) => b.count - a.count);
-    }, [honors]);
+    }, [honors, t]);
 
     return (
         <div className="space-y-6">
@@ -44,10 +47,12 @@ export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
                 <div>
                     <h3 className="text-xl font-headline font-bold text-white flex items-center gap-2">
                         <span className="material-symbols-outlined text-amber-400">emoji_events</span>
-                        Trophy Cabinet & Honors
+                        {t('admin.teams.details.trophyCabinetTitle')}
                     </h3>
                     <p className="text-xs text-white/50 mt-1">
-                        Total of {honors.length} major title{honors.length === 1 ? '' : 's'} won across official competitions.
+                        {honors.length === 1
+                            ? t('admin.teams.details.trophyCabinetDescOne', { count: honors.length })
+                            : t('admin.teams.details.trophyCabinetDescOther', { count: honors.length })}
                     </p>
                 </div>
             </div>
@@ -60,7 +65,7 @@ export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
                             className="glass-card rounded-2xl p-6 border border-amber-500/20 hover:border-amber-400/40 bg-gradient-to-br from-amber-500/5 via-white/5 to-transparent transition-all duration-300 relative overflow-hidden group space-y-4"
                         >
                             {/* Ambient Glow */}
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 blur-3xl pointer-events-none group-hover:bg-amber-400/20 transition-colors" />
+                            <div className="absolute top-0 end-0 w-32 h-32 bg-amber-400/10 blur-3xl pointer-events-none group-hover:bg-amber-400/20 transition-colors" />
 
                             <div className="flex items-center justify-between gap-4 relative z-10">
                                 <div className="flex items-center gap-3">
@@ -83,12 +88,14 @@ export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
                                             {group.competitionName}
                                         </h4>
                                         <span className="text-xs font-medium text-white/50">
-                                            {group.count} Title{group.count === 1 ? '' : 's'}
+                                            {group.count === 1
+                                                ? t('admin.teams.details.titleCountOne', { count: group.count })
+                                                : t('admin.teams.details.titleCountOther', { count: group.count })}
                                         </span>
                                     </div>
                                 </div>
 
-                                <div className="text-right shrink-0">
+                                <div className="text-end shrink-0">
                                     <span className="text-2xl font-black text-amber-400 bg-amber-400/10 px-3 py-1 rounded-xl border border-amber-400/20">
                                         ×{group.count}
                                     </span>
@@ -98,7 +105,7 @@ export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
                             {/* Winning Seasons Badges */}
                             <div className="pt-3 border-t border-white/10 relative z-10">
                                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400/80 block mb-2">
-                                    Winning Seasons
+                                    {t('admin.teams.details.winningSeasons')}
                                 </span>
                                 <div className="flex flex-wrap gap-1.5">
                                     {group.seasons.map((season, sIdx) => (
@@ -117,7 +124,7 @@ export default function TeamHonorsTab({ honors }: TeamHonorsTabProps) {
             ) : (
                 <div className="glass-card rounded-2xl p-12 text-center border border-white/5 space-y-3 text-white/40">
                     <span className="material-symbols-outlined text-4xl text-amber-400/30">emoji_events</span>
-                    <p className="text-sm">No official honors or title wins recorded for this team yet.</p>
+                    <p className="text-sm">{t('admin.teams.details.noHonors')}</p>
                 </div>
             )}
         </div>

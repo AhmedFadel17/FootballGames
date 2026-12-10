@@ -1,0 +1,15 @@
+﻿{
+    "networkError":  "No internet connection. Please check your network.",
+    "timeoutError":  "Connection timed out. Please try again.",
+    "unauthorized":  "Authentication required. Please login again.",
+    "forbidden":  "You do not have permission to perform this action.",
+    "notFound":  "The requested resource was not found.",
+    "validationError":  "Please check the entered information.",
+    "rateLimit":  "Too many requests. Please slow down and try again later.",
+    "serverError":  "Internal server error. Please try again later.",
+    "serviceUnavailable":  "Service is temporarily unavailable. Please try again soon.",
+    "unexpected":  "An unexpected error occurred. Please try again.",
+    "roomNotFound":  "Game room was not found.",
+    "roomFull":  "This game room is already full.",
+    "gameAlreadyStarted":  "This game has already started."
+}

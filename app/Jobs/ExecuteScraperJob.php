@@ -93,14 +93,16 @@ class ExecuteScraperJob implements ShouldQueue
 
         Log::info('Executing scraper CLI: ' . implode(' ', $cmd));
 
+        $stderrFile = tempnam(sys_get_temp_dir(), 'scraper_err_');
         $descriptorSpec = [
             0 => ['pipe', 'r'],
             1 => ['pipe', 'w'],
-            2 => ['pipe', 'w'],
+            2 => ['file', $stderrFile, 'w'],
         ];
 
         $process = proc_open($cmd, $descriptorSpec, $pipes, $projectPath);
         if (!is_resource($process)) {
+            @unlink($stderrFile);
             $jobRecord->update([
                 'status' => 'failed',
                 'stage' => 'failed',
@@ -143,6 +145,7 @@ class ExecuteScraperJob implements ShouldQueue
                                 'progress' => (int) $eventData['progress'],
                                 'stage' => $eventData['stage'] ?? $jobRecord->stage,
                                 'records_scraped' => $recordsScraped,
+                                'log_output' => $logOutput,
                             ]);
 
                             $this->safeBroadcast(
@@ -158,11 +161,11 @@ class ExecuteScraperJob implements ShouldQueue
             }
         }
 
-        $stderr = stream_get_contents($pipes[2]) ?: '';
         fclose($pipes[1]);
-        fclose($pipes[2]);
 
         $exitCode = proc_close($process);
+        $stderr = file_exists($stderrFile) ? (file_get_contents($stderrFile) ?: '') : '';
+        @unlink($stderrFile);
 
         // Refresh from DB to respect any external cancellation during execution
         $jobRecord->refresh();
@@ -219,6 +222,24 @@ class ExecuteScraperJob implements ShouldQueue
 
             $this->safeBroadcast($jobRecord->job_uuid, 100, 'failed', "Process failed: {$stderr}");
         }
+    }
+
+    public function failed(\Throwable $exception): void
+    {
+        $jobRecord = ScrapingJob::find($this->jobId);
+        if (!$jobRecord || in_array($jobRecord->status, ['completed', 'cancelled'], true)) {
+            return;
+        }
+
+        $message = $exception->getMessage() ?: 'Scraper job failed unexpectedly.';
+        $jobRecord->update([
+            'status' => 'failed',
+            'stage' => 'failed',
+            'process_pid' => null,
+            'error_message' => $message,
+        ]);
+
+        $this->safeBroadcast($jobRecord->job_uuid, 100, 'failed', $message);
     }
 
     protected function safeBroadcast(string $jobUuid, int $progress, string $stage, string $message, ?array $payload = null): void

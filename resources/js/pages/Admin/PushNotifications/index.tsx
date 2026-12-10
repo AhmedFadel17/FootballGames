@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import axios from "axios";
 import { FaBell, FaAndroid, FaApple, FaGlobe, FaPaperPlane, FaSearch, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
 
@@ -29,6 +30,7 @@ interface DeviceSummary {
 }
 
 export default function AdminPushNotificationsPage() {
+  const { t } = useTranslation();
   const [summary, setSummary] = useState<DeviceSummary>({
     total_devices: 0,
     active_devices: 0,
@@ -95,14 +97,14 @@ export default function AdminPushNotificationsPage() {
       const res = await axios.post("/api/v1/notifications/send", payload);
       setFeedback({
         success: true,
-        message: res.data?.message || "Notification sent successfully!",
+        message: res.data?.message || t("admin.pushNotifications.composer.sentSuccess"),
       });
       setTitle("");
       setBody("");
     } catch (err: any) {
       setFeedback({
         success: false,
-        message: err.response?.data?.message || err.message || "Failed to dispatch notification.",
+        message: err.response?.data?.message || err.message || t("admin.pushNotifications.composer.sendFailed"),
       });
     } finally {
       setSending(false);
@@ -112,11 +114,11 @@ export default function AdminPushNotificationsPage() {
   const getPlatformIcon = (type: string) => {
     switch (type) {
       case "android":
-        return <FaAndroid className="text-green-500 inline mr-1" />;
+        return <FaAndroid className="text-green-500 inline me-1" />;
       case "ios":
-        return <FaApple className="text-gray-300 inline mr-1" />;
+        return <FaApple className="text-gray-300 inline me-1" />;
       default:
-        return <FaGlobe className="text-blue-400 inline mr-1" />;
+        return <FaGlobe className="text-blue-400 inline me-1" />;
     }
   };
 
@@ -126,10 +128,10 @@ export default function AdminPushNotificationsPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <FaBell className="text-amber-400" /> Push Notifications & FCM Devices
+            <FaBell className="text-amber-400" /> {t("admin.pushNotifications.title")}
           </h1>
           <p className="text-gray-400 text-sm mt-1">
-            Monitor registered mobile/web devices and broadcast Firebase Cloud Messaging notifications.
+            {t("admin.pushNotifications.subtitle")}
           </p>
         </div>
       </div>
@@ -137,28 +139,32 @@ export default function AdminPushNotificationsPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <div className="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4">
-          <div className="text-xs font-semibold text-gray-400 uppercase">Total Registered</div>
+          <div className="text-xs font-semibold text-gray-400 uppercase">
+            {t("admin.pushNotifications.kpi.totalRegistered")}
+          </div>
           <div className="text-2xl font-bold text-white mt-1">{summary.total_devices}</div>
         </div>
         <div className="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4">
-          <div className="text-xs font-semibold text-emerald-400 uppercase">Active Devices</div>
+          <div className="text-xs font-semibold text-emerald-400 uppercase">
+            {t("admin.pushNotifications.kpi.activeDevices")}
+          </div>
           <div className="text-2xl font-bold text-emerald-400 mt-1">{summary.active_devices}</div>
         </div>
         <div className="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4">
           <div className="text-xs font-semibold text-green-400 uppercase flex items-center gap-1">
-            <FaAndroid /> Android
+            <FaAndroid /> {t("admin.pushNotifications.kpi.android")}
           </div>
           <div className="text-2xl font-bold text-white mt-1">{summary.android_count}</div>
         </div>
         <div className="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4">
           <div className="text-xs font-semibold text-slate-300 uppercase flex items-center gap-1">
-            <FaApple /> iOS
+            <FaApple /> {t("admin.pushNotifications.kpi.ios")}
           </div>
           <div className="text-2xl font-bold text-white mt-1">{summary.ios_count}</div>
         </div>
         <div className="bg-slate-800/80 border border-slate-700/60 rounded-xl p-4">
           <div className="text-xs font-semibold text-blue-400 uppercase flex items-center gap-1">
-            <FaGlobe /> Web
+            <FaGlobe /> {t("admin.pushNotifications.kpi.web")}
           </div>
           <div className="text-2xl font-bold text-white mt-1">{summary.web_count}</div>
         </div>
@@ -167,7 +173,7 @@ export default function AdminPushNotificationsPage() {
       {/* Dispatch Notification Form */}
       <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-6 shadow-lg">
         <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-          <FaPaperPlane className="text-indigo-400" /> Send Push Notification
+          <FaPaperPlane className="text-indigo-400" /> {t("admin.pushNotifications.composer.title")}
         </h2>
 
         {feedback && (
@@ -186,25 +192,30 @@ export default function AdminPushNotificationsPage() {
         <form onSubmit={handleSendNotification} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">Target</label>
+              <label className="block text-xs font-medium text-gray-300 mb-1">
+                {t("admin.pushNotifications.composer.target")}
+              </label>
               <select
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500"
                 value={targetType}
                 onChange={(e) => setTargetType(e.target.value as any)}
               >
-                <option value="broadcast">Broadcast to All Active Devices</option>
-                <option value="topic">Topic Subscriber Group</option>
-                <option value="user">Specific User ID</option>
+                <option value="broadcast">{t("admin.pushNotifications.composer.targetBroadcast")}</option>
+                <option value="topic">{t("admin.pushNotifications.composer.targetTopic")}</option>
+                <option value="user">{t("admin.pushNotifications.composer.targetUser")}</option>
               </select>
             </div>
 
             {targetType === "topic" && (
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Topic Name</label>
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  {t("admin.pushNotifications.composer.topicName")}
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g. all_players, daily_rewards"
-                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  dir="ltr"
+                  placeholder={t("admin.pushNotifications.composer.topicPlaceholder")}
+                  className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm font-mono focus:outline-none focus:border-indigo-500"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                 />
@@ -213,10 +224,13 @@ export default function AdminPushNotificationsPage() {
 
             {targetType === "user" && (
               <div>
-                <label className="block text-xs font-medium text-gray-300 mb-1">Target User ID</label>
+                <label className="block text-xs font-medium text-gray-300 mb-1">
+                  {t("admin.pushNotifications.composer.targetUserId")}
+                </label>
                 <input
                   type="number"
-                  placeholder="User ID"
+                  dir="ltr"
+                  placeholder={t("admin.pushNotifications.composer.userIdPlaceholder")}
                   className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
@@ -227,10 +241,12 @@ export default function AdminPushNotificationsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">Notification Title</label>
+              <label className="block text-xs font-medium text-gray-300 mb-1">
+                {t("admin.pushNotifications.composer.notificationTitle")}
+              </label>
               <input
                 type="text"
-                placeholder="e.g. ⚽ Daily Bingo Reward is Ready!"
+                placeholder={t("admin.pushNotifications.composer.titlePlaceholder")}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -238,10 +254,12 @@ export default function AdminPushNotificationsPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-300 mb-1">Notification Message</label>
+              <label className="block text-xs font-medium text-gray-300 mb-1">
+                {t("admin.pushNotifications.composer.notificationMessage")}
+              </label>
               <input
                 type="text"
-                placeholder="e.g. Claim your daily stamina pack and challenge top clubs today."
+                placeholder={t("admin.pushNotifications.composer.messagePlaceholder")}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-indigo-500"
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
@@ -256,7 +274,10 @@ export default function AdminPushNotificationsPage() {
               disabled={sending}
               className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2 rounded-lg text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
             >
-              <FaPaperPlane /> {sending ? "Sending..." : "Dispatch Push Notification"}
+              <FaPaperPlane />{" "}
+              {sending
+                ? t("admin.pushNotifications.composer.sending")
+                : t("admin.pushNotifications.composer.dispatch")}
             </button>
           </div>
         </form>
@@ -265,14 +286,16 @@ export default function AdminPushNotificationsPage() {
       {/* Registered Devices List */}
       <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl overflow-hidden shadow-lg">
         <div className="p-4 border-b border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-white">Registered User Devices</h2>
+          <h2 className="text-base font-semibold text-white">
+            {t("admin.pushNotifications.devices.title")}
+          </h2>
           <div className="flex items-center gap-3">
             <div className="relative">
-              <FaSearch className="absolute left-3 top-3 text-gray-400 text-xs" />
+              <FaSearch className="absolute start-3 top-3 text-gray-400 text-xs" />
               <input
                 type="text"
-                placeholder="Search user or device..."
-                className="bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
+                placeholder={t("admin.pushNotifications.devices.searchPlaceholder")}
+                className="bg-slate-900 border border-slate-700 rounded-lg ps-8 pe-3 py-1.5 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-indigo-500"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchDevices()}
@@ -283,45 +306,48 @@ export default function AdminPushNotificationsPage() {
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
             >
-              <option value="">All Platforms</option>
-              <option value="android">Android</option>
-              <option value="ios">iOS</option>
-              <option value="web">Web</option>
+              <option value="">{t("admin.pushNotifications.devices.allPlatforms")}</option>
+              <option value="android">{t("admin.appVersions.platforms.android")}</option>
+              <option value="ios">{t("admin.appVersions.platforms.ios")}</option>
+              <option value="web">{t("admin.appVersions.platforms.web")}</option>
             </select>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-gray-300">
+          <table className="w-full text-start text-xs text-gray-300">
             <thead className="bg-slate-900/60 uppercase font-semibold text-gray-400 border-b border-slate-700/60">
               <tr>
-                <th className="px-4 py-3">Platform</th>
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Device Name</th>
-                <th className="px-4 py-3">App Version</th>
-                <th className="px-4 py-3">Token</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Last Active</th>
+                <th className="px-4 py-3">{t("admin.pushNotifications.devices.colPlatform")}</th>
+                <th className="px-4 py-3">{t("admin.pushNotifications.devices.colUser")}</th>
+                <th className="px-4 py-3">{t("admin.pushNotifications.devices.colDeviceName")}</th>
+                <th className="px-4 py-3">{t("admin.pushNotifications.devices.colAppVersion")}</th>
+                <th className="px-4 py-3">{t("admin.pushNotifications.devices.colToken")}</th>
+                <th className="px-4 py-3">{t("admin.pushNotifications.devices.colStatus")}</th>
+                <th className="px-4 py-3">{t("admin.pushNotifications.devices.colLastActive")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-700/40">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
-                    Loading registered devices...
+                    {t("admin.pushNotifications.devices.loading")}
                   </td>
                 </tr>
               ) : devices.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
-                    No registered user devices found.
+                    {t("admin.pushNotifications.devices.empty")}
                   </td>
                 </tr>
               ) : (
                 devices.map((device) => (
                   <tr key={device.id} className="hover:bg-slate-700/30 transition-colors">
                     <td className="px-4 py-3 capitalize font-medium flex items-center">
-                      {getPlatformIcon(device.device_type)} {device.device_type}
+                      {getPlatformIcon(device.device_type)}{" "}
+                      {t(`admin.appVersions.platforms.${device.device_type}`, {
+                        defaultValue: device.device_type,
+                      })}
                     </td>
                     <td className="px-4 py-3">
                       {device.user ? (
@@ -329,30 +355,40 @@ export default function AdminPushNotificationsPage() {
                           <div className="font-semibold text-white">
                             {device.user.first_name} {device.user.last_name}
                           </div>
-                          <div className="text-[11px] text-gray-400">@{device.user.username}</div>
+                          <div dir="ltr" className="text-[11px] text-gray-400 inline-block">
+                            @{device.user.username}
+                          </div>
                         </div>
                       ) : (
-                        <span className="text-gray-500">User #{device.user_id}</span>
+                        <span className="text-gray-500">
+                          {t("admin.pushNotifications.devices.userFallback", { id: device.user_id })}
+                        </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-300">{device.device_name || "Unknown"}</td>
-                    <td className="px-4 py-3 text-gray-400">{device.app_version || "1.0.0"}</td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-gray-400">
+                    <td className="px-4 py-3 text-gray-300">
+                      {device.device_name || t("common.unknown")}
+                    </td>
+                    <td dir="ltr" className="px-4 py-3 text-gray-400 font-mono">
+                      {device.app_version || "1.0.0"}
+                    </td>
+                    <td dir="ltr" className="px-4 py-3 font-mono text-[11px] text-gray-400">
                       {device.fcm_token ? `${device.fcm_token.slice(0, 16)}...` : "—"}
                     </td>
                     <td className="px-4 py-3">
                       {device.is_active ? (
                         <span className="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded text-[10px] font-semibold">
-                          Active
+                          {t("common.active")}
                         </span>
                       ) : (
                         <span className="bg-gray-700/50 text-gray-400 px-2 py-0.5 rounded text-[10px] font-semibold">
-                          Inactive
+                          {t("common.inactive")}
                         </span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-gray-400">
-                      {device.last_used_at ? new Date(device.last_used_at).toLocaleString() : "Never"}
+                      {device.last_used_at
+                        ? new Date(device.last_used_at).toLocaleString()
+                        : t("admin.pushNotifications.devices.never")}
                     </td>
                   </tr>
                 ))
@@ -364,4 +400,3 @@ export default function AdminPushNotificationsPage() {
     </div>
   );
 }
-

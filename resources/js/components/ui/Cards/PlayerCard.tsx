@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Player } from "@/types";
 
 interface PlayerCardProps {
@@ -13,6 +14,7 @@ export default function PlayerCard({
     onDelete,
     onViewDetails,
 }: PlayerCardProps) {
+    const { t } = useTranslation();
     const {
         id,
         name,
@@ -24,9 +26,8 @@ export default function PlayerCard({
         country,
     } = player;
 
-    // Helper to format market value (e.g., 85000000 -> €85M)
     const formatMarketValue = (value?: number) => {
-        if (!value) return "N/A";
+        if (!value) return t("common.na");
         if (value >= 1_000_000) {
             return `€${(value / 1_000_000).toFixed(1)}M`;
         }
@@ -38,13 +39,10 @@ export default function PlayerCard({
 
     return (
         <div className="glass-card rounded-2xl overflow-hidden group border border-white/10 hover:border-accent-cyan/40 transition-all duration-300 flex flex-col justify-between relative bg-dashboard-bg/50 backdrop-blur-md">
-
-            {/* Header / Backdrop Image */}
             <div
                 onClick={() => onViewDetails && onViewDetails(id)}
                 className={`relative h-36 overflow-hidden bg-white/5 ${onViewDetails ? 'cursor-pointer group-hover:opacity-90' : ''} transition-opacity`}
             >
-                {/* Background Image Overlay */}
                 {img_src ? (
                     <img
                         src={img_src}
@@ -59,8 +57,7 @@ export default function PlayerCard({
 
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e17] via-[#0b0e17]/50 to-transparent"></div>
 
-                {/* Badges Top Right: Position & Rating */}
-                <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                <div className="absolute top-3 end-3 flex items-center gap-1.5">
                     {rating && (
                         <div className="px-2 py-0.5 rounded-md bg-amber-500/20 backdrop-blur-md border border-amber-500/30 text-[10px] font-black tracking-wider text-amber-400 flex items-center gap-1">
                             <span className="material-symbols-outlined text-[12px]">star</span>
@@ -74,9 +71,7 @@ export default function PlayerCard({
                     )}
                 </div>
 
-                {/* Player Info Overlay */}
-                <div className="absolute bottom-3 left-4 right-4 flex items-center gap-3">
-                    {/* Player Portrait Container */}
+                <div className="absolute bottom-3 start-4 end-4 flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md p-0.5 shrink-0 border border-white/10 flex items-center justify-center shadow-lg overflow-hidden">
                         {img_src ? (
                             <img src={img_src} alt={name} className="w-full h-full object-cover object-top rounded-lg" />
@@ -98,29 +93,25 @@ export default function PlayerCard({
                 </div>
             </div>
 
-            {/* Player Details & Stats Section */}
             <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                 <div className="grid grid-cols-2 gap-2">
-
-                    {/* Market Value Stat */}
                     <div className="bg-white/5 rounded-xl p-2.5 border border-white/5 flex flex-col justify-center">
                         <div className="flex items-center justify-between text-[10px] uppercase font-bold text-emerald-400/80 tracking-wider mb-1">
-                            <span>Market Value</span>
+                            <span>{t('common.marketValue')}</span>
                             <span className="material-symbols-outlined text-xs text-emerald-400">payments</span>
                         </div>
-                        <div className="text-xs font-bold text-white truncate">
+                        <div className="text-xs font-bold text-white truncate" dir="ltr">
                             {formatMarketValue(market_value)}
                         </div>
                     </div>
 
-                    {/* Popularity Stat */}
                     <div className="bg-white/5 rounded-xl p-2.5 border border-white/5 flex flex-col justify-center">
                         <div className="flex items-center justify-between text-[10px] uppercase font-bold text-white/40 tracking-wider mb-1">
-                            <span>Popularity</span>
+                            <span>{t('common.popularity')}</span>
                             <span className="material-symbols-outlined text-xs text-accent-cyan">trending_up</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="text-xs font-bold text-white">
+                            <div className="text-xs font-bold text-white" dir="ltr">
                                 {popularity ?? 0}<span className="text-[10px] text-white/40">/100</span>
                             </div>
                             <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -131,13 +122,9 @@ export default function PlayerCard({
                             </div>
                         </div>
                     </div>
-
                 </div>
 
-                {/* Card Action Buttons */}
                 <div className="flex items-center gap-2 pt-2 border-t border-white/5">
-
-                    {/* Optional View Details Button */}
                     {onViewDetails && (
                         <button
                             type="button"
@@ -145,26 +132,24 @@ export default function PlayerCard({
                             className="flex-1 py-2 px-3 rounded-xl bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/20 text-accent-cyan text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                         >
                             <span className="material-symbols-outlined text-sm">visibility</span>
-                            Details
+                            {t('common.details')}
                         </button>
                     )}
 
-                    {/* Edit Player */}
                     <button
                         type="button"
                         onClick={() => onEdit(player)}
-                        title="Edit Player"
+                        title={t('common.edit')}
                         className={`${onViewDetails ? '' : 'flex-1'} py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5`}
                     >
                         <span className="material-symbols-outlined text-sm">edit</span>
-                        {!onViewDetails && <span>Edit</span>}
+                        {!onViewDetails && <span>{t('common.edit')}</span>}
                     </button>
 
-                    {/* Delete Player */}
                     <button
                         type="button"
                         onClick={() => onDelete(id)}
-                        title="Delete Player"
+                        title={t('common.delete')}
                         className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-medium transition-all"
                     >
                         <span className="material-symbols-outlined text-sm">delete</span>

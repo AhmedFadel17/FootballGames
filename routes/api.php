@@ -191,6 +191,13 @@ Route::middleware(['auth:sanctum', 'ability:access'])->prefix('v1')->group(funct
             Route::get('jobs', [AdminScraperController::class, 'listJobs']);
             Route::get('jobs/{uuid}', [AdminScraperController::class, 'getJobStatus']);
             Route::post('jobs/{uuid}/cancel', [AdminScraperController::class, 'cancel']);
+            Route::post('jobs/{uuid}/pause', [AdminScraperController::class, 'pause']);
+            Route::post('jobs/{uuid}/resume', [AdminScraperController::class, 'resume']);
+            Route::post('jobs/{uuid}/retry', [AdminScraperController::class, 'retry']);
+            Route::get('jobs/{uuid}/errors', [AdminScraperController::class, 'listErrors']);
+            Route::post('jobs/{uuid}/errors/retry', [AdminScraperController::class, 'retryErrors']);
+            Route::post('jobs/{uuid}/errors/dismiss', [AdminScraperController::class, 'dismissErrors']);
+            Route::get('jobs/{uuid}/errors/download', [AdminScraperController::class, 'downloadErrors']);
             Route::post('sync', [AdminScraperController::class, 'syncToDatabase']);
         });
 

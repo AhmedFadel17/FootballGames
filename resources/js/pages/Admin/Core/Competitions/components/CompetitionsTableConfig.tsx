@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
 import HealthScoreBadge from "@/components/ui/Badges/HealthScoreBadge";
 import CoverageMetricCell from "@/components/ui/Tables/CoverageMetricCell";
@@ -5,18 +6,22 @@ import { Competition, CompetitionType } from "@/types";
 import { Link } from "react-router-dom";
 
 const formatCompetitionType = (type?: CompetitionType) => {
-    if (type == null || !CompetitionType[type]) return "Unknown";
-    return String(CompetitionType[type])
-        .replace(/_/g, " ")
-        .toLowerCase()
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    if (type == null) return i18n.t("common.unknown");
+    const key = typeof type === "number" ? CompetitionType[type] : String(type);
+    if (!key) return i18n.t("common.unknown");
+    return i18n.t(`admin.modals.competitionTypes.${key}`, {
+        defaultValue: String(key)
+            .replace(/_/g, " ")
+            .toLowerCase()
+            .replace(/\b\w/g, (c) => c.toUpperCase()),
+    });
 };
 
 export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     {
         key: "name",
-        header: "Competition",
-        label: "Competition",
+        header: i18n.t("admin.columns.competition"),
+        label: i18n.t("admin.columns.competition"),
         align: "left",
         sortable: true,
         locked: true,
@@ -51,7 +56,7 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
                             />
                         )}
                         <span className="truncate">
-                            {comp.country?.name || "International"}
+                            {comp.country?.name || i18n.t("common.international")}
                         </span>
                         {comp.abbr && (
                             <>
@@ -68,8 +73,8 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     },
     {
         key: "type",
-        header: "Type & Tier",
-        label: "Type & Tier",
+        header: i18n.t("admin.columns.typeTier"),
+        label: i18n.t("admin.columns.typeTier"),
         align: "left",
         sortable: true,
         render: (comp) => (
@@ -81,15 +86,15 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
                     {formatCompetitionType(comp.type)}
                 </span>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#222a3d] text-[#4cd7f6] border border-[#4cd7f6]/20">
-                    Tier {comp.tier ?? "-"}
+                    {i18n.t("admin.columns.tierValue", { tier: comp.tier ?? "-" })}
                 </span>
             </div>
         ),
     },
     {
         key: "coverage",
-        header: "Coverage",
-        label: "Coverage",
+        header: i18n.t("admin.columns.coverage"),
+        label: i18n.t("admin.columns.coverage"),
         align: "left",
         render: (comp) => {
             const seasons = comp.seasons_count ?? 0;
@@ -102,12 +107,15 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
                     items={[
                         {
                             icon: "calendar_month",
-                            label: seasons > 0 ? `${seasons} yrs${range}` : "No seasons scraped",
+                            label:
+                                seasons > 0
+                                    ? i18n.t("admin.competitions.yrsCoverage", { count: seasons, range })
+                                    : i18n.t("admin.competitions.noSeasonsScraped"),
                             accent: seasons > 0 ? "cyan" : "muted",
                         },
                         {
                             icon: "shield",
-                            label: `${comp.teams_count ?? 0} teams`,
+                            label: i18n.t("admin.competitions.teamsCount", { count: comp.teams_count ?? 0 }),
                             accent: (comp.teams_count ?? 0) > 0 ? "purple" : "muted",
                         },
                     ]}
@@ -117,8 +125,8 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     },
     {
         key: "health",
-        header: "Health",
-        label: "Health",
+        header: i18n.t("admin.columns.health"),
+        label: i18n.t("admin.columns.health"),
         align: "left",
         render: (comp) => (
             <HealthScoreBadge
@@ -130,8 +138,8 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     },
     {
         key: "popularity",
-        header: "Popularity",
-        label: "Popularity",
+        header: i18n.t("admin.columns.popularity"),
+        label: i18n.t("admin.columns.popularity"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -141,8 +149,8 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     },
     {
         key: "founded_year",
-        header: "Founded",
-        label: "Founded Year",
+        header: i18n.t("admin.columns.founded"),
+        label: i18n.t("admin.columns.foundedYear"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -152,8 +160,8 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     },
     {
         key: "slug",
-        header: "Slug",
-        label: "Slug",
+        header: i18n.t("admin.columns.slug"),
+        label: i18n.t("admin.columns.slug"),
         align: "left",
         sortable: true,
         defaultHidden: true,
@@ -163,8 +171,8 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     },
     {
         key: "api_id",
-        header: "API ID",
-        label: "API ID",
+        header: i18n.t("admin.columns.apiId"),
+        label: i18n.t("admin.columns.apiId"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -174,8 +182,8 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
     },
     {
         key: "is_active",
-        header: "Status",
-        label: "Active Status",
+        header: i18n.t("admin.columns.status"),
+        label: i18n.t("admin.columns.activeStatus"),
         align: "left",
         sortable: true,
         defaultHidden: true,
@@ -192,7 +200,7 @@ export const getCompetitionTableColumns = (): TableColumn<Competition>[] => [
                         comp.is_active ? "bg-[#4cd7f6]" : "bg-slate-500"
                     }`}
                 />
-                {comp.is_active ? "Active" : "Inactive"}
+                {comp.is_active ? i18n.t("common.active") : i18n.t("common.inactive")}
             </span>
         ),
     },
@@ -205,25 +213,25 @@ export const getCompetitionTableActions = (handlers: {
     onDelete: (competition: Competition) => void;
 }): TableAction<Competition>[] => [
     {
-        label: "Scrape / Update",
+        label: i18n.t("admin.actions.scrapeUpdate"),
         icon: "sync",
         variant: "accent",
         onClick: handlers.onScrape,
     },
     {
-        label: "Edit",
+        label: i18n.t("admin.actions.edit"),
         icon: "edit",
         variant: "primary",
         onClick: handlers.onEdit,
     },
     {
-        label: "View Details",
+        label: i18n.t("admin.actions.viewDetails"),
         icon: "visibility",
         variant: "secondary",
         onClick: handlers.onView,
     },
     {
-        label: "Delete",
+        label: i18n.t("admin.actions.delete"),
         icon: "delete",
         variant: "danger",
         onClick: handlers.onDelete,

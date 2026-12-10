@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 interface SearchInputProps {
     value: string;
@@ -17,7 +17,7 @@ const SearchInput: React.FC<SearchInputProps> = ({ value, onChange, placeholder 
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
             />
-            <div className="px-4 py-3 bg-white/5 text-white/60 border-l border-white/5">
+            <div className="px-4 py-3 bg-white/5 text-white/60 border-s border-white/5">
                 <span className="material-symbols-outlined text-lg text-white/40">search</span>
             </div>
         </div>

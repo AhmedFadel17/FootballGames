@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import Input from "@/components/form/input/InputField";
 import { FaSearch } from "react-icons/fa";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -11,6 +12,7 @@ interface GuessThePlayerSearchProps {
   assignmentId: number;
 }
 export default function GuessThePlayerSearch({ assignmentId }: GuessThePlayerSearchProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
 
   const [query, setQuery] = useState("");
@@ -58,7 +60,7 @@ export default function GuessThePlayerSearch({ assignmentId }: GuessThePlayerSea
           },
         }).unwrap(),
         {
-          loading: "Submitting...",
+          loading: t("games.guessPlayer.submitting"),
         }
       )
       .then((answer) => {
@@ -74,10 +76,10 @@ export default function GuessThePlayerSearch({ assignmentId }: GuessThePlayerSea
           type="search"
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
-          placeholder={`Search for player...`}
-          className="pr-10"
+          placeholder={t("games.guessPlayer.searchPlaceholder")}
+          className="pe-10"
         />
-        <FaSearch className="absolute right-3 top-3 text-gray-400" />
+        <FaSearch className="absolute end-3 top-3 text-gray-400" />
 
         {results.length > 0 && (
           <ul className="absolute z-10 mt-1 w-full bg-white border rounded shadow max-h-60 overflow-y-auto">
@@ -95,7 +97,7 @@ export default function GuessThePlayerSearch({ assignmentId }: GuessThePlayerSea
 
         {loading && (
           <div className="absolute mt-1 bg-white p-2 rounded shadow text-sm">
-            Searching...
+            {t("games.guessPlayer.searching")}
           </div>
         )}
       </div>

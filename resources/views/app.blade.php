@@ -19,6 +19,22 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Doppio+One&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var lang = localStorage.getItem('app_language') || 'en';
+                var isRtl = lang.indexOf('ar') === 0;
+                document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+                document.documentElement.lang = lang;
+                if (isRtl) {
+                    document.documentElement.classList.add('rtl');
+                } else {
+                    document.documentElement.classList.remove('rtl');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <!-- Scripts -->
     @viteReactRefresh
     @vite(['resources/js/index.tsx'])

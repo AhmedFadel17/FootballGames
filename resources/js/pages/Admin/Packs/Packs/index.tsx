@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,6 +15,7 @@ import { FilterGroupConfig } from "@/components/ui/Grids/GenericDataGrid";
 import { getPackTableActions, getPackTableColumns } from "./components/PacksTableConfig";
 
 export default function PacksPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [searchTerm, setSearchTerm] = useState('');
@@ -52,7 +54,7 @@ export default function PacksPage() {
     });
 
     if (Object.keys(changedFields).length === 0) {
-      showToast.info('No Changes', 'No fields were modified.');
+      showToast.info(t('admin.packsAdmin.shared.noChangesTitle'), t('admin.packsAdmin.shared.noChangesMsg'));
       return;
     }
 
@@ -61,9 +63,9 @@ export default function PacksPage() {
         id: updatedPack.id,
         body: changedFields as any,
       }).unwrap();
-      showToast.success('Pack Updated', 'Pack profile has been updated successfully.');
+      showToast.success(t('admin.packsAdmin.toastUpdatedTitle'), t('admin.packsAdmin.toastUpdatedMsg'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.updateFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
       throw error;
     }
   };
@@ -72,9 +74,9 @@ export default function PacksPage() {
     if (!selectedId) return;
     try {
       await deletePack(selectedId).unwrap();
-      showToast.success('Pack Deleted', 'Pack has been removed successfully.');
+      showToast.success(t('admin.packsAdmin.toastDeletedTitle'), t('admin.packsAdmin.toastDeletedMsg'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.deleteFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
@@ -82,34 +84,34 @@ export default function PacksPage() {
 
   const filterFields: FilterGroupConfig[] = [];
 
-  if (isLoading) return <LoadingScreen message="Loading packs..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch packs" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.packsAdmin.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.packsAdmin.errorTitle')} message={t('admin.packsAdmin.shared.pleaseTryAgain')} />;
 
   const packsData = response?.data;
   const packs: Pack[] = packsData?.items || [];
 
   return (
     <>
-      <PageMeta title="Packs" description="Packs Admin Dashboard page" />
+      <PageMeta title={t('admin.packsAdmin.metaTitle')} description={t('admin.packsAdmin.metaDesc')} />
 
       <div className="max-w-full flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard' },
-            { label: 'Packs' }
+            { label: t('common.home'), path: '/dashboard' },
+            { label: t('admin.packsAdmin.breadcrumb') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Packs"
-              titlePrefix="Packs"
-              gradientText=" Management"
-              description="Manage and track all packs, pricing, limitations, and drop contents."
+              chipText={t('admin.packsAdmin.chip')}
+              titlePrefix={t('admin.packsAdmin.titlePrefix')}
+              gradientText={t('admin.packsAdmin.gradientText')}
+              description={t('admin.packsAdmin.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Pack"
-                subtitle="Tap to add new pack"
+                title={t('admin.packsAdmin.addBtnTitle')}
+                subtitle={t('admin.packsAdmin.addBtnSubtitle')}
                 iconName="inventory_2"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -128,7 +130,7 @@ export default function PacksPage() {
             }
           )}
           searchOption={{
-            placeholder: "Search by name...",
+            placeholder: t('admin.packsAdmin.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -161,9 +163,9 @@ export default function PacksPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Pack"
-          description="Are you sure you want to remove this pack? Existing user inventories will not be affected."
-          confirmText="Delete"
+          title={t('admin.packsAdmin.deleteTitle')}
+          description={t('admin.packsAdmin.deleteDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

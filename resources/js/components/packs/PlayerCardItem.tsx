@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { motion } from 'framer-motion';
 import { CardRarity, PlayerCard, PlayerSubPosition, UserPlayerCard } from '@/types';
 import { Container } from 'lucide-react';
@@ -225,7 +225,7 @@ export const PlayerCardItem: React.FC<PlayerCardItemProps> = ({
 
                     {/* Quantity Badge */}
                     {showQuantity && (quantity ?? 1) > 1 && (
-                        <div className="absolute top-2 right-2 z-40 bg-amber-400 text-black font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow border border-white">
+                        <div className="absolute top-2 end-2 z-40 bg-amber-400 text-black font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow border border-white">
                             x{quantity}
                         </div>
                     )}

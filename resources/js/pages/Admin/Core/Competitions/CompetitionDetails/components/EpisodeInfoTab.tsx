@@ -1,4 +1,5 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Episode } from "@/types/models/storyEngine";
 import { useUpdateEpisodeMutation } from '@/store/apis/storyEngine/episodes.api';
@@ -8,6 +9,7 @@ interface EpisodeInfoTabProps {
 }
 
 export default function EpisodeInfoTab({ episode }: EpisodeInfoTabProps) {
+    const { t } = useTranslation();
     const [isEditing, setIsEditing] = useState(false);
     const [updateEpisode, { isLoading: isUpdating }] = useUpdateEpisodeMutation();
 
@@ -37,10 +39,10 @@ export default function EpisodeInfoTab({ episode }: EpisodeInfoTabProps) {
                 }
             }).unwrap();
 
-            toast.success('Episode details updated successfully');
+            toast.success(t('admin.competitions.episode.updatedToast'));
             setIsEditing(false);
         } catch (error) {
-            toast.error('Failed to update episode details');
+            toast.error(t('admin.competitions.episode.updateFailedToast'));
             console.error('Update error:', error);
         }
     };
@@ -48,12 +50,16 @@ export default function EpisodeInfoTab({ episode }: EpisodeInfoTabProps) {
     return (
         <div className="glass-card rounded-[3rem] p-10 border border-white/5 space-y-8 relative overflow-hidden">
             {/* Background Glow */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-accent-cyan/5 blur-[100px] pointer-events-none"></div>
+            <div className="absolute top-0 end-0 w-64 h-64 bg-accent-cyan/5 blur-[100px] pointer-events-none"></div>
 
             <div className="flex justify-between items-center relative z-10 border-b border-white/5 pb-6">
                 <div>
-                    <h3 className="text-3xl font-headline font-bold text-white tracking-tight">Episode Details</h3>
-                    <p className="text-white/40 text-sm mt-1">Manage episode metadata and story parameters.</p>
+                    <h3 className="text-3xl font-headline font-bold text-white tracking-tight">
+                        {t('admin.competitions.episode.detailsTitle')}
+                    </h3>
+                    <p className="text-white/40 text-sm mt-1">
+                        {t('admin.competitions.episode.detailsDesc')}
+                    </p>
                 </div>
 
                 <button
@@ -67,7 +73,7 @@ export default function EpisodeInfoTab({ episode }: EpisodeInfoTabProps) {
                     <span className={`material-symbols-outlined text-sm ${isUpdating ? 'animate-spin' : ''}`}>
                         {isUpdating ? 'sync' : (isEditing ? 'save' : 'edit')}
                     </span>
-                    {isUpdating ? 'Saving...' : (isEditing ? 'Save Changes' : 'Edit Details')}
+                    {isUpdating ? t('common.saving') : (isEditing ? t('common.saveChanges') : t('admin.competitions.episode.editDetails'))}
                 </button>
             </div>
 
@@ -75,7 +81,9 @@ export default function EpisodeInfoTab({ episode }: EpisodeInfoTabProps) {
                 <div className="grid grid-cols-4 gap-6">
                     {/* Episode Number */}
                     <div className="space-y-2 col-span-1">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 pl-2">No.</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 ps-2">
+                            {t('admin.competitions.episode.numberShort')}
+                        </label>
                         {isEditing ? (
                             <input
                                 type="number"
@@ -93,7 +101,9 @@ export default function EpisodeInfoTab({ episode }: EpisodeInfoTabProps) {
 
                     {/* Title */}
                     <div className="space-y-2 col-span-3">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 pl-2">Episode Title</label>
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 ps-2">
+                            {t('admin.competitions.episode.episodeTitle')}
+                        </label>
                         {isEditing ? (
                             <input
                                 type="text"
@@ -112,7 +122,9 @@ export default function EpisodeInfoTab({ episode }: EpisodeInfoTabProps) {
 
                 {/* Plot Summary */}
                 <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 pl-2">Plot Summary</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/40 ps-2">
+                        {t('admin.competitions.episode.plotSummary')}
+                    </label>
                     {isEditing ? (
                         <textarea
                             name="plotSummary"

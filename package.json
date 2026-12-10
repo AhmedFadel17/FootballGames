@@ -3,8 +3,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "concurrently -k -c \"#38bdf8,#818cf8,#34d399,#f472b6\" \"php artisan serve\" \"vite\" \"php artisan queue:listen --tries=1\" \"php artisan reverb:start\" --names=\"API,VITE,QUEUE,WS\"",
-        "dev:all": "concurrently -k -c \"#38bdf8,#818cf8,#34d399,#f472b6\" \"php artisan serve\" \"vite\" \"php artisan queue:listen --tries=1\" \"php artisan reverb:start\" --names=\"API,VITE,QUEUE,WS\"",
+        "dev": "concurrently -k -c \"#38bdf8,#818cf8,#34d399,#f472b6\" \"php artisan serve\" \"vite\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan reverb:start\" --names=\"API,VITE,QUEUE,WS\"",
+        "dev:all": "concurrently -k -c \"#38bdf8,#818cf8,#34d399,#f472b6\" \"php artisan serve\" \"vite\" \"php artisan queue:listen --tries=1 --timeout=0\" \"php artisan reverb:start\" --names=\"API,VITE,QUEUE,WS\"",
         "dev:vite": "vite",
         "dev:server": "php artisan serve",
         "vite": "vite",

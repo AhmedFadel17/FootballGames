@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import DashboardNavbar from './Navbar'
@@ -13,7 +13,7 @@ export default function DashboardLayout() {
     return (
         <div className="flex min-h-screen pb-20 overflow-x-hidden bg-dashboard-bg text-white font-body selection:bg-accent-purple/30">
             <Sidebar isCollapsed={isSidebarCollapsed} isAdmin={isAdmin} />
-            <div className={`flex-1 flex flex-col min-h-screen min-w-0 overflow-x-hidden transition-all duration-300 ${isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'} ml-0`}>
+            <div className={`flex-1 flex flex-col min-h-screen min-w-0 overflow-x-hidden transition-all duration-300 ${isSidebarCollapsed ? 'lg:ms-20' : 'lg:ms-72'} ms-0`}>
                 {/* Top Navbar */}
                 <DashboardNavbar
                     isSidebarCollapsed={isSidebarCollapsed}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import PageMeta from "@/components/common/PageMeta";
@@ -13,7 +14,7 @@ import {
 } from "@/store/apis";
 import { useGetDataHealthSummaryQuery } from "@/store/apis/admin/dataHealth.api";
 import { connectEcho } from "@/lib/echo";
-import { JobProgressCard } from "./components/JobProgressCard";
+import { JobInspectorDrawer } from "./components/JobInspectorDrawer";
 import { SyncDatabasePanel } from "./components/SyncDatabasePanel";
 import { JobHistoryTable } from "./components/JobHistoryTable";
 import {
@@ -35,6 +36,7 @@ const DEFAULT_FIELDS_BY_TARGET: Record<string, string[]> = {
 };
 
 export default function AdminScraperPage() {
+  const { t } = useTranslation();
   const authToken = useSelector((state: any) => state.auth?.token as string | null);
 
   const {
@@ -55,6 +57,7 @@ export default function AdminScraperPage() {
   const [runScraper, { isLoading: isLaunching }] = useRunScraperMutation();
 
   const [activeJob, setActiveJob] = useState<ScrapingJobItem | null>(null);
+  const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(false);
 
   // Form State
   const [mode, setMode] = useState<"specific" | "bulk" | "format">("specific");
@@ -156,7 +159,7 @@ export default function AdminScraperPage() {
   const availableTargets = useMemo(() => {
     const allTargets = config?.target_types || [];
     if (mode === "specific") {
-      return allTargets.filter((t) => t.value !== "all");
+      return allTargets.filter((item) => item.value !== "all");
     }
     return allTargets;
   }, [config?.target_types, mode]);
@@ -180,7 +183,7 @@ export default function AdminScraperPage() {
   const handleLaunch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (requiresSlug && !slug.trim()) {
-      showToast.error("Please provide a target slug for specific mode");
+      showToast.error(t("admin.scraper.launcher.slugRequiredError"));
       return;
     }
 
@@ -204,13 +207,14 @@ export default function AdminScraperPage() {
         auto_sync: autoSync,
       }).unwrap();
 
-      showToast.success(res.message || "Scraping task queued!");
+      showToast.success(res.message || t("admin.scraper.launcher.taskQueued"));
       if (res.job) {
         setActiveJob(res.job);
+        setIsInspectorOpen(true);
       }
       refetchJobs();
     } catch (err: any) {
-      showToast.error(err?.data?.message || "Failed to dispatch scraper task");
+      showToast.error(err?.data?.message || t("admin.scraper.launcher.dispatchFailed"));
     }
   };
 
@@ -230,22 +234,22 @@ export default function AdminScraperPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <PageMeta
-        title="Scraper & Data Health Hub | Admin"
-        description="Monitor global football data health and orchestrate BeSoccer scraping, formatting, and PostgreSQL sync jobs."
+        title={t("admin.scraper.metaTitle")}
+        description={t("admin.scraper.metaDesc")}
       />
       <Breadcrumbs
         items={[
-          { label: "Dashboard", path: "/dashboard/admin" },
-          { label: "Scraper & Data Health Hub" },
+          { label: t("common.dashboard"), path: "/dashboard/admin" },
+          { label: t("admin.scraper.breadcrumb") },
         ]}
       />
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <PageHeader
-          chipText="DATA PIPELINE & HEALTH"
-          titlePrefix="Scraper &"
-          gradientText="Data Health Hub"
-          description="Monitor global database completeness, inspect runtime status, and orchestrate bulk or targeted BeSoccer scrapes."
+          chipText={t("admin.scraper.chip")}
+          titlePrefix={t("admin.scraper.titlePrefix")}
+          gradientText={t("admin.scraper.gradientText")}
+          description={t("admin.scraper.description")}
         />
         <button
           type="button"
@@ -260,7 +264,7 @@ export default function AdminScraperPage() {
             size={12}
             className={isHealthLoading || isDataHealthLoading ? "animate-spin text-[#4cd7f6]" : "text-[#4cd7f6]"}
           />
-          <span>Refresh Metrics</span>
+          <span>{t("admin.scraper.refreshMetrics")}</span>
         </button>
       </div>
 
@@ -284,16 +288,21 @@ export default function AdminScraperPage() {
             <div>
               <div className="text-xs font-bold text-[#dae2fd]">
                 {isHealthLoading
-                  ? "Checking local FootballDB scraper runtime..."
+                  ? t("admin.scraper.runtime.checking")
                   : health?.ready
-                  ? "Scraper Runtime Ready"
-                  : "Scraper Runtime Configuration Issue Detected"}
+                  ? t("admin.scraper.runtime.ready")
+                  : t("admin.scraper.runtime.issue")}
               </div>
               {health && (
                 <div className="text-[11px] text-slate-300 mt-0.5">
-                  {health.checks.python.version || health.checks.python.binary} •{" "}
-                  {health.checks.registry.competitions_count ?? 0} competitions loaded • Queue:{" "}
-                  <span className="font-mono text-[#4cd7f6]">{health.checks.queue.connection}</span>
+                  <span dir="ltr">{health.checks.python.version || health.checks.python.binary}</span> •{" "}
+                  {t("admin.scraper.runtime.competitionsLoaded", {
+                    count: health.checks.registry.competitions_count ?? 0,
+                  })}{" "}
+                  • {t("admin.scraper.runtime.queueLabel")}{" "}
+                  <span dir="ltr" className="font-mono text-[#4cd7f6]">
+                    {health.checks.queue.connection}
+                  </span>
                 </div>
               )}
             </div>
@@ -304,12 +313,12 @@ export default function AdminScraperPage() {
             onClick={() => refetchHealth()}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#171f33] hover:bg-[#222a3d] text-slate-200 border border-white/[0.08] cursor-pointer"
           >
-            <FaSync size={10} /> Re-check Runtime
+            <FaSync size={10} /> {t("admin.scraper.runtime.recheck")}
           </button>
         </div>
 
         {failingChecks.length > 0 && (
-          <ul className="mt-3 pt-3 border-t border-rose-500/20 space-y-1 text-[11px] text-rose-300">
+          <ul dir="ltr" className="mt-3 pt-3 border-t border-rose-500/20 space-y-1 text-[11px] text-rose-300">
             {failingChecks.map(([key, check]) => (
               <li key={key}>
                 <span className="font-mono font-semibold uppercase">{key}:</span> {check.message}
@@ -324,17 +333,19 @@ export default function AdminScraperPage() {
         <div className="rounded-2xl bg-[#131b2e]/90 border border-white/[0.06] p-5 backdrop-blur-xl shadow-lg">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Overall Health
+              {t("admin.scraper.kpi.overallHealth")}
             </span>
             <span className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
               <span className="material-symbols-outlined text-[18px]">database</span>
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold font-mono text-[#dae2fd]">
+            <span dir="ltr" className="text-3xl font-extrabold font-mono text-[#dae2fd]">
               {dataHealthSummary?.overall_health_score ?? "--"}%
             </span>
-            <span className="text-[11px] font-semibold text-emerald-400">Completeness</span>
+            <span className="text-[11px] font-semibold text-emerald-400">
+              {t("admin.scraper.kpi.completeness")}
+            </span>
           </div>
           <div className="mt-3 w-full bg-[#060e20]/80 rounded-full h-2 overflow-hidden">
             <div
@@ -350,7 +361,7 @@ export default function AdminScraperPage() {
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-[#4cd7f6] transition">
-              Competitions
+              {t("admin.scraper.kpi.competitions")}
             </span>
             <span className="w-8 h-8 rounded-xl bg-cyan-500/15 text-[#4cd7f6] flex items-center justify-center">
               <span className="material-symbols-outlined text-[18px]">emoji_events</span>
@@ -361,11 +372,18 @@ export default function AdminScraperPage() {
               {dataHealthSummary?.competitions.total ?? 0}
             </span>
             <span className="text-[11px] text-slate-400">
-              ({dataHealthSummary?.competitions.with_standings ?? 0} with standings)
+              {t("admin.scraper.kpi.withStandings", {
+                count: dataHealthSummary?.competitions.with_standings ?? 0,
+              })}
             </span>
           </div>
-          <p className="mt-2.5 text-[11px] text-[#4cd7f6] font-medium">
-            {dataHealthSummary?.competitions.coverage_percent ?? 0}% table coverage →
+          <p className="mt-2.5 text-[11px] text-[#4cd7f6] font-medium flex items-center gap-1">
+            <span>
+              {t("admin.scraper.kpi.tableCoverage", {
+                percent: dataHealthSummary?.competitions.coverage_percent ?? 0,
+              })}
+            </span>
+            <span className="inline-block rtl:rotate-180">→</span>
           </p>
         </Link>
 
@@ -375,7 +393,7 @@ export default function AdminScraperPage() {
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-[#ddb7ff] transition">
-              Clubs & Teams
+              {t("admin.scraper.kpi.clubsAndTeams")}
             </span>
             <span className="w-8 h-8 rounded-xl bg-purple-500/15 text-[#ddb7ff] flex items-center justify-center">
               <span className="material-symbols-outlined text-[18px]">shield</span>
@@ -386,11 +404,18 @@ export default function AdminScraperPage() {
               {dataHealthSummary?.teams.total ?? 0}
             </span>
             <span className="text-[11px] text-slate-400">
-              ({dataHealthSummary?.teams.with_squads ?? 0} with squads)
+              {t("admin.scraper.kpi.withSquads", {
+                count: dataHealthSummary?.teams.with_squads ?? 0,
+              })}
             </span>
           </div>
-          <p className="mt-2.5 text-[11px] text-amber-400 font-medium">
-            {dataHealthSummary?.teams.stale_count ?? 0} clubs need refresh →
+          <p className="mt-2.5 text-[11px] text-amber-400 font-medium flex items-center gap-1">
+            <span>
+              {t("admin.scraper.kpi.clubsNeedRefresh", {
+                count: dataHealthSummary?.teams.stale_count ?? 0,
+              })}
+            </span>
+            <span className="inline-block rtl:rotate-180">→</span>
           </p>
         </Link>
 
@@ -400,7 +425,7 @@ export default function AdminScraperPage() {
         >
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-amber-300 transition">
-              Players
+              {t("admin.scraper.kpi.players")}
             </span>
             <span className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
               <span className="material-symbols-outlined text-[18px]">groups</span>
@@ -411,29 +436,37 @@ export default function AdminScraperPage() {
               {dataHealthSummary?.players.total ?? 0}
             </span>
             <span className="text-[11px] text-slate-400">
-              ({dataHealthSummary?.players.complete_bio ?? 0} complete bio)
+              {t("admin.scraper.kpi.completeBio", {
+                count: dataHealthSummary?.players.complete_bio ?? 0,
+              })}
             </span>
           </div>
-          <p className="mt-2.5 text-[11px] text-slate-400 font-medium">
-            {dataHealthSummary?.players.coverage_percent ?? 0}% bio coverage →
+          <p className="mt-2.5 text-[11px] text-slate-400 font-medium flex items-center gap-1">
+            <span>
+              {t("admin.scraper.kpi.bioCoverage", {
+                percent: dataHealthSummary?.players.coverage_percent ?? 0,
+              })}
+            </span>
+            <span className="inline-block rtl:rotate-180">→</span>
           </p>
         </Link>
       </div>
 
       {/* Active Job Real-Time Card */}
-      {activeJob && (
-        <JobProgressCard
-          job={activeJob}
-          onRefresh={() => refetchJobs()}
-          onJobUpdated={(updated) => setActiveJob(updated)}
-        />
-      )}
+      <JobInspectorDrawer
+        job={activeJob}
+        isOpen={isInspectorOpen && Boolean(activeJob)}
+        onClose={() => setIsInspectorOpen(false)}
+        onJobUpdated={(updated) => setActiveJob(updated)}
+      />
 
       {/* Launcher Section */}
       <div className="rounded-2xl bg-gradient-to-br from-slate-900/90 to-slate-800/80 border border-slate-700/60 p-6 backdrop-blur-xl shadow-xl">
         <div className="flex items-center gap-2 mb-6 pb-4 border-b border-slate-800">
           <FaRobot className="text-cyan-400 text-lg" />
-          <h3 className="text-lg font-bold text-white tracking-wide">Launch Scrape Job</h3>
+          <h3 className="text-lg font-bold text-white tracking-wide">
+            {t("admin.scraper.launcher.title")}
+          </h3>
         </div>
 
         <form onSubmit={handleLaunch} className="space-y-6">
@@ -448,7 +481,7 @@ export default function AdminScraperPage() {
                   : "bg-slate-800/80 hover:bg-slate-800 text-slate-400"
               }`}
             >
-              <FaSearch size={12} /> Specific Target
+              <FaSearch size={12} /> {t("admin.scraper.launcher.modeSpecific")}
             </button>
             <button
               type="button"
@@ -459,7 +492,7 @@ export default function AdminScraperPage() {
                   : "bg-slate-800/80 hover:bg-slate-800 text-slate-400"
               }`}
             >
-              <FaLayerGroup size={12} /> Bulk Competition
+              <FaLayerGroup size={12} /> {t("admin.scraper.launcher.modeBulk")}
             </button>
             <button
               type="button"
@@ -470,7 +503,7 @@ export default function AdminScraperPage() {
                   : "bg-slate-800/80 hover:bg-slate-800 text-slate-400"
               }`}
             >
-              <FaWrench size={12} /> Format Only
+              <FaWrench size={12} /> {t("admin.scraper.launcher.modeFormat")}
             </button>
           </div>
 
@@ -479,16 +512,16 @@ export default function AdminScraperPage() {
             {/* Target Type */}
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-2">
-                Entity Target Type
+                {t("admin.scraper.launcher.entityTargetType")}
               </label>
               <select
                 value={targetType}
                 onChange={(e) => setTargetType(e.target.value)}
                 className="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
               >
-                {availableTargets.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
+                {availableTargets.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {t(`admin.scraper.targets.${item.value}`, { defaultValue: item.label })}
                   </option>
                 ))}
               </select>
@@ -498,16 +531,17 @@ export default function AdminScraperPage() {
             {requiresSlug && (
               <div className="md:col-span-2">
                 <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  Target Slug / Identifier
+                  {t("admin.scraper.launcher.targetSlug")}
                 </label>
                 <input
                   type="text"
+                  dir="ltr"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder={
                     targetType === "player" || targetType === "transfers"
-                      ? "e.g. e-haaland-326208"
-                      : "e.g. manchester-city-fc"
+                      ? t("admin.scraper.launcher.slugPlaceholderPlayer")
+                      : t("admin.scraper.launcher.slugPlaceholderTeam")
                   }
                   className="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono"
                 />
@@ -518,14 +552,16 @@ export default function AdminScraperPage() {
             {showsCompetition && (
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  Competition
+                  {t("admin.scraper.launcher.competition")}
                 </label>
                 <select
                   value={competition}
                   onChange={(e) => setCompetition(e.target.value)}
                   className="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400"
                 >
-                  {mode === "bulk" && <option value="">All Registered Competitions</option>}
+                  {mode === "bulk" && (
+                    <option value="">{t("admin.scraper.launcher.allCompetitions")}</option>
+                  )}
                   {config?.competitions &&
                     Object.entries(config.competitions).map(([k, c]: [string, any]) => (
                       <option key={k} value={k}>
@@ -540,9 +576,11 @@ export default function AdminScraperPage() {
             {showsSeason && (
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-2">
-                  {mode === "bulk" ? "Season Range (Ending Year)" : "Season Ending Year"}
+                  {mode === "bulk"
+                    ? t("admin.scraper.launcher.seasonRange")
+                    : t("admin.scraper.launcher.seasonEndingYear")}
                 </label>
-                <div className="flex items-center gap-2">
+                <div dir="ltr" className="flex items-center gap-2">
                   <input
                     type="number"
                     min="2000"
@@ -574,7 +612,7 @@ export default function AdminScraperPage() {
             <div className="pt-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-300 mb-3">
                 <FaFilter className="text-cyan-400" />
-                <span>Selective Field Extraction</span>
+                <span>{t("admin.scraper.launcher.selectiveFields")}</span>
               </div>
               <div className="flex flex-wrap gap-2.5">
                 {getAvailableFields().map((f) => {
@@ -608,7 +646,7 @@ export default function AdminScraperPage() {
                   onChange={(e) => setAutoFormat(e.target.checked)}
                   className="rounded bg-slate-950 border-slate-700 text-cyan-500 focus:ring-0"
                 />
-                <span>Auto-trigger formatter pipeline upon completion</span>
+                <span>{t("admin.scraper.launcher.autoFormat")}</span>
               </label>
             )}
             <label className="flex items-center gap-2 cursor-pointer">
@@ -618,7 +656,7 @@ export default function AdminScraperPage() {
                 onChange={(e) => setAutoSync(e.target.checked)}
                 className="rounded bg-slate-950 border-slate-700 text-cyan-500 focus:ring-0"
               />
-              <span>Auto-sync formatted records to PostgreSQL database</span>
+              <span>{t("admin.scraper.launcher.autoSync")}</span>
             </label>
           </div>
 
@@ -629,8 +667,8 @@ export default function AdminScraperPage() {
               disabled={isLaunching || (health !== undefined && !health.ready)}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-600 hover:to-indigo-700 transition shadow-lg shadow-cyan-500/25 disabled:opacity-50 cursor-pointer"
             >
-              <FaPlay size={11} />
-              {isLaunching ? "Dispatching Job..." : "Execute Scraper Task"}
+              <FaPlay size={11} className="rtl:rotate-180" />
+              {isLaunching ? t("admin.scraper.launcher.dispatching") : t("admin.scraper.launcher.execute")}
             </button>
           </div>
         </form>
@@ -641,6 +679,7 @@ export default function AdminScraperPage() {
         latestSyncJob={latestSyncJob}
         onSyncStarted={(job) => {
           setActiveJob(job);
+          setIsInspectorOpen(true);
           refetchJobs();
         }}
       />
@@ -648,7 +687,10 @@ export default function AdminScraperPage() {
       {/* Execution History */}
       <JobHistoryTable
         jobs={jobsList}
-        onSelectJob={(j) => setActiveJob(j)}
+        onSelectJob={(j) => {
+          setActiveJob(j);
+          setIsInspectorOpen(true);
+        }}
         selectedJobUuid={activeJob?.job_uuid}
       />
     </div>

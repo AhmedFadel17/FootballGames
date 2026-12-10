@@ -69,7 +69,7 @@ export default function DashboardNavbar({
                     <button
                         onClick={handleMenuClick}
                         className="p-2 text-gray-700 dark:text-white/60 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all duration-300 flex items-center justify-center outline-none"
-                        aria-label="Toggle Sidebar"
+                        aria-label={t('common.toggleSidebar')}
                     >
                         <span className="material-symbols-outlined text-2xl">
                             {iconName}
@@ -88,7 +88,7 @@ export default function DashboardNavbar({
                 {/* Right Section: Game Stats + Theme + Lang + User Menu */}
                 <div className="flex items-center gap-3 md:gap-4">
                     {/* Game Stats Badges */}
-                    <div className="hidden sm:flex items-center gap-2 md:gap-3 border-r border-gray-200 dark:border-white/10 pr-3 md:pr-4">
+                    <div className="hidden sm:flex items-center gap-2 md:gap-3 border-e border-gray-200 dark:border-white/10 pe-3 md:pe-4">
 
                         {/* Stamina */}
                         <div className="bg-emerald-500/10 dark:bg-surface-container-high/60 border border-emerald-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 text-xs font-semibold">
@@ -103,7 +103,7 @@ export default function DashboardNavbar({
                             <span className="material-symbols-outlined text-[16px] text-purple-500">
                                 military_tech
                             </span>
-                            <span>Lvl {userProgress?.level ?? 1}</span>
+                            <span>{t('common.lvl')} {userProgress?.level ?? 1}</span>
                         </div>
 
                         {/* Coins */}
@@ -118,7 +118,7 @@ export default function DashboardNavbar({
                             <span className="material-symbols-outlined text-[16px] text-blue-500">
                                 auto_awesome
                             </span>
-                            <span>{userProgress?.xp?.toLocaleString() ?? 0} XP</span>
+                            <span>{userProgress?.xp?.toLocaleString() ?? 0} {t('common.xp')}</span>
                         </div>
 
                     </div>
@@ -152,7 +152,7 @@ export default function DashboardNavbar({
                             leaveFrom="transform opacity-100 scale-100 translate-y-0"
                             leaveTo="transform opacity-0 scale-95 -translate-y-2"
                         >
-                            <Menu.Items className="absolute right-0 w-64 p-2 font-medium text-sm origin-top-right glass-card rounded-lg overflow-hidden focus:outline-none z-50 ring-1 ring-white/10 bg-surface-container-low">
+                            <Menu.Items className="absolute end-0 w-64 p-2 font-medium text-sm origin-top-right glass-card rounded-lg overflow-hidden focus:outline-none z-50 ring-1 ring-white/10 bg-surface-container-low">
                                 <div className="p-3 border-b border-gray-200 dark:border-white/5">
                                     <div className="flex flex-col">
                                         <span className="text-base capitalize text-gray-900 dark:text-white truncate">
@@ -217,7 +217,7 @@ export default function DashboardNavbar({
                                                 className={`${active ? "bg-white/10 text-white" : "text-white/60"
                                                     } group flex  w-full items-center rounded px-3 py-2 text-xs transition-all duration-200 uppercase tracking-widest`}
                                             >
-                                                Privacy Policy
+                                                {t('nav.privacyPolicy')}
                                             </button>
                                         )}
                                     </Menu.Item>
@@ -228,7 +228,7 @@ export default function DashboardNavbar({
                                                 className={`${active ? "bg-white/10 text-white" : "text-white/60"
                                                     } group flex justify-between w-full items-center rounded px-3 py-2 text-xs transition-all duration-200 uppercase tracking-widest`}
                                             >
-                                                Terms of use
+                                                {t('nav.termsOfUse')}
                                             </button>
                                         )}
                                     </Menu.Item>
@@ -246,11 +246,12 @@ export default function DashboardNavbar({
                     {/* Navigation Links */}
                     <nav className="flex flex-col gap-2">
                         {routes.map((route) => {
+                            if ('group' in route) return null;
                             const isActive = pathname === route.path;
                             return (
                                 <Link
-                                    key={route.path}
-                                    to={route.path}
+                                    key={route.path || route.label}
+                                    to={route.path || '#'}
                                     onClick={() => setIsMobileMenuOpen(false)}
                                     className={`flex items-center gap-4 px-6 py-3 rounded-xl transition-all duration-300
                     ${isActive
@@ -260,7 +261,7 @@ export default function DashboardNavbar({
                                     <span className={`material-symbols-outlined text-2xl ${isActive ? 'text-accent-purple' : ''}`}>
                                         {route.icon}
                                     </span>
-                                    <span className="font-bold text-sm tracking-wide">{route.label}</span>
+                                    <span className="font-bold text-sm tracking-wide">{t(route.label, { defaultValue: route.label })}</span>
                                 </Link>
                             );
                         })}

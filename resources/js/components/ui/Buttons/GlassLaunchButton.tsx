@@ -1,4 +1,4 @@
-import { ButtonHTMLAttributes } from "react";
+﻿import { ButtonHTMLAttributes } from "react";
 
 export type GlassButtonVariant = "cyan" | "purple" | "emerald" | "amber" | "white";
 
@@ -82,11 +82,11 @@ export default function GlassLaunchButton({
         >
             <div className={`absolute inset-[1px] rounded-lg border ${theme.border} ${theme.shadow} transition-all duration-500 pointer-events-none`} />
 
-            <div className={`absolute -top-12 -left-12 w-32 h-32 ${theme.glowLeft} rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
-            <div className={`absolute -bottom-12 -right-12 w-32 h-32 ${theme.glowRight} rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
+            <div className={`absolute -top-12 -start-12 w-32 h-32 ${theme.glowLeft} rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
+            <div className={`absolute -bottom-12 -end-12 w-32 h-32 ${theme.glowRight} rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
 
             <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.01] to-white/[0.05] opacity-100 group-hover:opacity-50 transition-opacity pointer-events-none" />
-            <div className="absolute top-0 left-0 w-full h-[52%] bg-gradient-to-b from-white/[0.03] to-transparent transform -skew-y-6 origin-top-left pointer-events-none" />
+            <div className="absolute top-0 start-0 w-full h-[52%] bg-gradient-to-b from-white/[0.03] to-transparent transform -skew-y-6 origin-top-left pointer-events-none" />
 
             <div className="relative z-10 flex flex-col items-center justify-center">
 

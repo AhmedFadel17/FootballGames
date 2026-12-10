@@ -1,4 +1,5 @@
-import React from 'react';
+﻿import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { Pack } from '@/types';
 
@@ -19,6 +20,7 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
     onViewOdds,
     isOpening = false,
 }) => {
+    const { t } = useTranslation();
     const hasEnoughCoins = userCoins >= pack.price_coins;
     const meetsLevelReq = !pack.required_level || userLevel >= pack.required_level;
     const canOpen = hasEnoughCoins && meetsLevelReq && !isOpening;
@@ -35,7 +37,7 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
             <div className="relative w-full h-full  bg-zinc-900/90 backdrop-blur-xl p-5 md:p-6 flex flex-col justify-between overflow-hidden">
                 {/* Ambient glow in background matching event */}
                 <div
-                    className="absolute -top-16 -right-16 w-36 h-36  blur-3xl opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity"
+                    className="absolute -top-16 -end-16 w-36 h-36  blur-3xl opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity"
                     style={{ backgroundColor: themeColor }}
                 />
 
@@ -62,7 +64,7 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
                         }}
                     >
                         <div className="w-full h-full p-3 flex flex-col items-center justify-between  relative overflow-hidden text-center">
-                            <div className="absolute top-0 left-0 bg-black/70 w-full flex items-center justify-between p-0 m-0">
+                            <div className="absolute top-0 start-0 bg-black/70 w-full flex items-center justify-between p-0 m-0">
                                 {pack.event ? (
                                     <span
                                         className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5"
@@ -75,7 +77,7 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
                                     </span>
                                 ) : (
                                     <span className="text-[10px] font-bold uppercase text-white bg-white/5 px-2.5 py-1">
-                                        Base
+                                        {t('user.store.card.baseBadge')}
                                     </span>
                                 )}
                                 {(pack.required_level && pack.required_level > 1 && !meetsLevelReq) && (
@@ -85,32 +87,32 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
                                         <span className="material-symbols-outlined  text-[10px]">
                                             lock
                                         </span>
-                                        Lvl {pack.required_level}
+                                        {t('user.store.lvlShort', { level: pack.required_level })}
                                     </span>
                                 )}
                             </div>
 
 
-                            <div className="absolute bottom-0 left-0 bg-black/70 w-full flex items-center justify-around">
+                            <div className="absolute bottom-0 start-0 bg-black/70 w-full flex items-center justify-around">
                                 <div>
-                                    <p className='m-0'>Players</p>
+                                    <p className='m-0'>{t('user.store.card.playersLabel')}</p>
                                     <span className="material-symbols-outlined text-xs">
                                         group
                                     </span>
                                 </div>
                                 <div>
                                     <p className='m-0'>
-                                        price
+                                        {t('user.store.card.priceLabel')}
                                     </p>
                                     <p className='m-0 text-amber-400 flex items-center gap-1'>
                                         <img
-                                            src="/images/icons/coin.png" alt="Coins" className="w-4 h-4" />
+                                            src="/images/icons/coin.png" alt={t('user.store.coins')} className="w-4 h-4" />
 
                                         {pack.price_coins.toLocaleString()}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className='m-0'>Items</p>
+                                    <p className='m-0'>{t('user.store.card.itemsLabel')}</p>
                                     <p className='m-0'>{pack.cards_count}</p>
                                 </div>
                             </div>
@@ -128,7 +130,8 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
                         </h3>
                         <button
                             onClick={() => onViewOdds(pack)}
-                            className="text-left flex items-center justify-between text-xs text-amber-400 hover:text-amber-300 py-1 transition-colors font-mono"
+                            title={t('user.store.viewOdds')}
+                            className="text-start flex items-center justify-between text-xs text-amber-400 hover:text-amber-300 py-1 transition-colors font-mono"
                         >
                             <span className="material-symbols-outlined text-sm">visibility</span>
                         </button>
@@ -137,7 +140,7 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
 
 
                         <p className="text-xs text-white/60 line-clamp-2 mt-1 min-h-[32px]">
-                            {pack.description || 'Special card pack with high potential pulls.'}
+                            {pack.description || t('user.store.card.defaultDesc')}
                         </p>
                     </div>
 
@@ -165,18 +168,18 @@ export const PackCardItem: React.FC<PackCardItemProps> = ({
                                     <span className="material-symbols-outlined text-base animate-spin">
                                         progress_activity
                                     </span>
-                                    <span>OPENING...</span>
+                                    <span>{t('user.store.card.opening')}</span>
                                 </>
                             ) : !meetsLevelReq ? (
-                                <span>LEVEL {pack.required_level} LOCKED</span>
+                                <span>{t('user.store.card.levelLocked', { level: pack.required_level })}</span>
                             ) : !hasEnoughCoins ? (
-                                <span>INSUFFICIENT COINS</span>
+                                <span>{t('user.store.card.insufficientCoinsUpper')}</span>
                             ) : (
                                 <>
                                     <span className="material-symbols-outlined text-base">
                                         lock_open
                                     </span>
-                                    <span>OPEN PACK</span>
+                                    <span>{t('user.store.card.openPackUpper')}</span>
                                 </>
                             )}
                         </motion.button>

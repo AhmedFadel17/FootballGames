@@ -4,8 +4,10 @@ import SignUpForm from "./components/SignUpForm";
 import { useAppAuth } from "@/hooks/useAppAuth";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 export default function SignUp() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated, isAdmin } = useAppAuth();
 
@@ -18,8 +20,8 @@ export default function SignUp() {
   return (
     <>
       <PageMeta
-        title="SignUp"
-        description="This is the SignUp page for Football Games Dashboard"
+        title={t("auth.signUpMetaTitle")}
+        description={t("auth.signUpMetaDescription")}
       />
       <AuthLayout>
         <SignUpForm />

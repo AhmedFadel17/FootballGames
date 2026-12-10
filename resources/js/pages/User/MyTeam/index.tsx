@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
     useGetUserMyCardsQuery,
@@ -13,6 +14,7 @@ import { ClubCollectionBinder } from './components/ClubCollectionBinder';
 import { SquadLineup } from '@/types';
 
 export const MyTeamPage: React.FC = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
 
     // Queries
@@ -34,7 +36,9 @@ export const MyTeamPage: React.FC = () => {
     const initialLineup = lineupData?.data || null;
     const user = userData?.data;
 
-    const clubName = user?.favorite_team ? `${user.favorite_team} FC` : `${user?.username || 'Player'}'s XI`;
+    const clubName = user?.favorite_team
+        ? t('user.myTeam.clubNameTeam', { team: user.favorite_team })
+        : t('user.myTeam.clubNameUser', { username: user?.username || t('user.myTeam.defaultPlayer') });
 
     const handleSaveLineup = async (lineup: SquadLineup) => {
         await saveSquadLineupMutation(lineup).unwrap();
@@ -45,8 +49,8 @@ export const MyTeamPage: React.FC = () => {
             {/* ─── Hero Club Header ─────────────────────────────────────────── */}
             <div className="relative overflow-hidden border-b border-white/5 bg-gradient-to-b from-surface-container/60 via-zinc-950/80 to-dashboard-bg py-8 px-6 md:px-12">
                 {/* Background ambient lighting */}
-                <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute top-1/2 right-1/4 w-80 h-80 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-0 start-1/4 w-96 h-96 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-1/2 end-1/4 w-80 h-80 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
                     <div className="flex items-center gap-4">
@@ -62,14 +66,14 @@ export const MyTeamPage: React.FC = () => {
                         <div>
                             <div className="flex items-center gap-2 mb-1">
                                 <span className="font-mono text-xs text-primary uppercase tracking-widest font-bold">
-                                    ULTIMATE CLUB HUB
+                                    {t('user.myTeam.title')}
                                 </span>
                             </div>
                             <h1 className="font-headline font-black text-2xl md:text-4xl text-white tracking-tight">
                                 {clubName}
                             </h1>
                             <p className="text-xs text-white/50 mt-0.5">
-                                Customize your starting XI tactics, manage collected cards, and level up your club.
+                                {t('user.myTeam.heroSubtitle')}
                             </p>
                         </div>
                     </div>
@@ -82,10 +86,10 @@ export const MyTeamPage: React.FC = () => {
                             </span>
                             <div>
                                 <span className="text-[10px] font-mono text-white/40 block leading-none">
-                                    COLLECTED CARDS
+                                    {t('user.myTeam.collectedCardsLabel')}
                                 </span>
                                 <span className="font-headline font-black text-lg text-white">
-                                    {cards.length} Players
+                                    {t('user.myTeam.playersCount', { count: cards.length })}
                                 </span>
                             </div>
                         </div>
@@ -95,7 +99,7 @@ export const MyTeamPage: React.FC = () => {
                             className="bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-black font-headline font-black text-xs md:text-sm px-5 py-3 rounded-xl shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center gap-2 transition-all transform hover:-translate-y-0.5"
                         >
                             <span className="material-symbols-outlined text-lg">add_shopping_cart</span>
-                            <span>GET MORE PACKS</span>
+                            <span>{t('user.store.buyPack')}</span>
                         </button>
                     </div>
                 </div>
@@ -110,7 +114,7 @@ export const MyTeamPage: React.FC = () => {
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">sports_soccer</span>
-                        <span>STARTING 11 (PITCH)</span>
+                        <span>{t('user.myTeam.squad')}</span>
                     </button>
 
                     <button
@@ -121,7 +125,7 @@ export const MyTeamPage: React.FC = () => {
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">collections_bookmark</span>
-                        <span>CLUB COLLECTION ({cards.length})</span>
+                        <span>{t('user.myTeam.clubCollectionTab', { count: cards.length })}</span>
                     </button>
                 </div>
             </div>
@@ -133,7 +137,7 @@ export const MyTeamPage: React.FC = () => {
                         <span className="material-symbols-outlined text-5xl text-primary animate-spin">
                             progress_activity
                         </span>
-                        <p className="text-white/60 text-sm mt-3 font-mono">Loading club data...</p>
+                        <p className="text-white/60 text-sm mt-3 font-mono">{t('user.myTeam.loadingClub')}</p>
                     </div>
                 ) : (
                     <>

@@ -1,4 +1,5 @@
-import React from "react";
+﻿import React from "react";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { Trophy, Sparkles, XCircle, ArrowRight, Loader2, Award, User } from "lucide-react";
 import { Player } from "@/types";
@@ -18,6 +19,7 @@ export default function CareerResult({
   setShowResultModal,
   isResultsLoading,
 }: CareerResultProps) {
+  const { t } = useTranslation();
   return (
     <motion.div
       initial={{ opacity: 0, y: -16, scale: 0.98 }}
@@ -31,7 +33,7 @@ export default function CareerResult({
     >
       {/* Top Accent Gradient Bar */}
       <div
-        className={`absolute top-0 left-0 right-0 h-[2px] ${
+        className={`absolute top-0 start-0 end-0 h-[2px] ${
           isWinner
             ? "bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-pulse"
             : "bg-gradient-to-r from-transparent via-secondary/70 to-transparent"
@@ -40,14 +42,14 @@ export default function CareerResult({
 
       {/* Subtle Ambient Shimmer Glow */}
       <div
-        className={`absolute -top-12 -left-12 w-36 h-36 rounded-full blur-3xl pointer-events-none ${
+        className={`absolute -top-12 -start-12 w-36 h-36 rounded-full blur-3xl pointer-events-none ${
           isWinner ? "bg-amber-400/20" : "bg-secondary/15"
         }`}
       />
 
       <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
         {/* Left: Status Icon & Revealed Player */}
-        <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto text-left">
+        <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto text-start">
           {/* Glowing Animated Badge */}
           <div className="relative shrink-0">
             {isWinner ? (
@@ -76,7 +78,7 @@ export default function CareerResult({
                   >
                     <Trophy className="w-6 h-6 sm:w-7 sm:h-7 text-slate-950 stroke-[2.2]" />
                   </motion.div>
-                  <Sparkles className="w-3.5 h-3.5 text-yellow-100 absolute -top-1 -right-1 animate-ping" />
+                  <Sparkles className="w-3.5 h-3.5 text-yellow-100 absolute -top-1 -end-1 animate-ping" />
                 </motion.div>
               </>
             ) : (
@@ -97,7 +99,7 @@ export default function CareerResult({
               <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-surface-container-highest border-2 border-primary/40 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
                 <img
                   src={player.img_src || PLAYER_PLACEHOLDER}
-                  alt={player.name || "Target Player"}
+                  alt={player.name || t("common.player")}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLImageElement).src = PLAYER_PLACEHOLDER;
@@ -115,7 +117,7 @@ export default function CareerResult({
                       : "text-on-surface"
                   }`}
                 >
-                  {isWinner ? "CAREER SOLVED!" : "FULL TIME"}
+                  {isWinner ? t("games.career.victoryTitle") : t("games.career.fullTime")}
                 </h2>
 
                 {isWinner && (
@@ -126,7 +128,7 @@ export default function CareerResult({
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40 uppercase tracking-wider"
                   >
                     <Award className="w-3 h-3" />
-                    Correct
+                    {t("games.career.correctBadge")}
                   </motion.span>
                 )}
               </div>
@@ -134,12 +136,12 @@ export default function CareerResult({
               <p className="text-xs sm:text-sm text-on-surface-variant truncate font-medium mt-0.5">
                 {player ? (
                   <span>
-                    Player: <strong className="text-on-surface font-bold">{player.name}</strong>
+                    {t("games.career.playerLabel")} <strong className="text-on-surface font-bold">{player.name}</strong>
                   </span>
                 ) : isWinner ? (
-                  "You successfully identified the mystery player!"
+                  t("games.career.victoryDesc")
                 ) : (
-                  "You ran out of attempts! Better luck next time."
+                  t("games.career.defeatDesc")
                 )}
               </p>
             </div>
@@ -163,15 +165,15 @@ export default function CareerResult({
             {isResultsLoading ? (
               <>
                 <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-                <span>Loading Result...</span>
+                <span>{t("games.maker.loadingResult")}</span>
               </>
             ) : (
               <>
                 <Trophy
                   className={`w-4 h-4 sm:w-5 sm:h-5 ${isWinner ? "text-slate-950" : "text-amber-400"}`}
                 />
-                <span>View Results</span>
-                <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-0.5 transition-transform" />
+                <span>{t("games.maker.viewResults")}</span>
+                <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform" />
               </>
             )}
           </motion.button>

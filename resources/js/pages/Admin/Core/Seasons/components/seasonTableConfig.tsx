@@ -1,11 +1,12 @@
+import i18n from "@/i18n";
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
 import { Season } from "@/types";
 
 export const getSeasonTableColumns = (): TableColumn<Season>[] => [
     {
         key: "name",
-        header: "Season",
-        label: "Season",
+        header: i18n.t("admin.columns.season"),
+        label: i18n.t("admin.columns.season"),
         align: "left",
         sortable: true,
         locked: true,
@@ -27,8 +28,8 @@ export const getSeasonTableColumns = (): TableColumn<Season>[] => [
     },
     {
         key: "start_year",
-        header: "Start Year",
-        label: "Start Year",
+        header: i18n.t("admin.columns.startYear"),
+        label: i18n.t("admin.columns.startYear"),
         align: "center",
         sortable: true,
         render: (season) => (
@@ -37,8 +38,8 @@ export const getSeasonTableColumns = (): TableColumn<Season>[] => [
     },
     {
         key: "end_year",
-        header: "End Year",
-        label: "End Year",
+        header: i18n.t("admin.columns.endYear"),
+        label: i18n.t("admin.columns.endYear"),
         align: "center",
         sortable: true,
         render: (season) => (
@@ -47,8 +48,8 @@ export const getSeasonTableColumns = (): TableColumn<Season>[] => [
     },
     {
         key: "id",
-        header: "ID",
-        label: "Record ID",
+        header: i18n.t("admin.columns.id"),
+        label: i18n.t("admin.columns.recordId"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -63,13 +64,13 @@ export const getSeasonTableActions = (handlers: {
     onDelete: (season: Season) => void;
 }): TableAction<Season>[] => [
     {
-        label: "Edit",
+        label: i18n.t("admin.actions.edit"),
         icon: "edit",
         variant: "primary",
         onClick: handlers.onEdit,
     },
     {
-        label: "Delete",
+        label: i18n.t("admin.actions.delete"),
         icon: "delete",
         variant: "danger",
         onClick: handlers.onDelete,

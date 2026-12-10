@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PackOpeningResult, OpenedPackItem } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
@@ -19,6 +20,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
     userCoins = 0,
     packPrice = 0,
 }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [stage, setStage] = useState<'SHAKE' | 'EXPLODE' | 'LINEUP'>('SHAKE');
     const [revealedIndices, setRevealedIndices] = useState<Set<number>>(new Set());
@@ -93,9 +95,9 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/95 backdrop-blur-2xl overflow-y-auto px-4 py-6 select-none">
             {/* Ambient Background Spotlights */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
-                <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gradient-to-b from-primary/20 via-purple-600/15 to-transparent rounded-full blur-3xl animate-pulse" />
-                <div className="absolute -top-32 left-1/4 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl" />
-                <div className="absolute -bottom-32 right-1/4 w-96 h-96 bg-fuchsia-500/15 rounded-full blur-3xl" />
+                <div className="absolute top-1/4 start-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gradient-to-b from-primary/20 via-purple-600/15 to-transparent rounded-full blur-3xl animate-pulse" />
+                <div className="absolute -top-32 start-1/4 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl" />
+                <div className="absolute -bottom-32 end-1/4 w-96 h-96 bg-fuchsia-500/15 rounded-full blur-3xl" />
             </div>
 
             {/* STAGE 1: PACK SHAKE & EXPLOSION */}
@@ -144,14 +146,14 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
 
                                 <div className="text-center my-auto">
                                     <h2 className="font-black text-2xl md:text-3xl text-white tracking-tight drop-shadow-md">
-                                        {pack?.name || 'PACK'}
+                                        {pack?.name || t('user.store.opening.packFallback')}
                                     </h2>
 
                                 </div>
 
                                 <div className="w-full py-2 bg-amber-500/20 rounded-xl border border-amber-400/40 text-center">
                                     <span className="text-xs font-bold text-amber-200 tracking-widest uppercase animate-pulse">
-                                        {stage === 'SHAKE' ? 'OPENING...' : 'BURSTING!'}
+                                        {stage === 'SHAKE' ? t('user.store.opening.openingStatus') : t('user.store.opening.burstingStatus')}
                                     </span>
                                 </div>
                             </div>
@@ -176,18 +178,18 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                     inventory_2
                                 </span>
                                 <h1 className="font-headline font-black text-xl md:text-2xl text-white tracking-tight">
-                                    {pack?.name || 'Pack Items'}
+                                    {pack?.name || t('user.store.opening.packItemsFallback')}
                                 </h1>
                             </div>
                             <p className="text-xs text-white/50 mt-0.5">
-                                Click any card to reveal its contents, or use Reveal All!
+                                {t('user.store.opening.revealHint')}
                             </p>
                         </div>
 
                         {/* Progress and Reveal All Button */}
                         <div className="flex items-center gap-3">
                             <div className="bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl text-xs font-bold text-white/80">
-                                Revealed: <span className="text-primary font-mono">{revealedIndices.size}</span> / {items.length}
+                                {t('user.store.opening.revealedLabel')} <span dir="ltr" className="text-primary font-mono">{revealedIndices.size} / {items.length}</span>
                             </div>
 
                             {!allRevealed && (
@@ -201,7 +203,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                     <span className="material-symbols-outlined text-base">
                                         auto_awesome
                                     </span>
-                                    <span>{isRevealingAll ? 'REVEALING...' : 'REVEAL ALL'}</span>
+                                    <span>{isRevealingAll ? t('user.store.opening.revealingBtn') : t('user.store.opening.revealAllBtn')}</span>
                                 </motion.button>
                             )}
                         </div>
@@ -254,7 +256,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                                             </span>
                                                         </motion.div>
                                                         <span className="mt-2 text-base font-headline font-bold text-white/70 uppercase tracking-wider group-hover:text-primary transition-colors">
-                                                            Tap to Reveal
+                                                            {t('user.store.opening.tapToReveal')}
                                                         </span>
                                                     </div>
 
@@ -283,21 +285,21 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                                     <div className="w-44 h-64 md:w-52 md:h-76 rounded-2xl p-[3px] bg-gradient-to-b from-amber-400 via-yellow-600 to-amber-950 border-2 border-amber-400 shadow-[0_0_30px_rgba(251,191,36,0.6)]">
                                                         <div className="w-full h-full rounded-[13px] bg-gradient-to-b from-stone-900 via-neutral-950 to-black p-4 flex flex-col items-center justify-between text-center relative overflow-hidden">
                                                             <div className="text-xs font-mono font-bold text-amber-300">
-                                                                COIN REWARD
+                                                                {t('user.store.opening.coinReward')}
                                                             </div>
                                                             <div className="my-auto flex flex-col items-center">
                                                                 <img
-                                                                    src="/images/icons/coin.png" alt="Coins" className="w-4 h-4" />
+                                                                    src="/images/icons/coin.png" alt={t('user.store.coins')} className="w-4 h-4" />
 
-                                                                <span className="font-headline font-black text-3xl text-amber-300 mt-2">
+                                                                <span dir="ltr" className="font-headline font-black text-3xl text-amber-300 mt-2">
                                                                     +{item.amount || item.data?.amount || 0}
                                                                 </span>
                                                                 <span className="text-xs text-white/60 font-mono">
-                                                                    Coins Added
+                                                                    {t('user.store.opening.coinsAdded')}
                                                                 </span>
                                                             </div>
                                                             <div className="w-full py-1 bg-amber-500/20 rounded-lg border border-amber-400/30 text-[10px] font-bold text-amber-300">
-                                                                BANKED
+                                                                {t('user.store.opening.banked')}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -306,7 +308,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                                     <div className="w-44 h-64 md:w-52 md:h-76 rounded-2xl p-[3px] bg-gradient-to-b from-purple-500 via-indigo-600 to-slate-950 border-2 border-purple-400 shadow-[0_0_25px_rgba(168,85,247,0.5)]">
                                                         <div className="w-full h-full rounded-[13px] bg-gradient-to-b from-slate-900 via-neutral-950 to-black p-4 flex flex-col items-center justify-between text-center">
                                                             <div className="text-xs font-mono font-bold text-purple-300">
-                                                                POWERUP
+                                                                {t('user.store.opening.powerupBadge')}
                                                             </div>
                                                             <div className="my-auto flex flex-col items-center">
                                                                 <span className="material-symbols-outlined text-5xl text-purple-400">
@@ -320,7 +322,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                                                 </p>
                                                             </div>
                                                             <div className="w-full py-1 bg-purple-500/20 rounded-lg border border-purple-400/30 text-[10px] font-bold text-purple-300">
-                                                                ADDED TO INVENTORY
+                                                                {t('user.store.opening.addedToInventory')}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -329,18 +331,18 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                                     <div className="w-44 h-64 md:w-52 md:h-76 rounded-2xl p-[3px] bg-gradient-to-b from-cyan-500 via-blue-600 to-slate-950 border-2 border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.5)]">
                                                         <div className="w-full h-full rounded-[13px] bg-gradient-to-b from-slate-900 via-neutral-950 to-black p-4 flex flex-col items-center justify-between text-center">
                                                             <div className="text-xs font-mono font-bold text-cyan-300">
-                                                                COSMETIC
+                                                                {t('user.store.opening.cosmeticBadge')}
                                                             </div>
                                                             <div className="my-auto flex flex-col items-center">
                                                                 <span className="material-symbols-outlined text-5xl text-cyan-400">
                                                                     palette
                                                                 </span>
                                                                 <h3 className="font-headline font-black text-lg text-white mt-2">
-                                                                    {item.data?.name || 'Cosmetic Item'}
+                                                                    {item.data?.name || t('user.store.opening.cosmeticFallback')}
                                                                 </h3>
                                                             </div>
                                                             <div className="w-full py-1 bg-cyan-500/20 rounded-lg border border-cyan-400/30 text-[10px] font-bold text-cyan-300">
-                                                                COLLECTED
+                                                                {t('user.store.opening.collected')}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -372,7 +374,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                 <span className="material-symbols-outlined text-xl">
                                     groups
                                 </span>
-                                <span>VIEW IN MY TEAM</span>
+                                <span>{t('user.store.opening.viewInMyTeam')}</span>
                             </button>
 
                             {/* Open Another (if onOpenAnother provided and user has enough coins) */}
@@ -384,7 +386,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                     <span className="material-symbols-outlined text-xl">
                                         replay
                                     </span>
-                                    <span>OPEN ANOTHER ({packPrice.toLocaleString()} 🪙)</span>
+                                    <span>{t('user.store.opening.openAnother', { price: packPrice.toLocaleString() })}</span>
                                 </button>
                             )}
 
@@ -393,7 +395,7 @@ export const PackOpeningOverlay: React.FC<PackOpeningOverlayProps> = ({
                                 onClick={onClose}
                                 className="bg-white/10 hover:bg-white/20 text-white font-headline font-bold text-sm md:text-base px-6 py-3 rounded-xl border border-white/20 transition-all"
                             >
-                                <span>RETURN TO STORE</span>
+                                <span>{t('user.store.opening.returnToStore')}</span>
                             </button>
                         </motion.div>
                     )}

@@ -1,14 +1,19 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { SidebarUserRoutes, SidebarAdminRoutes } from '@/routes/sidebar';
+
 interface SidebarProps {
     isAdmin: boolean;
 }
+
 export const Footer = ({ isAdmin }: SidebarProps) => {
+    const { t } = useTranslation();
     const routes = isAdmin ? SidebarAdminRoutes : SidebarUserRoutes;
 
     return (
         <nav className="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center px-4 pb-4 pt-2 h-16 bg-dashboard-bg/90 backdrop-blur-md rounded-t-xl border-t border-outline-variant shadow-[0_-4px_12px_rgba(0,0,0,0.5)]">
             {routes.map((route, index) => {
+                if ('group' in route) return null;
                 const isActive = route.path === location.pathname;
                 return (
                     <a
@@ -19,12 +24,10 @@ export const Footer = ({ isAdmin }: SidebarProps) => {
                         <span className="material-symbols-outlined text-[24px] group-hover:scale-110 transition-transform">
                             {route.icon}
                         </span>
-                        <span className="text-[10px] mt-1 font-semibold">{route.label}</span>
+                        <span className="text-[10px] mt-1 font-semibold">{t(route.label, { defaultValue: route.label })}</span>
                     </a>
                 );
             })}
-
-
         </nav>
     );
 };

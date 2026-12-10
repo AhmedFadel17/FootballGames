@@ -1,13 +1,16 @@
-import React from "react";
+﻿import React from "react";
 import GridShape from "@/components/common/GridShape";
 import { Link } from "react-router";
 import ThemeTogglerTwo from "@/components/common/ThemeTogglerTwo";
+import { useTranslation } from "react-i18next";
 
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="relative p-6 bg-white z-1 dark:bg-gray-900 sm:p-0">
       <div className="relative flex flex-col justify-center w-full h-screen lg:flex-row dark:bg-gray-900 sm:p-0">
@@ -21,21 +24,23 @@ export default function AuthLayout({
                   width={80}
                   height={48}
                   src="/images/logo/fotfun.png"
-                  alt="Logo"
+                  alt={t("auth.layout.logoAlt")}
                   className="rounded-xl"
                 />
               </Link>
-              <h4 className="text-xl text-left font-bold mb-4">Join the Ultimate Football Challenge!</h4>
+              <h4 className="text-xl text-center font-bold mb-4 text-white">
+                {t("auth.layout.headline")}
+              </h4>
               <p className="text-center text-gray-400 dark:text-white/60">
-                Build your dream team, play exciting mini-games like Bingo & Top 10, climb the leaderboards, and prove you’re the real football mastermind.
+                {t("auth.layout.description")}
                 <br />
                 <br />
-                Free to join. Easy to play. Fun to win.
+                {t("auth.layout.tagline")}
               </p>
             </div>
           </div>
         </div>
-        <div className="fixed z-50 hidden bottom-6 right-6 sm:block">
+        <div className="fixed z-50 hidden bottom-6 end-6 sm:block">
           <ThemeTogglerTwo />
         </div>
       </div>

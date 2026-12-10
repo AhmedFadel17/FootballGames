@@ -1,4 +1,5 @@
-import React from 'react';
+﻿import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Standing } from '@/types';
 
 interface TeamStandingsTabProps {
@@ -6,6 +7,8 @@ interface TeamStandingsTabProps {
 }
 
 export default function TeamStandingsTab({ standings }: TeamStandingsTabProps) {
+    const { t } = useTranslation();
+
     const sortedStandings = [...standings].sort((a, b) => {
         const yearA = a.competition_season?.season?.start_year || 0;
         const yearB = b.competition_season?.season?.start_year || 0;
@@ -18,10 +21,10 @@ export default function TeamStandingsTab({ standings }: TeamStandingsTabProps) {
                 <div>
                     <h3 className="text-xl font-headline font-bold text-white flex items-center gap-2">
                         <span className="material-symbols-outlined text-purple-400">table_rows</span>
-                        Competition Standings History
+                        {t('admin.teams.details.standingsHistoryTitle')}
                     </h3>
                     <p className="text-xs text-white/50 mt-1">
-                        Historical performance table across league and cup seasons.
+                        {t('admin.teams.details.standingsHistoryDesc')}
                     </p>
                 </div>
             </div>
@@ -29,18 +32,18 @@ export default function TeamStandingsTab({ standings }: TeamStandingsTabProps) {
             {sortedStandings.length > 0 ? (
                 <div className="glass-card rounded-2xl border border-white/10 overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
+                        <table className="w-full text-start border-collapse">
                             <thead>
                                 <tr className="border-b border-white/10 bg-white/5 text-[11px] font-bold text-white/40 uppercase tracking-wider">
-                                    <th className="py-4 px-6">Competition / Season</th>
-                                    <th className="py-4 px-4 text-center">Rank</th>
-                                    <th className="py-4 px-3 text-center">P</th>
-                                    <th className="py-4 px-3 text-center">W</th>
-                                    <th className="py-4 px-3 text-center">D</th>
-                                    <th className="py-4 px-3 text-center">L</th>
-                                    <th className="py-4 px-3 text-center">GF:GA</th>
-                                    <th className="py-4 px-3 text-center">GD</th>
-                                    <th className="py-4 px-6 text-right">PTS</th>
+                                    <th className="py-4 px-6">{t('admin.teams.details.compSeasonCol')}</th>
+                                    <th className="py-4 px-4 text-center">{t('admin.teams.details.rankCol')}</th>
+                                    <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.playedShort')}</th>
+                                    <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.wonShort')}</th>
+                                    <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.drawnShort')}</th>
+                                    <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.lostShort')}</th>
+                                    <th className="py-4 px-3 text-center">{t('admin.teams.details.gfGaCol')}</th>
+                                    <th className="py-4 px-3 text-center">{t('admin.competitions.seasonDetails.gdShort')}</th>
+                                    <th className="py-4 px-6 text-end">{t('admin.competitions.seasonDetails.ptsShort')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5 text-xs text-white/80">
@@ -70,12 +73,12 @@ export default function TeamStandingsTab({ standings }: TeamStandingsTabProps) {
                                                     )}
                                                     <div>
                                                         <div className="font-bold text-white text-sm">
-                                                            {comp?.name || 'League Competition'}
+                                                            {comp?.name || t('admin.teams.details.leagueCompFallback')}
                                                         </div>
                                                         <div className="text-[11px] text-white/40">
                                                             {season
                                                                 ? `${season.start_year}${season.end_year ? '/' + String(season.end_year).slice(-2) : ''}`
-                                                                : `Season #${standing.competition_season_id}`}
+                                                                : t('admin.seasons.seasonFallback', { id: standing.competition_season_id })}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -85,7 +88,7 @@ export default function TeamStandingsTab({ standings }: TeamStandingsTabProps) {
                                             <td className="py-4 px-4 text-center">
                                                 {isWinner ? (
                                                     <span className="inline-flex items-center gap-1 font-black text-xs text-amber-300 bg-amber-400/20 border border-amber-400/40 px-2.5 py-1 rounded-full">
-                                                        🏆 1st
+                                                        🏆 {t('admin.teams.details.firstPlace')}
                                                     </span>
                                                 ) : (
                                                     <span className={`inline-block font-bold px-2.5 py-1 rounded-full text-xs ${
@@ -137,9 +140,9 @@ export default function TeamStandingsTab({ standings }: TeamStandingsTabProps) {
                                             </td>
 
                                             {/* Points */}
-                                            <td className="py-4 px-6 text-right">
+                                            <td className="py-4 px-6 text-end">
                                                 <span className="font-black text-sm text-accent-cyan bg-accent-cyan/10 px-3 py-1 rounded-lg border border-accent-cyan/20">
-                                                    {standing.points} pts
+                                                    {t('admin.teams.details.ptsValue', { points: standing.points })}
                                                 </span>
                                             </td>
                                         </tr>
@@ -152,7 +155,7 @@ export default function TeamStandingsTab({ standings }: TeamStandingsTabProps) {
             ) : (
                 <div className="glass-card rounded-2xl p-12 text-center border border-white/5 space-y-3 text-white/40">
                     <span className="material-symbols-outlined text-4xl text-white/20">table_rows</span>
-                    <p className="text-sm">No standings history found for this team.</p>
+                    <p className="text-sm">{t('admin.teams.details.noStandingsHistory')}</p>
                 </div>
             )}
         </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { GameResultStatus, Player } from "@/types";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
@@ -31,6 +32,7 @@ interface CareerGameProps {
 }
 
 export default function CareerGame({ isActive }: CareerGameProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -114,7 +116,7 @@ export default function CareerGame({ isActive }: CareerGameProps) {
         if (attempts_left <= 0) {
           dispatch(finishCareerGame());
         } else {
-          setGuessErrorMsg("Wrong player! Try again.");
+          setGuessErrorMsg(t("games.career.wrongPlayer"));
         }
       }
     } catch (error) {
@@ -132,7 +134,7 @@ export default function CareerGame({ isActive }: CareerGameProps) {
   if (!isActive || !game) {
     return (
       <div className="flex items-center justify-center text-center p-4 border-2 border-emerald-200 min-h-[20rem] rounded">
-        <p className="text-xl font-[900]">Player Career Game</p>
+        <p className="text-xl font-[900]">{t("games.career.title")}</p>
       </div>
     );
   }
@@ -164,7 +166,7 @@ export default function CareerGame({ isActive }: CareerGameProps) {
         {/* Steps Grid */}
         {isGameLoading ? (
           <div className="text-center p-8 text-on-surface-variant font-medium">
-            Loading career steps...
+            {t("games.career.loadingSteps")}
           </div>
         ) : (
           <div className="space-y-6">
@@ -208,7 +210,7 @@ export default function CareerGame({ isActive }: CareerGameProps) {
         error={resultsError}
         results={results?.data}
         player={game?.player}
-        gameTitle="Player Career"
+        gameTitle={t("games.career.modalTitle")}
         onPlayAgain={() => {
           setShowResultModal(false);
           dispatch(resetCareerGame());

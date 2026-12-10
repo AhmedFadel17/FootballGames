@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Star, Zap, Coins, Trophy, Flame, Hash, ArrowRight, PlusCircle, Wifi } from "lucide-react";
 import { UserProgress } from "@/types";
@@ -52,10 +52,10 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
           <div>
             <div className="flex items-center space-x-2 rtl:space-x-reverse">
               <span className="font-black italic tracking-tighter text-xl text-slate-900 dark:text-white">
-                ARENA<span className="text-emerald-500">FC</span>
+                {t("gamesHub.arenaFc")}
               </span>
               <span className="text-[10px] font-mono font-bold tracking-widest uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                PRO v2.4
+                {t("gamesHub.hud.proBadge")}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
@@ -67,10 +67,10 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
         {/* Player Profile & XP Bar */}
         <div className="flex items-center space-x-3 rtl:space-x-reverse bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2 rounded-2xl border border-slate-200/60 dark:border-white/5">
           <div className="relative shrink-0">
-            <div className="w-10 h-10 rounded-xl border-2 border-emerald-500 bg-gradient-to-b from-slate-800 to-slate-950 flex items-center justify-center font-bold text-sm text-emerald-400 shadow-md">
-              LV
+            <div className="w-10 h-10 rounded-xl border-2 border-emerald-500 bg-gradient-to-b from-slate-800 to-slate-950 flex items-center justify-center font-bold text-xs text-emerald-400 shadow-md">
+              {t("gamesHub.hud.lvShort")}
             </div>
-            <span className="absolute -bottom-1 -right-1 rtl:-left-1 rtl:right-auto bg-emerald-500 text-slate-950 text-[10px] font-black px-1.5 rounded-full shadow-sm">
+            <span className="absolute -bottom-1 -end-1 bg-emerald-500 text-slate-950 text-[10px] font-black px-1.5 rounded-full shadow-sm">
               {level}
             </span>
           </div>
@@ -92,7 +92,7 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
               />
             </div>
             <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-              {currentXp.toLocaleString()} / {targetXp.toLocaleString()} <span className="text-emerald-500 font-bold">XP</span>
+              {currentXp.toLocaleString()} / {targetXp.toLocaleString()} <span className="text-emerald-500 font-bold">{t("common.xp")}</span>
             </span>
           </div>
         </div>
@@ -104,10 +104,10 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
             <Zap className="w-4 h-4 fill-amber-500 text-amber-500 animate-pulse" />
             <div className="flex flex-col">
               <span className="font-mono text-xs font-bold leading-tight">
-                {stamina}/{maxStamina} <span className="text-[9px] uppercase">{t("gamesHub.stamina", "STA")}</span>
+                <span dir="ltr">{stamina}/{maxStamina}</span> <span className="text-[9px] uppercase">{t("gamesHub.stamina", "STA")}</span>
               </span>
-              <span className="text-[9px] text-amber-700/80 dark:text-amber-400/80 font-mono">
-                +1 in 03:15
+              <span dir="ltr" className="text-[9px] text-amber-700/80 dark:text-amber-400/80 font-mono">
+                {t("gamesHub.hud.regenTimer", { time: "03:15" })}
               </span>
             </div>
           </div>
@@ -143,7 +143,7 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
             <Flame className="w-4 h-4 fill-orange-500 text-orange-500 animate-pulse" />
             <div className="flex flex-col">
               <span className="font-mono text-xs font-black leading-tight">
-                7-DAY
+                {t("gamesHub.hud.streakDays", { count: 7 })}
               </span>
               <span className="text-[9px] text-orange-700/80 dark:text-orange-400/80 uppercase font-semibold">
                 {t("gamesHub.streak", "Streak")}
@@ -166,13 +166,14 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
             <div className="relative">
               <input
                 type="text"
+                dir="ltr"
                 maxLength={6}
                 value={roomPin}
                 onChange={(e) => setRoomPin(e.target.value)}
                 placeholder={t("gamesHub.roomPinPlaceholder", "6-DIGIT ROOM PIN")}
                 className="bg-slate-100 dark:bg-slate-800/90 text-sm font-mono tracking-widest text-center uppercase px-3 py-1.5 w-40 sm:w-44 rounded-xl border border-slate-300 dark:border-white/15 focus:outline-none focus:border-cyan-400 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 font-bold transition-colors"
               />
-              <Hash className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 rtl:left-2.5 rtl:right-auto top-2.5" />
+              <Hash className="w-3.5 h-3.5 text-slate-400 absolute end-2.5 top-2.5" />
             </div>
 
             <button
@@ -180,7 +181,7 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
               className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-bold text-xs uppercase px-4 py-2 rounded-xl transition-all shadow-md shadow-cyan-500/20 flex items-center space-x-1 rtl:space-x-reverse active:scale-95"
             >
               <span>{t("gamesHub.joinDuel", "Join Duel")}</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
+              <ArrowRight className="w-3.5 h-3.5 stroke-[3] rtl:rotate-180" />
             </button>
           </div>
         </form>
@@ -198,7 +199,7 @@ export const PlayerHud: React.FC<PlayerHudProps> = ({
 
           <div className="hidden sm:flex items-center space-x-1 rtl:space-x-reverse bg-slate-100/70 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-[11px] font-mono px-3 py-2 rounded-xl border border-slate-200 dark:border-white/5">
             <Wifi className="w-3 h-3 text-emerald-500" />
-            <span>EU-Central (18ms)</span>
+            <span>{t("gamesHub.hud.serverRegion")}</span>
           </div>
         </div>
       </div>

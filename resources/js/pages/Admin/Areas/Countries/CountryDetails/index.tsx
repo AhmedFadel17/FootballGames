@@ -1,4 +1,5 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     useGetCountryByIdQuery,
@@ -7,6 +8,7 @@ import {
     useGetPlayersQuery,
     useGetManagersQuery,
 } from '@/store/apis';
+import PageMeta from '@/components/common/PageMeta';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { ErrorScreen, LoadingScreen } from '@/components/ui/Feedback/StatusScreens';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -17,9 +19,9 @@ import TeamCard from '@/components/ui/Cards/TeamCard';
 import CompetitionCard from '@/components/ui/Cards/CompetitionCard';
 import ManagerCard from '@/components/ui/Cards/ManagerCard';
 import PlayerCard from '@/components/ui/Cards/PlayerCard';
-// import CompetitionCard from '@/pages/Admin/Core/Competitions/CompetitionDetails/components/CompetitionCard';
 
 export default function CountryDetails() {
+    const { t } = useTranslation();
     const { id: countryIdStr } = useParams<{ id: string }>();
     const countryId = parseInt(countryIdStr || '') || 0;
     const navigate = useNavigate();
@@ -56,8 +58,8 @@ export default function CountryDetails() {
         { skip: !country }
     );
 
-    if (isCountryLoading) return <LoadingScreen message="Accessing Country Overview..." accentColor="cyan" />;
-    if (isError || !country) return <ErrorScreen title="Country Not Found" message="Unable to retrieve country information." />;
+    if (isCountryLoading) return <LoadingScreen message={t('admin.countries.details.loading')} accentColor="cyan" />;
+    if (isError || !country) return <ErrorScreen title={t('admin.countries.details.notFoundTitle')} message={t('admin.countries.details.notFoundDesc')} />;
 
     const compsData = compsResponse?.data;
     const comps: Competition[] = compsData?.items || [];
@@ -73,36 +75,44 @@ export default function CountryDetails() {
 
     return (
         <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
+            <PageMeta
+                title={`${country.name} - ${t('nav.countryDetails')}`}
+                description={t('admin.countries.details.description')}
+            />
+
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: 'Home', path: '/dashboard/admin' },
-                { label: 'Countries', path: '/dashboard/admin/countries' },
+                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.countries'), path: '/dashboard/admin/countries' },
                 { label: country.name, path: `/dashboard/admin/countries/${country.id}` },
             ]} />
 
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <PageHeader
-                    chipText={`${country.continent?.name || 'Global Region'} • Code ${country.code}`}
+                    chipText={t('admin.countries.details.chip', {
+                        continent: country.continent?.name || t('admin.countries.details.globalRegion'),
+                        code: country.code,
+                    })}
                     titlePrefix={`${country.name} `}
-                    gradientText=" Overview"
-                    description="Explore all competitions, teams, registered players, and managers affiliated with this nation."
+                    gradientText={t('admin.countries.details.gradientText')}
+                    description={t('admin.countries.details.description')}
                 />
                 <Button
                     variant="outline"
                     onClick={() => navigate('/dashboard/admin/countries')}
                     className="shrink-0 flex items-center gap-2"
                 >
-                    <span className="material-symbols-outlined text-sm">arrow_back</span>
-                    Back to Countries
+                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
+                    {t('admin.actions.backToCountries')}
                 </Button>
             </div>
 
             {/* Hero / Country Spotlight */}
             <div className="glass-card rounded-3xl p-8 lg:p-10 border border-white/10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 bg-gradient-to-br from-white/5 via-dashboard-bg/80 to-emerald-500/5">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 blur-[100px] pointer-events-none" />
+                <div className="absolute top-0 end-0 w-96 h-96 bg-emerald-500/10 blur-[100px] pointer-events-none" />
 
-                <div className="flex flex-col md:flex-row items-center gap-6 relative z-10 text-center md:text-left">
+                <div className="flex flex-col md:flex-row items-center gap-6 relative z-10 text-center md:text-start">
                     {/* Flag Container */}
                     <div className="w-28 h-20 md:w-36 md:h-24 rounded-2xl bg-white/5 p-1 border border-white/10 shrink-0 flex items-center justify-center shadow-2xl overflow-hidden group">
                         <img
@@ -131,9 +141,11 @@ export default function CountryDetails() {
                 </div>
 
                 {/* Popularity Badge */}
-                <div className="relative z-10 flex items-center gap-4 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-white/10 md:pl-8">
+                <div className="relative z-10 flex items-center gap-4 shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-s border-white/10 md:ps-8">
                     <div className="glass-card p-5 rounded-2xl border border-white/5 text-center min-w-[130px]">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">Popularity Rating</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
+                            {t('admin.countries.details.popularityRating')}
+                        </span>
                         <div className="flex items-center justify-center gap-1 text-amber-400 text-xl font-black">
                             <span>{country.popularity ?? 0}</span>
                             <span className="material-symbols-outlined text-lg">star</span>
@@ -152,7 +164,7 @@ export default function CountryDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">emoji_events</span>
-                    Competitions ({compsData?.totalCount ?? comps.length})
+                    {t('admin.countries.details.competitionsTab', { count: compsData?.totalCount ?? comps.length })}
                 </button>
 
                 <button
@@ -163,7 +175,7 @@ export default function CountryDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">shield</span>
-                    Teams ({teamsData?.totalCount ?? teams.length})
+                    {t('admin.countries.details.teamsTab', { count: teamsData?.totalCount ?? teams.length })}
                 </button>
 
                 <button
@@ -174,7 +186,7 @@ export default function CountryDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">sports_soccer</span>
-                    Players ({playersData?.totalCount ?? players.length})
+                    {t('admin.countries.details.playersTab', { count: playersData?.totalCount ?? players.length })}
                 </button>
 
                 <button
@@ -185,7 +197,7 @@ export default function CountryDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">sports</span>
-                    Managers ({managersData?.totalCount ?? managers.length})
+                    {t('admin.countries.details.managersTab', { count: managersData?.totalCount ?? managers.length })}
                 </button>
             </div>
 
@@ -194,8 +206,8 @@ export default function CountryDetails() {
                 <GenericDataGrid<Competition>
                     items={comps}
                     isLoading={isCompsLoading}
-                    loadingMessage="Loading competitions..."
-                    emptyStateMessage="No competitions registered for this country."
+                    loadingMessage={t('admin.competitions.loading')}
+                    emptyStateMessage={t('admin.countries.details.noCompetitions')}
                     renderItem={(comp) => (
                         <CompetitionCard
                             key={comp.id}
@@ -216,8 +228,8 @@ export default function CountryDetails() {
                 <GenericDataGrid<Team>
                     items={teams}
                     isLoading={isTeamsLoading}
-                    loadingMessage="Loading teams..."
-                    emptyStateMessage="No teams registered for this country."
+                    loadingMessage={t('admin.teams.loading')}
+                    emptyStateMessage={t('admin.countries.details.noTeams')}
                     renderItem={(team) => (
                         <TeamCard
                             key={team.id}
@@ -237,8 +249,8 @@ export default function CountryDetails() {
                 <GenericDataGrid<Player>
                     items={players}
                     isLoading={isPlayersLoading}
-                    loadingMessage="Loading players..."
-                    emptyStateMessage="No players registered for this country."
+                    loadingMessage={t('admin.players.loading')}
+                    emptyStateMessage={t('admin.countries.details.noPlayers')}
                     renderItem={(player) => (
                         <PlayerCard
                             key={player.id}
@@ -258,8 +270,8 @@ export default function CountryDetails() {
                 <GenericDataGrid<Manager>
                     items={managers}
                     isLoading={isManagersLoading}
-                    loadingMessage="Loading managers..."
-                    emptyStateMessage="No managers registered for this country."
+                    loadingMessage={t('admin.managers.loading')}
+                    emptyStateMessage={t('admin.countries.details.noManagers')}
                     renderItem={(manager) => (
                         <ManagerCard
                             key={manager.id}

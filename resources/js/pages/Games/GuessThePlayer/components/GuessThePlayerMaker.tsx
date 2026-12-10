@@ -1,4 +1,5 @@
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useTranslation } from "react-i18next";
 import { guessThePlayerConfig, setGameDetails, startGame } from "@/store/slices/games/geussThePlayerSlice";
 import { setRoom } from "@/store/slices/roomSlice";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,6 +15,7 @@ enum MultiIndexEnum {
 }
 
 export default function GuessThePlayerMaker() {
+    const { t } = useTranslation();
     const [activeView, setActiveView] = useState<MultiIndexEnum>(MultiIndexEnum.None);
     const [playersCount, setPlayersCount] = useState(2);
     const [code, setCode] = useState("");
@@ -35,8 +37,8 @@ export default function GuessThePlayerMaker() {
                 },
             }).unwrap(),
             {
-                loading: "Starting Guess the player game...",
-                success: "Game created successfully!",
+                loading: t("games.guessPlayer.startingToast"),
+                success: t("games.guessPlayer.createdToast"),
             }
         ).then((newGame: GuessThePlayerGame) => {
             if (newGame?.game_instance) {
@@ -49,7 +51,7 @@ export default function GuessThePlayerMaker() {
 
                 navigate(`/lobby`);
             } else {
-                toast.error("Invalid game data received");
+                toast.error(t("games.guessPlayer.invalidDataToast"));
             }
         });
     }
@@ -61,8 +63,8 @@ export default function GuessThePlayerMaker() {
                 body: {}
             }).unwrap(),
             {
-                loading: "Starting Guess the player game...",
-                success: "Game joined successfully!",
+                loading: t("games.guessPlayer.startingToast"),
+                success: t("games.guessPlayer.joinedToast"),
             }
         ).then((newGame) => {
             if (newGame?.game_instance) {
@@ -75,14 +77,14 @@ export default function GuessThePlayerMaker() {
 
                 navigate(`/lobby`);
             } else {
-                toast.error("No available rooms now...");
+                toast.error(t("games.guessPlayer.noRoomsToast"));
             }
         });
     }
 
     const handleOnClickJoinWithCode = async () => {
         if (!code) {
-            alert("Enter code first")
+            toast.error(t("games.guessPlayer.enterCodeFirst"));
             return;
         }
         await toast.promise(
@@ -93,8 +95,8 @@ export default function GuessThePlayerMaker() {
                 }
             }).unwrap(),
             {
-                loading: "Starting Guess the player game...",
-                success: "Game joined successfully!",
+                loading: t("games.guessPlayer.startingToast"),
+                success: t("games.guessPlayer.joinedToast"),
             }
         ).then((newGame) => {
             if (newGame?.game_instance) {
@@ -107,14 +109,14 @@ export default function GuessThePlayerMaker() {
 
                 navigate(`/lobby`);
             } else {
-                toast.error("Invalid game data received");
+                toast.error(t("games.guessPlayer.invalidDataToast"));
             }
         });
     }
     return (
         <div className="items-center justify-center text-primary w-full min-h-[20rem] rounded text-center border-2 border-primary overflow-hidden">
             <div className="text-2xl font-bold mb-5 rounded-top py-4 bg-primary text-secondary">
-                <p>Guess The Player</p>
+                <p>{t("games.guessPlayer.title")}</p>
             </div>
 
             <div className="pb-8 px-4">
@@ -125,7 +127,7 @@ export default function GuessThePlayerMaker() {
                         onClick={() => setActiveView(activeView === MultiIndexEnum.Create ? MultiIndexEnum.None : MultiIndexEnum.Create)}
                         className={`rounded ${activeView === MultiIndexEnum.Create ? 'bg-green-700' : 'bg-green-600'} text-white text-xl font-bold p-5 w-full max-w-[20rem] transition-colors`}
                     >
-                        {activeView === MultiIndexEnum.Create ? "Cancel" : "Create Room"}
+                        {activeView === MultiIndexEnum.Create ? t("common.cancel") : t("games.createRoom")}
                     </motion.button>
 
                     <AnimatePresence>
@@ -139,7 +141,7 @@ export default function GuessThePlayerMaker() {
                             >
                                 <div className="flex gap-4">
                                     <div className="flex-1">
-                                        <label className="text-sm block mb-1">Players Count</label>
+                                        <label className="text-sm block mb-1">{t("games.guessPlayer.playersCount")}</label>
                                         <input type="number" min={1} max={4} value={playersCount} onChange={(e) => setPlayersCount(Number(e.target.value))} />
                                     </div>
 
@@ -148,7 +150,7 @@ export default function GuessThePlayerMaker() {
                                     onClick={() => handleOnClickCreate()}
                                     className="mt-4 w-full bg-green-600 text-white py-2 rounded font-bold hover:bg-green-700"
                                 >
-                                    Confirm & Create
+                                    {t("games.guessPlayer.confirmCreate")}
                                 </button>
                             </motion.div>
                         )}
@@ -162,7 +164,7 @@ export default function GuessThePlayerMaker() {
                         onClick={() => handleOnClickJoin()}
                         className="rounded bg-blue-600 text-white text-xl font-bold p-5 w-full max-w-[20rem]"
                     >
-                        Quick Join
+                        {t("games.guessPlayer.quickJoin")}
                     </motion.button>
                 </div>
 
@@ -174,7 +176,7 @@ export default function GuessThePlayerMaker() {
                         onClick={() => setActiveView(activeView === MultiIndexEnum.Code ? MultiIndexEnum.None : MultiIndexEnum.Code)}
                         className={`rounded ${activeView === MultiIndexEnum.Code ? 'bg-blue-400' : 'bg-blue-300'} text-white text-xl font-bold p-5 w-full max-w-[20rem] transition-colors`}
                     >
-                        {activeView === MultiIndexEnum.Code ? "Back" : "Join with Code"}
+                        {activeView === MultiIndexEnum.Code ? t("common.back") : t("games.guessPlayer.joinWithCode")}
                     </motion.button>
 
                     <AnimatePresence>
@@ -188,7 +190,8 @@ export default function GuessThePlayerMaker() {
                             >
                                 <input
                                     type="text"
-                                    placeholder="Enter Room Code (e.g. AX-50)"
+                                    dir="ltr"
+                                    placeholder={t("games.guessPlayer.codePlaceholder")}
                                     value={code}
                                     onChange={(e) => setCode(e.target.value)}
                                     className="w-full p-3 border rounded text-center font-mono text-lg"
@@ -196,7 +199,7 @@ export default function GuessThePlayerMaker() {
                                 <button
                                     onClick={() => handleOnClickJoinWithCode()}
                                     className="mt-3 w-full bg-blue-500 text-white py-2 rounded font-bold hover:bg-blue-600">
-                                    Join Now
+                                    {t("games.guessPlayer.joinNow")}
                                 </button>
                             </motion.div>
                         )}

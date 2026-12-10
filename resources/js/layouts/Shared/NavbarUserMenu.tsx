@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
     LayoutDashboard,
     User as UserIcon,
@@ -22,11 +23,11 @@ export interface NavbarUserMenuProps {
 }
 
 export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({ user, onLogout }) => {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
 
-    // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -47,19 +48,16 @@ export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({ user, onLogout }
 
     return (
         <div className="relative flex items-center gap-2" ref={dropdownRef}>
-
-
-            {/* Profile Trigger Button */}
             <button
                 type="button"
                 onClick={() => setIsOpen((prev) => !prev)}
-                className="flex items-center gap-2.5 p-1.5 pl-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="flex items-center gap-2.5 p-1.5 ps-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
                 <div className="relative w-8 h-8 rounded-lg overflow-hidden bg-primary/10 border border-primary/30 flex items-center justify-center font-bold text-primary text-sm">
                     {user?.avatar ? (
                         <img
                             src={user.avatar}
-                            alt={user.name || 'User Avatar'}
+                            alt={user.name || t('common.userProfile')}
                             className="w-full h-full object-cover"
                         />
                     ) : (
@@ -67,12 +65,12 @@ export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({ user, onLogout }
                     )}
                 </div>
 
-                <div className="hidden lg:flex flex-col text-left">
+                <div className="hidden lg:flex flex-col text-start">
                     <span className="text-sm font-semibold text-on-surface leading-tight">
-                        {user?.name || 'Player'}
+                        {user?.name || t('common.player')}
                     </span>
                     <span className="text-[11px] font-medium text-primary leading-tight">
-                        {user?.coins !== undefined ? `${user.coins.toLocaleString()} Coins` : 'Pro'}
+                        {user?.coins !== undefined ? `${user.coins.toLocaleString()} ${t('common.coins')}` : t('common.pro')}
                     </span>
                 </div>
 
@@ -82,20 +80,17 @@ export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({ user, onLogout }
                 />
             </button>
 
-            {/* Dropdown Menu */}
             {isOpen && (
-                <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-surface-container-high border border-outline-variant/60 shadow-2xl shadow-black/60 py-2 z-50 backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150">
-                    {/* User Info Header (Mobile/Tablet view) */}
+                <div className="absolute end-0 top-full mt-2 w-56 rounded-2xl bg-surface-container-high border border-outline-variant/60 shadow-2xl shadow-black/60 py-2 z-50 backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="px-4 py-2.5 border-b border-outline-variant/30 mb-1">
                         <p className="text-sm font-bold text-on-surface truncate">
-                            {user?.name || 'User Profile'}
+                            {user?.name || t('common.userProfile')}
                         </p>
-                        <p className="text-xs text-on-surface-variant truncate">
+                        <p className="text-xs text-on-surface-variant truncate" dir="ltr">
                             {user?.email || 'player@fotfun.com'}
                         </p>
                     </div>
 
-                    {/* Navigation Links */}
                     <div className="px-1.5 space-y-0.5">
                         <Link
                             to="/dashboard"
@@ -103,7 +98,7 @@ export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({ user, onLogout }
                             className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-on-surface rounded-xl hover:bg-surface-bright hover:text-primary transition-colors"
                         >
                             <LayoutDashboard className="w-4 h-4 text-primary" />
-                            <span>Dashboard</span>
+                            <span>{t('common.dashboard')}</span>
                         </Link>
 
                         <Link
@@ -112,7 +107,7 @@ export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({ user, onLogout }
                             className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-on-surface rounded-xl hover:bg-surface-bright hover:text-primary transition-colors"
                         >
                             <UserIcon className="w-4 h-4 text-tertiary" />
-                            <span>Profile</span>
+                            <span>{t('common.profile')}</span>
                         </Link>
 
                         <Link
@@ -121,21 +116,20 @@ export const NavbarUserMenu: React.FC<NavbarUserMenuProps> = ({ user, onLogout }
                             className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-on-surface rounded-xl hover:bg-surface-bright hover:text-primary transition-colors"
                         >
                             <Users className="w-4 h-4 text-accent-cyan" />
-                            <span>My Team</span>
+                            <span>{t('nav.myTeam')}</span>
                         </Link>
                     </div>
 
                     <div className="my-1.5 border-t border-outline-variant/30" />
 
-                    {/* Logout Action */}
                     <div className="px-1.5">
                         <button
                             type="button"
                             onClick={handleLogout}
                             className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-secondary hover:text-white rounded-xl hover:bg-secondary/20 transition-colors"
                         >
-                            <LogOut className="w-4 h-4" />
-                            <span>Logout</span>
+                            <LogOut className="w-4 h-4 rtl:rotate-180" />
+                            <span>{t('common.logout')}</span>
                         </button>
                     </div>
                 </div>

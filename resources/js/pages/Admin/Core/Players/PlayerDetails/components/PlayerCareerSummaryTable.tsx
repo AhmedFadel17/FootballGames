@@ -1,3 +1,4 @@
+﻿import { useTranslation } from "react-i18next";
 import { PlayerCareerSummary } from "@/types";
 
 interface PlayerCareerSummaryTableProps {
@@ -5,10 +6,12 @@ interface PlayerCareerSummaryTableProps {
 }
 
 export default function PlayerCareerSummaryTable({ summaries }: PlayerCareerSummaryTableProps) {
+    const { t } = useTranslation();
+
     if (!summaries || summaries.length === 0) {
         return (
             <div className="glass-card rounded-2xl p-12 text-center border border-white/5 text-white/40">
-                No career summary recorded for this player yet.
+                {t("admin.players.details.noCareerSummary")}
             </div>
         );
     }
@@ -29,16 +32,16 @@ export default function PlayerCareerSummaryTable({ summaries }: PlayerCareerSumm
     return (
         <div className="glass-card rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
             <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
+                <table className="w-full text-start border-collapse text-sm">
                     <thead>
                         <tr className="bg-white/5 text-[11px] font-black uppercase tracking-wider text-white/40 border-b border-white/10">
-                            <th className="py-4 px-6">Team</th>
-                            <th className="py-4 px-3 text-center">Apps</th>
-                            <th className="py-4 px-3 text-center text-emerald-400">Goals</th>
-                            <th className="py-4 px-3 text-center text-accent-cyan">Assists</th>
-                            <th className="py-4 px-3 text-center text-amber-300">YC</th>
-                            <th className="py-4 px-3 text-center text-rose-400">RC</th>
-                            <th className="py-4 px-3 text-center">Mins</th>
+                            <th className="py-4 px-6">{t("admin.columns.team")}</th>
+                            <th className="py-4 px-3 text-center">{t("admin.players.details.appsShort")}</th>
+                            <th className="py-4 px-3 text-center text-emerald-400">{t("admin.players.details.goals")}</th>
+                            <th className="py-4 px-3 text-center text-accent-cyan">{t("admin.players.details.assists")}</th>
+                            <th className="py-4 px-3 text-center text-amber-300">{t("admin.players.details.ycShort")}</th>
+                            <th className="py-4 px-3 text-center text-rose-400">{t("admin.players.details.rcShort")}</th>
+                            <th className="py-4 px-3 text-center">{t("admin.players.details.minsShort")}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
@@ -52,7 +55,7 @@ export default function PlayerCareerSummaryTable({ summaries }: PlayerCareerSumm
                                             className="w-6 h-6 object-contain shrink-0"
                                         />
                                     )}
-                                    <span>{item.team?.name || "N/A"}</span>
+                                    <span>{item.team?.name || t("common.na")}</span>
                                 </td>
                                 <td className="py-4 px-3 text-center text-white/80">{item.appearances ?? 0}</td>
                                 <td className="py-4 px-3 text-center font-bold text-emerald-400">{item.goals ?? 0}</td>
@@ -67,7 +70,7 @@ export default function PlayerCareerSummaryTable({ summaries }: PlayerCareerSumm
                     {/* Overall Career Totals Footer */}
                     <tfoot>
                         <tr className="bg-white/10 font-bold border-t-2 border-white/10 text-white">
-                            <td className="py-4 px-6 uppercase tracking-wider text-xs">Overall Total</td>
+                            <td className="py-4 px-6 uppercase tracking-wider text-xs">{t("admin.players.details.overallTotal")}</td>
                             <td className="py-4 px-3 text-center">{careerTotals.appearances}</td>
                             <td className="py-4 px-3 text-center text-emerald-400">{careerTotals.goals}</td>
                             <td className="py-4 px-3 text-center text-accent-cyan">{careerTotals.assists}</td>

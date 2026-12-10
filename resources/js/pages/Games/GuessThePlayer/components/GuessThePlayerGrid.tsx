@@ -1,4 +1,5 @@
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useTranslation } from "react-i18next";
 import GuessThePlayerCard from "./GuessThePlayerCard";
 import { useEffect, useMemo } from "react";
 import { useWebRTC } from "@/hooks/useWebRTC";
@@ -10,6 +11,7 @@ import { useAppAuth } from "@/hooks/useAppAuth";
 interface GuessThePlayerGridProps { }
 
 export default function GuessThePlayerGrid({ }: GuessThePlayerGridProps) {
+  const { t } = useTranslation();
   const { isActive, game, isFinished, result } = useAppSelector((s) => s.guessThePlayer);
   const { onlineUsers } = useAppSelector(state => state.room);
   const { user } = useAppAuth();
@@ -46,24 +48,26 @@ export default function GuessThePlayerGrid({ }: GuessThePlayerGridProps) {
             <div className="text-center">
               <p className="text-2xl font-bold bg-primary rounded-top py-4 text-secondary">
                 {result.status === 'won' ?
-                  "🎉 Congratulations!"
-                  : "Game Over"
+                  t("games.guessPlayer.congratsBanner")
+                  : t("games.gameOver")
                 }
               </p>
             </div>
             <div className="p-4 text-center">
               {result.status === 'won' ? (
-                <h2>🎉 Congratulations! You won the game!</h2>
+                <h2>{t("games.guessPlayer.congratsTitle")}</h2>
               ) : (
-                <h2>Game Over. Better luck next time!</h2>
+                <h2>{t("games.guessPlayer.defeatTitle")}</h2>
               )}
 
               <div className="py-2 grid grid-cols-2 gap-4 text-lg">
-                <span>Score</span>
+                <span>{t("games.score")}</span>
                 <span className="font-bold text-xl text-green-500">{result.score}</span>
 
-                <span>Status</span>
-                <span className={`font-bold text-xl  ${result.status === 'won' ? 'text-green-500' : 'text-red-500'}`}>{result.status}</span>
+                <span>{t("common.status")}</span>
+                <span className={`font-bold text-xl  ${result.status === 'won' ? 'text-green-500' : 'text-red-500'}`}>
+                  {result.status === 'won' ? t("games.guessPlayer.statusWon") : result.status === 'lost' ? t("games.guessPlayer.statusLost") : result.status}
+                </span>
               </div>
 
               <div className="py-2">
@@ -73,7 +77,7 @@ export default function GuessThePlayerGrid({ }: GuessThePlayerGridProps) {
                   onClick={() => dispatch(resetGame())}
                   className="rounded bg-primary uppercase hover:text-secondary text-white font-bold px-5 py-2"
                 >
-                  Play Again
+                  {t("games.maker.playAgain")}
                 </motion.button>
               </div>
             </div>

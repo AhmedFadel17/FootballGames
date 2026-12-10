@@ -1,4 +1,4 @@
-// // import { useGetMyNotificationsQuery, useMarkAllNotificationsAsReadMutation } from "@/store/apis";
+﻿// // import { useGetMyNotificationsQuery, useMarkAllNotificationsAsReadMutation } from "@/store/apis";
 // import { Menu, Transition } from "@headlessui/react";
 // import { Fragment, useEffect, useState } from "react";
 // // import { Notification } from "@/types";
@@ -71,7 +71,7 @@
 //                     notifications
 //                 </span>
 //                 {hasNotifications && (
-//                     <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-yellow-400 rounded-full border-2 border-[#12131a] shadow-[0_0_10px_rgba(250,204,21,0.5)]"></span>
+//                     <span className="absolute top-2.5 end-2.5 w-2.5 h-2.5 bg-yellow-400 rounded-full border-2 border-[#12131a] shadow-[0_0_10px_rgba(250,204,21,0.5)]"></span>
 //                 )}
 //             </Menu.Button>
 //             <Transition
@@ -83,7 +83,7 @@
 //                 leaveFrom="transform opacity-100 scale-100 translate-y-0"
 //                 leaveTo="transform opacity-0 scale-95 -translate-y-2"
 //             >
-//                 <Menu.Items className="absolute right-0 bg-[#12131a] w-80 origin-top-right border border-white/10 rounded-lg overflow-hidden focus:outline-none z-50 shadow-2xl">
+//                 <Menu.Items className="absolute end-0 bg-[#12131a] w-80 origin-top-right border border-white/10 rounded-lg overflow-hidden focus:outline-none z-50 shadow-2xl">
 //                     <div className="p-4 border-b border-white/5 bg-white/5">
 //                         <div className="flex items-center justify-between">
 //                             <h3 className="text-sm font-bold text-white tracking-wide">
@@ -120,7 +120,7 @@
 //                             </div>
 //                         ) : (
 //                             mergedNotifications.map((item) => (
-//                                 <div key={item.id} className={`p-4 hover:bg-white/[0.02] transition-colors flex flex-col gap-1 ${!item.isRead ? 'border-l-2 border-l-yellow-400/60' : ''}`}>
+//                                 <div key={item.id} className={`p-4 hover:bg-white/[0.02] transition-colors flex flex-col gap-1 ${!item.isRead ? 'border-s-2 border-s-yellow-400/60' : ''}`}>
 //                                     <div className="flex items-start justify-between gap-2">
 //                                         <span className={`text-xs font-semibold ${getTypeColorClass(item.type)}`}>
 //                                             {item.title}

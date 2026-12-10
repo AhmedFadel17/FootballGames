@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { FaHeart } from "react-icons/fa";
 import { Search } from "lucide-react";
@@ -24,6 +25,7 @@ interface TopListGameProps {
 }
 
 export default function TopListGame({ isActive }: TopListGameProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -86,7 +88,7 @@ export default function TopListGame({ isActive }: TopListGameProps) {
   if (!isActive || !topListGame) {
     return (
       <div className="flex items-center justify-center text-center p-4 border-2 border-outline/20 min-h-[20rem] rounded-2xl">
-        <p className="text-xl font-black text-on-surface-variant">Top 10 List Game</p>
+        <p className="text-xl font-black text-on-surface-variant">{t("games.topList.title")}</p>
       </div>
     );
   }
@@ -113,17 +115,17 @@ export default function TopListGame({ isActive }: TopListGameProps) {
             <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <div>
               <span className="text-xs uppercase font-bold text-primary tracking-wider block">
-                Top 10 Challenge
+                {t("games.topList.challengeLabel")}
               </span>
               <h2 className="text-lg font-black text-on-surface leading-tight">
-                {question?.title ?? "Football Top 10"}
+                {question?.title ?? t("games.topList.defaultTitle")}
               </h2>
             </div>
           </div>
 
           {/* Chances / Lives Counter */}
           <div className="flex items-center gap-3 bg-surface-container-high/80 px-4 py-2 rounded-xl border border-outline/30">
-            <span className="text-xs font-semibold text-on-surface-variant">Lives:</span>
+            <span className="text-xs font-semibold text-on-surface-variant">{t("games.topList.livesLabel")}</span>
             <div className="flex items-center gap-1.5">
               {Array.from({ length: maxAttempts }).map((_, i) => {
                 const isAlive = i < maxAttempts - wrongAnswers;
@@ -149,7 +151,7 @@ export default function TopListGame({ isActive }: TopListGameProps) {
               className="w-full sm:w-auto bg-primary hover:bg-on-primary-container text-on-primary font-bold px-8 py-3.5 rounded-xl uppercase tracking-widest shadow-[0_0_20px_rgba(0,242,255,0.3)] hover:shadow-[0_0_30px_rgba(0,242,255,0.5)] transition-all flex items-center justify-center gap-3 cursor-pointer"
             >
               <Search className="w-5 h-5" />
-              <span>Make a Guess</span>
+              <span>{t("games.topList.makeGuess")}</span>
             </motion.button>
           </div>
         )}
@@ -157,7 +159,7 @@ export default function TopListGame({ isActive }: TopListGameProps) {
         {/* List Slots */}
         {isGameLoading ? (
           <div className="flex justify-center items-center h-64 text-on-surface-variant font-medium">
-            Loading Top 10 Challenge details...
+            {t("games.topList.loadingDetails")}
           </div>
         ) : (
           <div className="flex flex-col gap-3.5">
@@ -200,7 +202,7 @@ export default function TopListGame({ isActive }: TopListGameProps) {
         isLoading={isResultsLoading}
         error={resultsError}
         results={results?.data}
-        gameTitle="Football Top 10"
+        gameTitle={t("games.topList.modalTitle")}
         onPlayAgain={() => dispatch(resetTopListGame())}
         onExploreGames={() => {
           dispatch(resetTopListGame());

@@ -1,8 +1,9 @@
 import { Link } from "react-router";
-import { MainRoutes } from "@/routes";
-import Button from "@/components/ui/Buttons/Button";
+import { useTranslation } from "react-i18next";
 import { footerData } from "@/routes/footer";
+
 const AppFooter: React.FC = () => {
+    const { t } = useTranslation();
     const appName = import.meta.env.VITE_APP_NAME ?? "FG";
 
     return (
@@ -22,33 +23,28 @@ const AppFooter: React.FC = () => {
                     <div className="md:max-w-md lg:col-span-2">
                         <div className='flex items-center gap-2'>
                             <img src='./images/logo/logo-icon.svg' width={50} height={100} alt='' />
-                            <h1 className={`text-xl font-bold text-main`}>{appName}</h1>
+                            <h1 className="text-xl font-bold text-main">{appName}</h1>
                         </div>
 
                         <div className="mt-4 lg:max-w-sm">
                             <p className="text-sm text-gray-300">
-                                {footerData.description}
+                                {t(footerData.description, { defaultValue: footerData.description })}
                             </p>
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-5 row-gap-8 lg:col-span-4 md:grid-cols-4">
                         {footerData.links.map(({ title, links }, index) => (
-                            <div
-                                key={index}
-                            >
+                            <div key={index}>
                                 <p className="text-white text-lg font-semibold tracking-wide text-teal-accent-400">
-                                    {title}
+                                    {t(title, { defaultValue: title })}
                                 </p>
                                 <ul className="mt-2 space-y-2">
-
-                                    {links.map(({ title, path }, index) => (
-                                        <li
-                                            key={index}
-                                        >
+                                    {links.map(({ title: linkTitle, path }, linkIndex) => (
+                                        <li key={linkIndex}>
                                             <Link
                                                 to={path}
                                                 className="text-sm transition-colors duration-300 text-gray-300 hover:text-teal-accent-400">
-                                                {title}
+                                                {t(linkTitle, { defaultValue: linkTitle })}
                                             </Link>
                                         </li>
                                     ))}
@@ -59,11 +55,11 @@ const AppFooter: React.FC = () => {
                 </div>
                 <div className="flex flex-col justify-between pt-5 pb-10 border-t border-deep-purple-accent-200 sm:flex-row">
                     <p className="text-sm text-gray-300">
-                        © Copyright {new Date().getFullYear()} {appName} Inc. All rights reserved.
+                        © {new Date().getFullYear()} {appName} Inc. {t("common.allRightsReserved")}
                     </p>
 
-                    <div className="flex items-center mt-4 space-x-4 sm:mt-0">
-                        {footerData.social.map(({ title, path, icon: Icon }, index) => (
+                    <div className="flex items-center mt-4 gap-4 sm:mt-0">
+                        {footerData.social.map(({ path, icon: Icon }, index) => (
                             <Link
                                 key={index}
                                 to={path}
@@ -75,7 +71,6 @@ const AppFooter: React.FC = () => {
                 </div>
             </div>
         </div>
-
     );
 };
 

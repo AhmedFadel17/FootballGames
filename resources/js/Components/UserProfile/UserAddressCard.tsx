@@ -1,4 +1,4 @@
-import { useModal } from "../../hooks/useModal";
+﻿import { useModal } from "../../hooks/useModal";
 import { Modal } from "../ui/modal";
 import Button from "../ui/Buttons/Button";
 import Input from "../form/input/InputField";
@@ -84,7 +84,7 @@ export default function UserAddressCard() {
       </div>
       <Modal isOpen={isOpen} onClose={closeModal} className="max-w-[700px] m-4">
         <div className="relative w-full p-4 overflow-y-auto bg-white no-scrollbar rounded-3xl dark:bg-gray-900 lg:p-11">
-          <div className="px-2 pr-14">
+          <div className="px-2 pe-14">
             <h4 className="mb-2 text-2xl font-semibold text-gray-800 dark:text-white/90">
               Edit Address
             </h4>

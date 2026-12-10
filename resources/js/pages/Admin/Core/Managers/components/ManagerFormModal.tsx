@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
     useCreateManagerMutation,
     useUpdateManagerMutation,
@@ -42,6 +43,7 @@ export default function ManagerFormModal({
     initialData,
     onSuccess,
 }: ManagerFormModalProps) {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState(EMPTY_FORM);
     const [validationErrors, setValidationErrors] = useState<Record<string, string[]> | string | null>(null);
 
@@ -76,7 +78,7 @@ export default function ManagerFormModal({
         setValidationErrors(null);
 
         if (!formData.name.trim()) {
-            setValidationErrors("Manager name is required.");
+            setValidationErrors(t("admin.managers.nameRequired"));
             return;
         }
 
@@ -94,18 +96,18 @@ export default function ManagerFormModal({
         try {
             if (mode === "create") {
                 await createManager(payload as any).unwrap();
-                showToast.success("Manager Created", `${payload.name} has been added.`);
+                showToast.success(t("admin.managers.createdTitle"), t("admin.managers.createdDesc", { name: payload.name }));
             } else if (initialData) {
                 await updateManager({ id: initialData.id, body: payload }).unwrap();
-                showToast.success("Manager Updated", `${payload.name} has been updated.`);
+                showToast.success(t("admin.managers.updatedTitle"), t("admin.managers.updatedDesc", { name: payload.name }));
             }
             onSuccess?.();
             onClose();
         } catch (error: any) {
-            setValidationErrors(error?.data?.errors || error?.data?.message || "A system error occurred.");
+            setValidationErrors(error?.data?.errors || error?.data?.message || t("admin.modals.systemError"));
             showToast.error(
-                mode === "create" ? "Creation Failed" : "Update Failed",
-                error?.data?.message || "Please check the form fields."
+                mode === "create" ? t("admin.modals.creationFailed") : t("admin.modals.updateFailed"),
+                error?.data?.message || t("admin.modals.checkFormFields")
             );
         }
     };
@@ -115,18 +117,18 @@ export default function ManagerFormModal({
             isOpen={isOpen}
             onClose={onClose}
             mode={mode}
-            entityLabel="Manager"
+            entityLabel={t("admin.managers.entityLabel")}
             subtitle={
                 mode === "edit" && initialData
-                    ? `Updating #${initialData.id} · ${initialData.name}`
-                    : "Register a football head coach or manager"
+                    ? t("admin.modals.updatingRecord", { id: initialData.id, name: initialData.name })
+                    : t("admin.managers.formSubtitle")
             }
             isSubmitting={isSubmitting}
             onSubmit={handleSubmit}
             validationErrors={validationErrors}
             size="lg"
         >
-            <FormSection title="Identity & Portrait" icon="person">
+            <FormSection title={t("admin.modals.identityPortrait")} icon="person">
                 <MediaPreviewField
                     imageUrl={formData.img_src}
                     alt={formData.name}
@@ -135,19 +137,19 @@ export default function ManagerFormModal({
                 >
                     <div>
                         <label className={formLabelClass}>
-                            Manager Name <span className="text-rose-400">*</span>
+                            {t("admin.managers.nameLabel")} <span className="text-rose-400">*</span>
                         </label>
                         <input
                             type="text"
                             required
-                            placeholder="e.g. Pep Guardiola"
+                            placeholder={t("admin.managers.namePlaceholder")}
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             className={formInputClass}
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>Portrait Image URL</label>
+                        <label className={formLabelClass}>{t("admin.modals.portraitImageUrl")}</label>
                         <input
                             type="text"
                             placeholder="https://..."
@@ -159,16 +161,16 @@ export default function ManagerFormModal({
                 </MediaPreviewField>
             </FormSection>
 
-            <FormSection title="Club & Nationality" icon="public">
+            <FormSection title={t("admin.modals.clubNationality")} icon="public">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className={formLabelClass}>Country</label>
+                        <label className={formLabelClass}>{t("admin.modals.country")}</label>
                         <select
                             value={formData.country_id || ""}
                             onChange={(e) => setFormData({ ...formData, country_id: Number(e.target.value) })}
                             className={formSelectClass}
                         >
-                            <option value="">Select Country</option>
+                            <option value="">{t("admin.modals.selectCountry")}</option>
                             {countries?.data.map((country) => (
                                 <option key={country.value} value={country.value}>
                                     {country.label}
@@ -177,7 +179,7 @@ export default function ManagerFormModal({
                         </select>
                     </div>
                     <div>
-                        <label className={formLabelClass}>Current Club</label>
+                        <label className={formLabelClass}>{t("admin.columns.currentClub")}</label>
                         <select
                             value={formData.current_team_id || ""}
                             onChange={(e) =>
@@ -185,7 +187,7 @@ export default function ManagerFormModal({
                             }
                             className={formSelectClass}
                         >
-                            <option value="">Select Current Club</option>
+                            <option value="">{t("admin.modals.selectCurrentClub")}</option>
                             {teams?.data.map((team) => (
                                 <option key={team.value} value={team.value}>
                                     {team.label}
@@ -196,10 +198,10 @@ export default function ManagerFormModal({
                 </div>
             </FormSection>
 
-            <FormSection title="External Identifiers & Status" icon="link">
+            <FormSection title={t("admin.modals.externalIdentifiersStatus")} icon="link">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label className={formLabelClass}>Popularity</label>
+                        <label className={formLabelClass}>{t("admin.modals.popularity")}</label>
                         <input
                             type="number"
                             value={formData.popularity}
@@ -208,7 +210,7 @@ export default function ManagerFormModal({
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>Scraper Slug</label>
+                        <label className={formLabelClass}>{t("admin.modals.scraperSlug")}</label>
                         <input
                             type="text"
                             value={formData.slug}
@@ -217,7 +219,7 @@ export default function ManagerFormModal({
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>API ID</label>
+                        <label className={formLabelClass}>{t("admin.modals.apiId")}</label>
                         <input
                             type="number"
                             value={formData.api_id}
@@ -228,8 +230,8 @@ export default function ManagerFormModal({
                 </div>
                 <div className="flex items-center justify-between pt-1">
                     <div>
-                        <span className="text-xs font-semibold text-[#dae2fd]">Retired Manager</span>
-                        <p className="text-[11px] text-slate-400">Mark as no longer actively coaching</p>
+                        <span className="text-xs font-semibold text-[#dae2fd]">{t("admin.managers.retiredTitle")}</span>
+                        <p className="text-[11px] text-slate-400">{t("admin.managers.retiredDesc")}</p>
                     </div>
                     <button
                         type="button"
@@ -242,7 +244,7 @@ export default function ManagerFormModal({
                     >
                         <span
                             className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-                                formData.is_retired ? "translate-x-5" : "translate-x-0"
+                                formData.is_retired ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"
                             }`}
                         />
                     </button>

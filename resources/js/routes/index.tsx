@@ -1,8 +1,14 @@
 import { Navigate } from "react-router-dom";
 import { AppRoute } from "@/types/ui";
+import { useAppAuth } from "@/hooks/useAppAuth";
 
 import UserHome from "@/pages/Dashboard/Home";
 import AdminHome from "@/pages/Admin/Home";
+
+function DashboardHomeByRole() {
+  const { isAdmin } = useAppAuth();
+  return isAdmin ? <AdminHome /> : <UserHome />;
+}
 
 import BingoGame from "@/pages/Games/Bingo";
 import TopListGame from "@/pages/Games/TopList";
@@ -93,7 +99,7 @@ export const AppUserRoutes: AppRoute[] = [
   {
     path: "/dashboard",
     label: "Dashboard",
-    element: <UserHome />,
+    element: <DashboardHomeByRole />,
   },
   {
     path: "/games/bingo-football",
@@ -150,7 +156,7 @@ export const AppAdminRoutes: AppRoute[] = [
   {
     path: "/dashboard/admin",
     label: "Dashboard",
-    element: <AdminHome />,
+    element: <Navigate to="/dashboard" replace />,
   },
   {
     path: "/dashboard/admin/continents",

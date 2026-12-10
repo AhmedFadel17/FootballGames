@@ -1,5 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import {
     Trophy,
     Coins,
@@ -56,12 +57,14 @@ export default function GameResultModal({
     isLoading,
     error,
     results,
-    gameTitle = "Football Game",
+    gameTitle,
     player,
     onPlayAgain,
     onExploreGames,
     onClose,
 }: BingoResultModalProps) {
+    const { t } = useTranslation();
+    const resolvedGameTitle = gameTitle ?? t("common.resultModal.defaultGame");
     const isWon =
         results?.is_winner === true ||
         results?.status === "won" ||
@@ -72,11 +75,11 @@ export default function GameResultModal({
     const xpEarned = results?.earned_xp ?? 0;
     const finalScore = results?.score ?? 0;
     const matchTime = formatDuration(results?.duration_seconds);
+
     return (
         <AnimatePresence>
             {isOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-                    {/* Backdrop */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -85,7 +88,6 @@ export default function GameResultModal({
                         className="fixed inset-0 bg-black/80 backdrop-blur-md"
                     />
 
-                    {/* Modal Card */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -96,32 +98,28 @@ export default function GameResultModal({
                             : "border-outline-variant/60 shadow-[0_0_40px_rgba(0,0,0,0.6)]"
                             }`}
                     >
-                        {/* Top Accent Line */}
                         <div
-                            className={`absolute top-0 left-0 right-0 h-1 ${isWon
+                            className={`absolute top-0 start-0 end-0 h-1 ${isWon
                                 ? "bg-gradient-to-r from-yellow-300 via-amber-400 to-primary animate-pulse"
                                 : "bg-gradient-to-r from-transparent via-secondary/80 to-transparent"
                                 }`}
                         />
 
-                        {/* Ambient Glows */}
                         <div
-                            className={`absolute -top-16 left-1/2 -translate-x-1/2 w-72 h-36 rounded-full blur-[70px] pointer-events-none ${isWon ? "bg-amber-400/25" : "bg-secondary/20"
+                            className={`absolute -top-16 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-72 h-36 rounded-full blur-[70px] pointer-events-none ${isWon ? "bg-amber-400/25" : "bg-secondary/20"
                                 }`}
                         />
 
-                        {/* Close button (if onClose provided) */}
                         {onClose && (
                             <button
                                 onClick={onClose}
-                                className="absolute top-4 right-4 p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors z-20 cursor-pointer"
-                                aria-label="Close"
+                                className="absolute top-4 end-4 p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors z-20 cursor-pointer"
+                                aria-label={t("common.close")}
                             >
                                 <X className="w-5 h-5" />
                             </button>
                         )}
 
-                        {/* Loading State */}
                         {isLoading && (
                             <div className="py-14 text-center space-y-4">
                                 <motion.div
@@ -130,15 +128,14 @@ export default function GameResultModal({
                                     className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto"
                                 />
                                 <p className="text-on-surface font-semibold text-lg">
-                                    Calculating Match Rewards...
+                                    {t("common.resultModal.calculating")}
                                 </p>
                                 <p className="text-on-surface-variant text-sm">
-                                    Finalizing scores and earnings
+                                    {t("common.resultModal.finalizing")}
                                 </p>
                             </div>
                         )}
 
-                        {/* Error State */}
                         {error && (
                             <div className="py-8 text-center space-y-4">
                                 <div className="w-14 h-14 mx-auto rounded-2xl bg-secondary/15 border border-secondary/30 flex items-center justify-center text-secondary">
@@ -146,10 +143,10 @@ export default function GameResultModal({
                                 </div>
                                 <div>
                                     <h3 className="text-lg font-bold text-on-surface">
-                                        Unable to Load Results
+                                        {t("common.resultModal.unableToLoad")}
                                     </h3>
                                     <p className="text-sm text-on-surface-variant mt-1">
-                                        There was an issue fetching your match statistics.
+                                        {t("common.resultModal.unableToLoadDesc")}
                                     </p>
                                 </div>
                                 <div className="flex justify-center gap-3 pt-2">
@@ -157,24 +154,22 @@ export default function GameResultModal({
                                         onClick={onPlayAgain}
                                         className="px-5 py-2.5 rounded-xl bg-primary text-slate-950 font-bold hover:brightness-110 transition-all cursor-pointer"
                                     >
-                                        Try Again
+                                        {t("common.tryAgain")}
                                     </button>
                                     {onExploreGames && (
                                         <button
                                             onClick={onExploreGames}
                                             className="px-5 py-2.5 rounded-xl border border-outline text-on-surface hover:bg-surface-container-high transition-all cursor-pointer"
                                         >
-                                            Explore Games
+                                            {t("common.resultModal.exploreGames")}
                                         </button>
                                     )}
                                 </div>
                             </div>
                         )}
 
-                        {/* Success Result View */}
                         {!isLoading && !error && results && (
                             <div className="flex flex-col items-center text-center space-y-5">
-                                {/* Header Icon with Animation */}
                                 <div className="relative pt-2">
                                     {isWon ? (
                                         <>
@@ -190,7 +185,7 @@ export default function GameResultModal({
                                                 className="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-orange-500 flex items-center justify-center shadow-xl border-2 border-yellow-200/60"
                                             >
                                                 <Trophy className="w-10 h-10 text-slate-950 stroke-[2.2]" />
-                                                <Sparkles className="w-5 h-5 text-yellow-100 absolute -top-2 -right-2 animate-bounce" />
+                                                <Sparkles className="w-5 h-5 text-yellow-100 absolute -top-2 -end-2 animate-bounce" />
                                             </motion.div>
                                         </>
                                     ) : (
@@ -205,7 +200,6 @@ export default function GameResultModal({
                                     )}
                                 </div>
 
-                                {/* Title & Game Name */}
                                 <div className="space-y-1">
                                     <motion.h2
                                         initial={{ opacity: 0, y: 10 }}
@@ -216,27 +210,28 @@ export default function GameResultModal({
                                             : "text-on-surface"
                                             }`}
                                     >
-                                        {isWon ? `${gameTitle} Won!` : "Full Time"}
+                                        {isWon
+                                            ? t("common.resultModal.gameWon", { game: resolvedGameTitle })
+                                            : t("common.resultModal.fullTime")}
                                     </motion.h2>
                                     <p className="text-xs sm:text-sm text-on-surface-variant font-medium">
                                         {isWon
-                                            ? "Incredible match! Challenge completed successfully."
-                                            : "No remaining attempts. Better luck next time!"}
+                                            ? t("common.resultModal.wonSubtitle")
+                                            : t("common.resultModal.lostSubtitle")}
                                     </p>
                                 </div>
 
-                                {/* Target Player Reveal Card (if provided) */}
                                 {player && (
                                     <motion.div
                                         initial={{ opacity: 0, scale: 0.95 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         transition={{ delay: 0.12 }}
-                                        className="w-full flex items-center gap-3 p-3 rounded-2xl bg-surface-container-high/80 border border-outline/30 text-left shadow-sm"
+                                        className="w-full flex items-center gap-3 p-3 rounded-2xl bg-surface-container-high/80 border border-outline/30 text-start shadow-sm"
                                     >
                                         <div className="relative w-14 h-14 rounded-full bg-surface-container-highest border-2 border-primary/50 overflow-hidden flex items-center justify-center shrink-0 shadow-md">
                                             <img
                                                 src={player.img_src || "https://via.placeholder.com/150/171f33/00F2FF?text=Player"}
-                                                alt={player.name || "Player"}
+                                                alt={player.name || t("common.player")}
                                                 className="w-full h-full object-cover"
                                                 onError={(e) => {
                                                     (e.target as HTMLImageElement).src = "https://via.placeholder.com/150/171f33/00F2FF?text=Player";
@@ -245,108 +240,99 @@ export default function GameResultModal({
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block">
-                                                Target Player
+                                                {t("common.resultModal.targetPlayer")}
                                             </span>
                                             <h3 className="text-base font-black text-on-surface truncate">
-                                                {player.name || player.fullname || "Mystery Player"}
+                                                {player.name || player.fullname || t("common.resultModal.mysteryPlayer")}
                                             </h3>
                                             {player.position && (
                                                 <span className="text-[11px] text-on-surface-variant font-medium">
-                                                    Position: {PlayerPosition[player.position]}
+                                                    {t("common.resultModal.position")}: {PlayerPosition[player.position]}
                                                 </span>
                                             )}
                                         </div>
                                     </motion.div>
                                 )}
 
-                                {/* Rewards Strip: Coins, Points, XP */}
                                 <motion.div
                                     initial={{ opacity: 0, y: 15 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.15 }}
                                     className="w-full grid grid-cols-3 gap-2.5 p-3 rounded-2xl bg-surface-container-low border border-outline-variant/40 backdrop-blur-md"
                                 >
-                                    {/* Coins */}
                                     <div className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 transition-transform hover:scale-[1.02]">
                                         <div className="flex items-center gap-1 text-amber-400 mb-1">
                                             <Coins className="w-4 h-4" />
                                             <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
-                                                Coins
+                                                {t("common.coins")}
                                             </span>
                                         </div>
-                                        <span className="text-xl sm:text-2xl font-black text-amber-400">
+                                        <span className="text-xl sm:text-2xl font-black text-amber-400" dir="ltr">
                                             +{coinsEarned}
                                         </span>
                                     </div>
 
-                                    {/* Points */}
                                     <div className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-primary/10 border border-primary/25 transition-transform hover:scale-[1.02]">
                                         <div className="flex items-center gap-1 text-primary mb-1">
                                             <Zap className="w-4 h-4" />
                                             <span className="text-[10px] font-extrabold uppercase tracking-wider text-on-primary-container">
-                                                Points
+                                                {t("common.points")}
                                             </span>
                                         </div>
-                                        <span className="text-xl sm:text-2xl font-black text-primary">
+                                        <span className="text-xl sm:text-2xl font-black text-primary" dir="ltr">
                                             +{pointsEarned}
                                         </span>
                                     </div>
 
-                                    {/* XP */}
                                     <div className="flex flex-col items-center justify-center p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/25 transition-transform hover:scale-[1.02]">
                                         <div className="flex items-center gap-1 text-purple-400 mb-1">
                                             <Star className="w-4 h-4" />
                                             <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">
-                                                XP
+                                                {t("common.xp")}
                                             </span>
                                         </div>
-                                        <span className="text-xl sm:text-2xl font-black text-purple-300">
+                                        <span className="text-xl sm:text-2xl font-black text-purple-300" dir="ltr">
                                             +{xpEarned}
                                         </span>
                                     </div>
                                 </motion.div>
 
-                                {/* Match Details Grid */}
                                 <motion.div
                                     initial={{ opacity: 0, y: 15 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.2 }}
                                     className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"
                                 >
-                                    {/* Score */}
                                     <div className="p-3 rounded-xl bg-surface-container-high/60 border border-outline-variant/30 flex flex-col">
                                         <span className="text-[10px] uppercase font-bold text-on-surface-variant flex justify-center items-center gap-1">
                                             <TrendingUp className="w-3 h-3 text-primary" />
-                                            Score
+                                            {t("common.resultModal.score")}
                                         </span>
                                         <span className="text-lg font-black text-on-surface mt-0.5">
                                             {finalScore}
                                         </span>
                                     </div>
 
-                                    {/* Duration */}
                                     <div className="p-3 rounded-xl bg-surface-container-high/60 border border-outline-variant/30 flex flex-col">
                                         <span className="text-[10px] uppercase font-bold text-on-surface-variant flex justify-center items-center gap-1">
                                             <Clock className="w-3 h-3 text-on-surface-variant" />
-                                            Time
+                                            {t("common.resultModal.time")}
                                         </span>
-                                        <span className="text-lg font-black text-on-surface mt-0.5">
+                                        <span className="text-lg font-black text-on-surface mt-0.5" dir="ltr">
                                             {matchTime}
                                         </span>
                                     </div>
 
-                                    {/* Rank */}
                                     <div className="p-3 rounded-xl bg-surface-container-high/60 border border-outline-variant/30 flex flex-col">
                                         <span className="text-[10px] uppercase font-bold text-on-surface-variant flex justify-center items-center gap-1">
                                             <Medal className="w-3 h-3 text-amber-400" />
-                                            Rank
+                                            {t("common.resultModal.rank")}
                                         </span>
-                                        <span className="text-lg font-black text-on-surface mt-0.5">
+                                        <span className="text-lg font-black text-on-surface mt-0.5" dir="ltr">
                                             {results.rank ? `#${results.rank}` : "-"}
                                         </span>
                                     </div>
 
-                                    {/* Outcome */}
                                     <div className="p-3 rounded-xl bg-surface-container-high/60 border border-outline-variant/30 flex flex-col">
                                         <span className="text-[10px] uppercase font-bold text-on-surface-variant flex justify-center items-center gap-1">
                                             {isWon ? (
@@ -354,18 +340,17 @@ export default function GameResultModal({
                                             ) : (
                                                 <XCircle className="w-3 h-3 text-secondary" />
                                             )}
-                                            Result
+                                            {t("common.resultModal.result")}
                                         </span>
                                         <span
                                             className={`text-lg font-black uppercase mt-0.5 ${isWon ? "text-green-400" : "text-secondary"
                                                 }`}
                                         >
-                                            {isWon ? "Win" : "Loss"}
+                                            {isWon ? t("common.resultModal.win") : t("common.resultModal.loss")}
                                         </span>
                                     </div>
                                 </motion.div>
 
-                                {/* Action Buttons */}
                                 <motion.div
                                     initial={{ opacity: 0, y: 15 }}
                                     animate={{ opacity: 1, y: 0 }}
@@ -379,7 +364,7 @@ export default function GameResultModal({
                                             className="flex-1 py-3 px-4 rounded-xl border border-outline-variant/60 hover:border-outline text-on-surface font-bold text-sm uppercase tracking-wider hover:bg-surface-container-high transition-all flex items-center justify-center gap-2 cursor-pointer"
                                         >
                                             <LayoutGrid className="w-4 h-4" />
-                                            <span>Explore Games</span>
+                                            <span>{t("common.resultModal.exploreGames")}</span>
                                         </button>
                                     )}
 
@@ -391,7 +376,7 @@ export default function GameResultModal({
                                         className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-primary to-orange-500 text-slate-950 font-black text-sm uppercase tracking-wider hover:brightness-110 shadow-lg shadow-primary/25 transition-all flex items-center justify-center gap-2 cursor-pointer border border-amber-200/40"
                                     >
                                         <RotateCcw className="w-4 h-4 stroke-[2.5]" />
-                                        <span>Play Again</span>
+                                        <span>{t("common.resultModal.playAgain")}</span>
                                     </motion.button>
                                 </motion.div>
                             </div>
@@ -402,4 +387,3 @@ export default function GameResultModal({
         </AnimatePresence>
     );
 }
-

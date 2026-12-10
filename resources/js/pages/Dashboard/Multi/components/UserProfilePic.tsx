@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 interface UserProfilePicProps {
   user?: User | null;
@@ -25,6 +26,7 @@ const UserProfilePic = ({
   size = 20,
   hasName = true
 }: UserProfilePicProps) => {
+  const { t } = useTranslation();
   let borderStyle;
   if (user) {
     if (isMe) {
@@ -63,7 +65,7 @@ const UserProfilePic = ({
         )}
       </div>
       {hasName &&
-        <p className="font-bold capitalize text-sm bg-gray-50 px-2 w-full rounded">{user ? user.username : "...."}</p>
+        <p className="font-bold capitalize text-sm bg-gray-50 px-2 w-full rounded">{user ? user.username : t("games.multi.emptySlotPlaceholder")}</p>
       }
     </div>
   );

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Lock, Sparkles, ChevronRight, Loader2, Shield } from "lucide-react";
 import { CareerStep } from "@/types";
 
@@ -21,6 +22,7 @@ export default function CareerStepsGrid({
   isRevealing,
   isFinished,
 }: CareerStepsGridProps) {
+  const { t } = useTranslation();
   const isAllRevealed = revealedCount >= totalSteps;
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -40,18 +42,18 @@ export default function CareerStepsGrid({
             >
               {/* Step Number Badge */}
               <div className="w-full flex items-center justify-between">
-                <span className="text-[9px] sm:text-[10px] font-bold text-on-surface-variant bg-surface/80 px-1.5 py-0.5 rounded-md border border-outline/20">
+                <span dir="ltr" className="text-[9px] sm:text-[10px] font-bold text-on-surface-variant bg-surface/80 px-1.5 py-0.5 rounded-md border border-outline/20">
                   #{index + 1}
                 </span>
                 {step.is_loan && step.is_revealed && (
                   <span className="text-[8px] sm:text-[9px] font-extrabold uppercase text-amber-400">
-                    Loan
+                    {t("games.career.loanBadge")}
                   </span>
                 )}
 
                 {isFinished && !step.is_revealed && index >= revealedCount && (
                   <span className="text-[8px] sm:text-[9px] font-extrabold uppercase text-amber-400">
-                    Revealed
+                    {t("games.career.revealedBadge")}
                   </span>
                 )}
               </div>
@@ -72,14 +74,14 @@ export default function CareerStepsGrid({
                     {step.team.name}
                   </span>
                   <span className="text-[9px] sm:text-[10px] text-on-surface-variant font-mono mt-0.5">
-                    {step.start_year || "—"} - {step.end_year || "Present"}
+                    {step.start_year || "—"} - {step.end_year || t("games.career.present")}
                   </span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center text-on-surface-variant/50 space-y-1 my-auto py-1">
                   <Lock className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.8]" />
                   <span className="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase">
-                    Locked
+                    {t("games.career.locked")}
                   </span>
                 </div>
               )}
@@ -100,13 +102,13 @@ export default function CareerStepsGrid({
             {isRevealing ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Revealing...</span>
+                <span>{t("games.career.revealing")}</span>
               </>
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                <span>Reveal Next Club</span>
-                <ChevronRight className="w-4 h-4" />
+                <span>{t("games.career.revealNextClub")}</span>
+                <ChevronRight className="w-4 h-4 rtl:rotate-180" />
               </>
             )}
           </button>

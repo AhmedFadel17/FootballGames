@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useCreatePlayerMutation, useGetCountriesLookupQuery, useGetTeamsLookupQuery } from "@/store/apis";
 import { showToast } from "@/utils/toast";
 import { PlayerPosition, PlayerPreferredFoot, PlayerSubPosition } from "@/types";
@@ -10,6 +11,7 @@ interface AddPlayerModalProps {
 }
 
 export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayerModalProps) {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState({
         name: "",
         fullname: "",
@@ -40,7 +42,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.name.trim()) {
-            showToast.error("Validation Error", "Player name is required.");
+            showToast.error(t("admin.modals.validationError"), t("admin.players.nameRequired"));
             return;
         }
 
@@ -65,20 +67,20 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                 is_retired: formData.is_retired,
             }).unwrap();
 
-            showToast.success("Player Created", "New player has been added successfully.");
+            showToast.success(t("admin.players.createdTitle"), t("admin.players.createdGenericDesc"));
             setFormData({ name: "", fullname: "", position: 0, sub_position: 0, date_of_birth: "", height_cm: 0, weight_kg: 0, popularity: 0, rating: 0, market_value: 0, preferred_foot: 0, slug: "", api_id: 0, img_src: "", country_id: 0, current_team_id: 0, is_retired: false });
             onSuccess?.();
             onClose();
         } catch (error: any) {
-            showToast.error("Creation Failed", error.data?.message || "A system error occurred.");
+            showToast.error(t("admin.modals.creationFailed"), error.data?.message || t("admin.modals.systemError"));
         }
     };
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="w-full max-w-md bg-gray-900 border border-white/10 rounded-xl shadow-2xl p-6 text-white animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-full max-w-md bg-gray-900 border border-white/10 rounded-xl shadow-2xl p-6 text-white animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
                 <div className="flex justify-between items-center pb-4 border-b border-white/10">
-                    <h3 className="text-lg font-semibold text-white">Add New Player</h3>
+                    <h3 className="text-lg font-semibold text-white">{t("admin.players.addTitle")}</h3>
                     <button
                         onClick={onClose}
                         className="text-white/40 hover:text-white transition-colors p-1"
@@ -91,19 +93,19 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Player Name <span className="text-red-400">*</span>
+                                {t("admin.players.playerNameLabel")} <span className="text-red-400">*</span>
                             </label>
                             <input
                                 type="text"
                                 required
-                                placeholder="e.g. Player Name"
+                                placeholder={t("admin.players.namePlaceholder")}
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none transition-colors"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Full Name</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.players.fullNameLabel")}</label>
                             <input
                                 type="text"
                                 required
@@ -112,14 +114,12 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors"
                             />
                         </div>
-
                     </div>
-
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Position <span className="text-red-400">*</span>
+                                {t("admin.players.positionLabel")} <span className="text-red-400">*</span>
                             </label>
                             <select
                                 required
@@ -133,21 +133,21 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors [&>option]:bg-gray-900 [&>option]:text-white"
                             >
                                 <option value="" disabled>
-                                    Select Position
+                                    {t("admin.players.selectPosition")}
                                 </option>
 
                                 {Object.entries(PlayerPosition)
                                     .filter(([key]) => isNaN(Number(key)))
                                     .map(([key, value]) => (
                                         <option key={value} value={value}>
-                                            {key}
+                                            {t(`admin.modals.positions.${key}`, { defaultValue: key })}
                                         </option>
                                     ))}
                             </select>
                         </div>
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Sub Position <span className="text-red-400">*</span>
+                                {t("admin.players.subPositionLabel")} <span className="text-red-400">*</span>
                             </label>
                             <select
                                 required
@@ -161,23 +161,22 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors [&>option]:bg-gray-900 [&>option]:text-white"
                             >
                                 <option value="" disabled>
-                                    Select Sub Position
+                                    {t("admin.players.selectSubPosition")}
                                 </option>
 
                                 {Object.entries(PlayerSubPosition)
                                     .filter(([key]) => isNaN(Number(key)))
                                     .map(([key, value]) => (
                                         <option key={value} value={value}>
-                                            {key}
+                                            {t(`admin.modals.subPositions.${key}`, { defaultValue: key })}
                                         </option>
                                     ))}
                             </select>
                         </div>
-
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Date of Birth</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.players.dobLabel")}</label>
                             <input
                                 type="date"
                                 required
@@ -187,7 +186,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Height (cm)</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.players.heightLabel")}</label>
                             <input
                                 type="number"
                                 required
@@ -199,7 +198,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Weight (kg)</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.players.weightLabel")}</label>
                             <input
                                 type="number"
                                 required
@@ -209,7 +208,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Popularity</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.modals.popularity")}</label>
                             <input
                                 type="number"
                                 required
@@ -221,7 +220,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Rating</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.players.ratingLabel")}</label>
                             <input
                                 type="number"
                                 required
@@ -231,7 +230,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Market Value</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.players.marketValueLabel")}</label>
                             <input
                                 type="number"
                                 required
@@ -244,7 +243,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Preferred Foot <span className="text-red-400">*</span>
+                                {t("admin.players.preferredFootLabel")} <span className="text-red-400">*</span>
                             </label>
                             <select
                                 required
@@ -258,20 +257,20 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors [&>option]:bg-gray-900 [&>option]:text-white"
                             >
                                 <option value="" disabled>
-                                    Select Preferred Foot
+                                    {t("admin.players.selectPreferredFoot")}
                                 </option>
 
                                 {Object.entries(PlayerPreferredFoot)
                                     .filter(([key]) => isNaN(Number(key)))
                                     .map(([key, value]) => (
                                         <option key={value} value={value}>
-                                            {key}
+                                            {t(`admin.modals.feet.${key}`, { defaultValue: key })}
                                         </option>
                                     ))}
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Slug</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.columns.slug")}</label>
                             <input
                                 type="text"
                                 required
@@ -283,7 +282,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">API ID</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.modals.apiId")}</label>
                             <input
                                 type="number"
                                 required
@@ -293,7 +292,7 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Image Source</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.modals.imageSource")}</label>
                             <input
                                 type="text"
                                 required
@@ -305,13 +304,13 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Country</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.modals.country")}</label>
                             <select
                                 value={formData.country_id}
                                 onChange={(e) => setFormData({ ...formData, country_id: Number(e.target.value) })}
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors [&>option]:bg-gray-900 [&>option]:text-white"
                             >
-                                <option value="" selected>Select Country</option>
+                                <option value="">{t("admin.modals.selectCountry")}</option>
                                 {countries?.data.map((country) => (
                                     <option key={country.value} value={country.value}>
                                         {country.label}
@@ -320,13 +319,13 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Country</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">{t("admin.columns.currentClub")}</label>
                             <select
                                 value={formData.current_team_id}
                                 onChange={(e) => setFormData({ ...formData, current_team_id: Number(e.target.value) })}
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none transition-colors [&>option]:bg-gray-900 [&>option]:text-white"
                             >
-                                <option value="" selected>Select Current Team</option>
+                                <option value="">{t("admin.modals.selectCurrentTeam")}</option>
                                 {teams?.data.map((team) => (
                                     <option key={team.value} value={team.value}>
                                         {team.label}
@@ -344,10 +343,9 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                             className="w-4 h-4 text-cyan-500 bg-white/5 border-white/10 rounded focus:ring-cyan-500"
                         />
                         <label htmlFor="is_retired" className="text-sm font-medium text-white/70">
-                            Is Retired
+                            {t("admin.players.isRetiredLabel")}
                         </label>
                     </div>
-
 
                     <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
                         <button
@@ -356,14 +354,14 @@ export default function AddPlayerModal({ isOpen, onClose, onSuccess }: AddPlayer
                             disabled={isLoading}
                             className="px-4 py-2 text-xs font-medium text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
                         >
-                            Cancel
+                            {t("common.cancel")}
                         </button>
                         <button
                             type="submit"
                             disabled={isLoading}
                             className="px-4 py-2 text-xs font-medium text-black bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
                         >
-                            {isLoading ? "Saving..." : "Create Player"}
+                            {isLoading ? t("common.saving") : t("admin.players.createBtn")}
                         </button>
                     </div>
                 </form>

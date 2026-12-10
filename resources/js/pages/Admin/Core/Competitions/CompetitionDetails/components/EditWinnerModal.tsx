@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import Modal from '@/components/ui/Modals';
 import Button from '@/components/ui/Buttons/Button';
 import { useGetTeamsQuery, useUpdateCompetitionSeasonMutation } from '@/store/apis';
@@ -13,6 +14,7 @@ interface EditWinnerModalProps {
 }
 
 export default function EditWinnerModal({ isOpen, onClose, competitionSeason, countryId }: EditWinnerModalProps) {
+    const { t } = useTranslation();
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedTeamId, setSelectedTeamId] = useState<number | undefined>(undefined);
 
@@ -44,31 +46,40 @@ export default function EditWinnerModal({ isOpen, onClose, competitionSeason, co
                 },
             }).unwrap();
 
-            showToast.success('Winner Team Updated', 'Season winner has been successfully updated.');
+            showToast.success(t('admin.competitions.details.winnerUpdatedTitle'), t('admin.competitions.details.winnerUpdatedDesc'));
             onClose();
         } catch (error: any) {
-            showToast.error('Update Failed', error.data?.message || 'Failed to update season winner.');
+            showToast.error(t('admin.modals.updateFailed'), error.data?.message || t('admin.competitions.details.winnerUpdateFailed'));
         }
     };
 
     if (!competitionSeason) return null;
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title={`Edit Winner — ${competitionSeason.season?.name || 'Season'}`}>
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            title={t('admin.competitions.details.editWinnerTitle', {
+                season: competitionSeason.season?.name || t('admin.columns.season'),
+            })}
+        >
             <div className="space-y-6">
                 <p className="text-white/60 text-sm">
-                    Select the winner team for <strong className="text-white">{competitionSeason.competition?.name} ({competitionSeason.season?.name})</strong>:
+                    {t('admin.competitions.details.selectWinnerPrompt')}{' '}
+                    <strong className="text-white">
+                        {competitionSeason.competition?.name} ({competitionSeason.season?.name})
+                    </strong>:
                 </p>
 
                 {/* Search Filter */}
                 <div className="relative">
-                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">search</span>
+                    <span className="material-symbols-outlined absolute start-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">search</span>
                     <input
                         type="text"
-                        placeholder="Search team by name..."
+                        placeholder={t('admin.competitions.details.searchTeamPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-accent-cyan/50 transition-colors"
+                        className="w-full ps-9 pe-4 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder-white/40 focus:outline-none focus:border-accent-cyan/50 transition-colors"
                     />
                 </div>
 
@@ -80,18 +91,18 @@ export default function EditWinnerModal({ isOpen, onClose, competitionSeason, co
                         : 'bg-white/5 border-white/5 text-white/60 hover:bg-white/10'
                         }`}
                 >
-                    <span className="text-xs font-semibold">No Winner Assigned</span>
+                    <span className="text-xs font-semibold">{t('admin.competitions.details.noWinnerAssigned')}</span>
                     {selectedTeamId === undefined && (
                         <span className="material-symbols-outlined text-sm text-accent-cyan">check_circle</span>
                     )}
                 </div>
 
                 {/* Teams List */}
-                <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                <div className="max-h-60 overflow-y-auto space-y-2 pe-1 custom-scrollbar">
                     {isTeamsLoading ? (
-                        <div className="py-8 text-center text-white/40 text-xs">Loading teams...</div>
+                        <div className="py-8 text-center text-white/40 text-xs">{t('admin.teams.loading')}</div>
                     ) : teams.length === 0 ? (
-                        <div className="py-8 text-center text-white/40 text-xs">No teams found matching search.</div>
+                        <div className="py-8 text-center text-white/40 text-xs">{t('admin.competitions.details.noTeamsFoundSearch')}</div>
                     ) : (
                         teams.map((team) => {
                             const isSelected = selectedTeamId === team.id;
@@ -129,10 +140,10 @@ export default function EditWinnerModal({ isOpen, onClose, competitionSeason, co
                 {/* Actions */}
                 <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
                     <Button variant="outline" onClick={onClose} disabled={isUpdating}>
-                        Cancel
+                        {t('common.cancel')}
                     </Button>
                     <Button variant="primary" onClick={handleSave} isLoading={isUpdating}>
-                        Save Winner
+                        {t('admin.competitions.details.saveWinner')}
                     </Button>
                 </div>
             </div>

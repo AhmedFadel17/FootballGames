@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PlayerSubPosition, UserPlayerCard } from '@/types';
 import { PlayerCardItem } from '@/components/packs/PlayerCardItem';
@@ -20,6 +21,7 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
     onSelectCard,
     onClose,
 }) => {
+    const { t } = useTranslation();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedPositionFilter, setSelectedPositionFilter] = useState<PlayerSubPosition | "all">(slotPosition);
 
@@ -67,10 +69,12 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                             </span>
                             <div>
                                 <h2 className="font-headline font-black text-xl text-white">
-                                    Assign to {selectedPositionFilter !== 'all' ? PlayerSubPosition[selectedPositionFilter] : slotId}
+                                    {t('user.myTeam.cardSelect.assignTo', {
+                                        position: selectedPositionFilter !== 'all' ? PlayerSubPosition[selectedPositionFilter] : slotId,
+                                    })}
                                 </h2>
                                 <p className="text-xs text-white/50">
-                                    Choose a card from your club collection to place on the pitch
+                                    {t('user.myTeam.cardSelect.subtitle')}
                                 </p>
                             </div>
                         </div>
@@ -85,15 +89,15 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                     {/* Search & Position Filters */}
                     <div className="flex flex-wrap items-center gap-3 my-4">
                         <div className="relative flex-1 min-w-[200px]">
-                            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">
+                            <span className="material-symbols-outlined absolute start-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">
                                 search
                             </span>
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Search by player name..."
-                                className="w-full bg-white/5 border border-white/10 rounded-xl py-2 pl-9 pr-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-primary/50"
+                                placeholder={t('user.myTeam.cardSelect.searchPlaceholder')}
+                                className="w-full bg-white/5 border border-white/10 rounded-xl py-2 ps-9 pe-3 text-xs text-white placeholder-white/40 focus:outline-none focus:border-primary/50"
                             />
                         </div>
 
@@ -108,7 +112,7 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                                 className="text-[10px] font-headline font-bold px-3 py-1.5 rounded-lg transition-all bg-white/5 text-white border border-white/10 focus:outline-none focus:border-primary cursor-pointer"
                             >
                                 <option value="all" className="bg-neutral-900 text-white">
-                                    All Positions
+                                    {t('user.myTeam.cardSelect.allPositions')}
                                 </option>
                                 {positionOptions.map(([key, value]) => (
                                     <option key={key} value={value} className="bg-neutral-900 text-white">
@@ -120,14 +124,14 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                     </div>
 
                     {/* Cards Grid */}
-                    <div className="flex-1 overflow-y-auto pr-2 py-2">
+                    <div className="flex-1 overflow-y-auto pe-2 py-2">
                         {filteredCards.length === 0 ? (
                             <div className="text-center py-16 text-white/40">
                                 <span className="material-symbols-outlined text-4xl mb-2">
                                     sentiment_dissatisfied
                                 </span>
-                                <p className="text-sm font-headline">No matching cards found in your collection</p>
-                                <p className="text-xs text-white/30 mt-1">Open packs from the Store to sign new players!</p>
+                                <p className="text-sm font-headline">{t('user.myTeam.cardSelect.emptyTitle')}</p>
+                                <p className="text-xs text-white/30 mt-1">{t('user.myTeam.cardSelect.emptySubtitle')}</p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -142,7 +146,7 @@ export const CardSelectModal: React.FC<CardSelectModalProps> = ({
                                     >
                                         <PlayerCardItem card={card.card} size="sm" />
                                         <button className="mt-2 text-[10px] font-headline font-black px-3 py-1 rounded-lg bg-primary/20 text-primary hover:bg-primary hover:text-black border border-primary/40 transition-colors">
-                                            SELECT
+                                            {t('user.myTeam.cardSelect.selectBtn')}
                                         </button>
                                     </div>
                                 ))}

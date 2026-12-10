@@ -1,6 +1,8 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetPlayerByIdQuery } from '@/store/apis';
+import PageMeta from '@/components/common/PageMeta';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { ErrorScreen, LoadingScreen } from '@/components/ui/Feedback/StatusScreens';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -10,6 +12,7 @@ import PlayerStatsTable from './components/PlayerStatsTable';
 import PlayerCareerSummaryTable from './components/PlayerCareerSummaryTable';
 
 export default function PlayerDetails() {
+    const { t } = useTranslation();
     const { id: playerIdStr } = useParams<{ id: string }>();
     const playerId = parseInt(playerIdStr || '') || 0;
     const navigate = useNavigate();
@@ -19,18 +22,29 @@ export default function PlayerDetails() {
     const { data: playerResponse, isLoading, isError } = useGetPlayerByIdQuery(playerId);
     const player = playerResponse?.data;
 
-    if (isLoading) return <LoadingScreen message="Loading Player Profile..." accentColor="cyan" />;
-    if (isError || !player) return <ErrorScreen title="Player Not Found" message="Unable to retrieve player details." />;
+    if (isLoading) return <LoadingScreen message={t('admin.players.details.loading')} accentColor="cyan" />;
+    if (isError || !player) return <ErrorScreen title={t('admin.players.details.notFoundTitle')} message={t('admin.players.details.notFoundDesc')} />;
 
-    const positionLabel = typeof player.position === 'number'
+    const rawPos = typeof player.position === 'number'
         ? PlayerPosition[player.position]
-        : String(player.position || 'Unknown');
-    const subPositionLabel = typeof player.sub_position === 'number'
+        : String(player.position || '');
+    const positionLabel = rawPos
+        ? t(`admin.modals.positions.${rawPos}`, { defaultValue: rawPos })
+        : t('common.unknown');
+
+    const rawSubPos = typeof player.sub_position === 'number'
         ? PlayerSubPosition[player.sub_position]
-        : String(player.sub_position || 'Unknown');
-    const footLabel = typeof player.preferred_foot === 'number'
+        : String(player.sub_position || '');
+    const subPositionLabel = rawSubPos
+        ? t(`admin.modals.subPositions.${rawSubPos}`, { defaultValue: rawSubPos })
+        : t('common.unknown');
+
+    const rawFoot = typeof player.preferred_foot === 'number'
         ? PlayerPreferredFoot[player.preferred_foot]
-        : String(player.preferred_foot || 'N/A');
+        : String(player.preferred_foot || '');
+    const footLabel = rawFoot
+        ? t(`admin.modals.feet.${rawFoot}`, { defaultValue: rawFoot })
+        : t('common.na');
 
     const teamPeriods = player.team_periods || [];
     const stats = player.career_season_stats || [];
@@ -39,34 +53,39 @@ export default function PlayerDetails() {
 
     return (
         <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
+            <PageMeta
+                title={`${player.name} - ${t('nav.playerDetails')}`}
+                description={t('admin.players.details.description')}
+            />
+
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: 'Home', path: '/dashboard/admin' },
-                { label: 'Players', path: '/dashboard/admin/players' },
+                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.players'), path: '/dashboard/admin/players' },
                 { label: player.name, path: `/dashboard/admin/players/${player.id}` },
             ]} />
 
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <PageHeader
-                    chipText={`${player.country?.name || 'International'} • ${positionLabel}`}
+                    chipText={`${player.country?.name || t('common.international')} • ${positionLabel}`}
                     titlePrefix={`${player.name} `}
-                    gradientText=" Profile"
-                    description="Detailed career overview, season performance statistics, and transfer history."
+                    gradientText={t('admin.players.details.gradientText')}
+                    description={t('admin.players.details.description')}
                 />
                 <Button
                     variant="outline"
-                    onClick={() => navigate('/admin/players')}
+                    onClick={() => navigate('/dashboard/admin/players')}
                     className="shrink-0 flex items-center gap-2"
                 >
-                    <span className="material-symbols-outlined text-sm">arrow_back</span>
-                    Back to Players
+                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
+                    {t('admin.actions.backToPlayers')}
                 </Button>
             </div>
 
             {/* Hero / Profile Spotlight Card */}
             <div className="glass-card rounded-3xl p-8 lg:p-10 border border-white/10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 bg-gradient-to-br from-white/5 via-dashboard-bg/80 to-accent-cyan/5">
-                <div className="absolute top-0 right-0 w-96 h-96 bg-accent-cyan/10 blur-[100px] pointer-events-none" />
+                <div className="absolute top-0 end-0 w-96 h-96 bg-accent-cyan/10 blur-[100px] pointer-events-none" />
 
                 <div className="flex flex-col md:flex-row items-center gap-6 relative z-10 w-full md:w-auto">
                     {/* Player Image Avatar */}
@@ -85,7 +104,7 @@ export default function PlayerDetails() {
                         )}
                     </div>
 
-                    <div className="text-center md:text-left space-y-2">
+                    <div className="text-center md:text-start space-y-2">
                         <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                             <span className="text-xs font-black uppercase tracking-wider text-accent-cyan bg-accent-cyan/10 px-3 py-1 rounded-full border border-accent-cyan/20">
                                 {positionLabel}
@@ -95,7 +114,7 @@ export default function PlayerDetails() {
                             </span>
                             {player.rating > 0 && (
                                 <span className="text-xs font-bold text-emerald-400 bg-emerald-400/10 px-3 py-1 rounded-full border border-emerald-400/20">
-                                    Rating {player.rating}
+                                    {t('admin.players.details.ratingBadge', { rating: player.rating })}
                                 </span>
                             )}
                         </div>
@@ -125,13 +144,13 @@ export default function PlayerDetails() {
                             {player.height_cm > 0 && (
                                 <div className="flex items-center gap-1">
                                     <span className="material-symbols-outlined text-sm text-accent-cyan">height</span>
-                                    <span>{player.height_cm} cm</span>
+                                    <span>{t('admin.columns.cmValue', { value: player.height_cm })}</span>
                                 </div>
                             )}
                             {player.weight_kg > 0 && (
                                 <div className="flex items-center gap-1">
                                     <span className="material-symbols-outlined text-sm text-accent-cyan">fitness_center</span>
-                                    <span>{player.weight_kg} kg</span>
+                                    <span>{t('admin.columns.kgValue', { value: player.weight_kg })}</span>
                                 </div>
                             )}
                         </div>
@@ -139,23 +158,27 @@ export default function PlayerDetails() {
                 </div>
 
                 {/* Key Metrics Column */}
-                <div className="relative z-10 grid grid-cols-2 gap-4 w-full md:w-auto shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-l border-white/10 md:pl-8">
+                <div className="relative z-10 grid grid-cols-2 gap-4 w-full md:w-auto shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-s border-white/10 md:ps-8">
                     <div className="glass-card p-4 rounded-2xl border border-white/5 text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">Market Value</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
+                            {t('admin.players.details.marketValue')}
+                        </span>
                         <span className="text-lg font-black text-amber-400">
-                            {player.market_value ? `€${(player.market_value / 1000000).toFixed(1)}M` : 'N/A'}
+                            {player.market_value ? `€${(player.market_value / 1000000).toFixed(1)}M` : t('common.na')}
                         </span>
                     </div>
 
                     <div className="glass-card p-4 rounded-2xl border border-white/5 text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">Preferred Foot</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
+                            {t('admin.players.details.preferredFoot')}
+                        </span>
                         <span className="text-lg font-bold text-white capitalize">{footLabel}</span>
                     </div>
                 </div>
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex items-center gap-4 border-b border-white/10 pb-4">
+            <div className="flex flex-wrap items-center gap-4 border-b border-white/10 pb-4">
                 <button
                     onClick={() => setActiveTab('career')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${activeTab === 'career'
@@ -164,7 +187,7 @@ export default function PlayerDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">shield</span>
-                    Career Clubs ({teamPeriods.length})
+                    {t('admin.players.details.careerClubsTab', { count: teamPeriods.length })}
                 </button>
                 <button
                     onClick={() => setActiveTab('career_summary')}
@@ -174,7 +197,7 @@ export default function PlayerDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">query_stats</span>
-                    Career Summary ({careerSummaries.length})
+                    {t('admin.players.details.careerSummaryTab', { count: careerSummaries.length })}
                 </button>
                 <button
                     onClick={() => setActiveTab('stats')}
@@ -184,7 +207,7 @@ export default function PlayerDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">query_stats</span>
-                    Season Stats ({stats.length})
+                    {t('admin.players.details.seasonStatsTab', { count: stats.length })}
                 </button>
 
                 <button
@@ -195,7 +218,7 @@ export default function PlayerDetails() {
                         }`}
                 >
                     <span className="material-symbols-outlined text-base">swap_horiz</span>
-                    Transfers ({transfers.length})
+                    {t('admin.players.details.transfersTab', { count: transfers.length })}
                 </button>
             </div>
 
@@ -215,15 +238,15 @@ export default function PlayerDetails() {
                                             )}
                                         </div>
                                         <div>
-                                            <h4 className="font-bold text-white text-sm">{period.team?.name || `Team #${period.team_id}`}</h4>
+                                            <h4 className="font-bold text-white text-sm">{period.team?.name || t('admin.teams.teamFallback', { id: period.team_id })}</h4>
                                             <p className="text-xs text-white/50 mt-0.5">
-                                                {period.start_date || 'Unknown'} — {period.is_current ? 'Present' : (period.end_date || 'N/A')}
+                                                {period.start_date || t('common.unknown')} — {period.is_current ? t('admin.players.details.present') : (period.end_date || t('common.na'))}
                                             </p>
                                         </div>
                                     </div>
                                     {period.is_loan && (
                                         <span className="text-[10px] font-bold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
-                                            Loan
+                                            {t('admin.players.details.loanBadge')}
                                         </span>
                                     )}
                                 </div>
@@ -231,7 +254,7 @@ export default function PlayerDetails() {
                         </div>
                     ) : (
                         <div className="glass-card rounded-2xl p-12 text-center border border-white/5 text-white/40">
-                            No team career records recorded yet.
+                            {t('admin.players.details.noCareerClubs')}
                         </div>
                     )}
                 </div>
@@ -255,41 +278,44 @@ export default function PlayerDetails() {
                     {transfers.length > 0 ? (
                         <div className="glass-card rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse text-sm">
+                                <table className="w-full text-start border-collapse text-sm">
                                     <thead>
                                         <tr className="bg-white/5 text-[11px] font-black uppercase tracking-wider text-white/40 border-b border-white/10">
-                                            <th className="py-4 px-6">Date</th>
-                                            <th className="py-4 px-6">From Team</th>
-                                            <th className="py-4 px-6">To Team</th>
-                                            <th className="py-4 px-4 text-center">Type</th>
-                                            <th className="py-4 px-6 text-right">Fee</th>
+                                            <th className="py-4 px-6">{t('admin.players.details.dateCol')}</th>
+                                            <th className="py-4 px-6">{t('admin.players.details.fromTeamCol')}</th>
+                                            <th className="py-4 px-6">{t('admin.players.details.toTeamCol')}</th>
+                                            <th className="py-4 px-4 text-center">{t('admin.players.details.typeCol')}</th>
+                                            <th className="py-4 px-6 text-end">{t('admin.players.details.feeCol')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-white/5">
-                                        {transfers.map((tr) => (
-                                            <tr key={tr.id} className="hover:bg-white/5 transition-colors">
-                                                <td className="py-4 px-6 text-white/80">
-                                                    {tr.transfer_date ? new Date(tr.transfer_date).toLocaleDateString() : 'N/A'}
-                                                </td>
-                                                <td className="py-4 px-6 font-semibold text-white">{tr.from_team?.name || 'Free Agent / Unknown'}</td>
-                                                <td className="py-4 px-6 font-semibold text-accent-cyan">{tr.to_team?.name || 'Unknown'}</td>
-                                                <td className="py-4 px-4 text-center">
-                                                    <span className="text-xs font-bold text-white/70 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 capitalize">
-                                                        {TransferType[tr.transfer_type as keyof typeof TransferType]}
-                                                    </span>
-                                                </td>
-                                                <td className="py-4 px-6 text-right font-bold text-amber-400">
-                                                    {tr.fee_eur ? `€${tr.fee_eur.toLocaleString()}` : 'Free / Undisclosed'}
-                                                </td>
-                                            </tr>
-                                        ))}
+                                        {transfers.map((tr) => {
+                                            const rawTrType = TransferType[tr.transfer_type as keyof typeof TransferType] || String(tr.transfer_type || '');
+                                            return (
+                                                <tr key={tr.id} className="hover:bg-white/5 transition-colors">
+                                                    <td className="py-4 px-6 text-white/80">
+                                                        {tr.transfer_date ? new Date(tr.transfer_date).toLocaleDateString() : t('common.na')}
+                                                    </td>
+                                                    <td className="py-4 px-6 font-semibold text-white">{tr.from_team?.name || t('admin.players.details.freeAgentUnknown')}</td>
+                                                    <td className="py-4 px-6 font-semibold text-accent-cyan">{tr.to_team?.name || t('common.unknown')}</td>
+                                                    <td className="py-4 px-4 text-center">
+                                                        <span className="text-xs font-bold text-white/70 bg-white/5 px-2.5 py-1 rounded-full border border-white/10 capitalize">
+                                                            {t(`admin.modals.transferTypes.${rawTrType}`, { defaultValue: rawTrType })}
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-4 px-6 text-end font-bold text-amber-400">
+                                                        {tr.fee_eur ? `€${tr.fee_eur.toLocaleString()}` : t('admin.players.details.freeUndisclosed')}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
                                     </tbody>
                                 </table>
                             </div>
                         </div>
                     ) : (
                         <div className="glass-card rounded-2xl p-12 text-center border border-white/5 text-white/40">
-                            No transfer history recorded for this player yet.
+                            {t('admin.players.details.noTransfers')}
                         </div>
                     )}
                 </div>

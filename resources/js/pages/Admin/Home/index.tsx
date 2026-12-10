@@ -5,13 +5,15 @@ import MonthlyTarget from "@/components/ecommerce/MonthlyTarget";
 import RecentOrders from "@/components/ecommerce/RecentOrders";
 import DemographicCard from "@/components/ecommerce/DemographicCard";
 import PageMeta from "@/components/common/PageMeta";
+import { useTranslation } from "react-i18next";
 
 export default function Home() {
+  const { t } = useTranslation();
   return (
     <>
       <PageMeta
-        title="Home"
-        description="This is Admin Dashboard Home page"
+        title={t("admin.home.metaTitle")}
+        description={t("admin.home.metaDesc")}
       />
       <div className="grid grid-cols-12 gap-4 md:gap-6">
         <div className="col-span-12 space-y-6 xl:col-span-7">

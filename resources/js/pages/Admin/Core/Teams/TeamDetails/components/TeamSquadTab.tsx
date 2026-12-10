@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Player, PlayerPosition } from '@/types';
 
@@ -7,6 +8,7 @@ interface TeamSquadTabProps {
 }
 
 export default function TeamSquadTab({ squad }: TeamSquadTabProps) {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedPosition, setSelectedPosition] = useState<number | 'all'>('all');
@@ -31,20 +33,20 @@ export default function TeamSquadTab({ squad }: TeamSquadTabProps) {
         const val = typeof pos === 'number' ? pos : (PlayerPosition as any)[pos];
         switch (val) {
             case PlayerPosition.Goalkeeper:
-                return { label: 'GK', bg: 'bg-amber-500/10 text-amber-400 border-amber-500/20' };
+                return { label: t('admin.modals.positions.GK'), bg: 'bg-amber-500/10 text-amber-400 border-amber-500/20' };
             case PlayerPosition.Defender:
-                return { label: 'DEF', bg: 'bg-blue-500/10 text-blue-400 border-blue-500/20' };
+                return { label: t('admin.modals.positions.DEF'), bg: 'bg-blue-500/10 text-blue-400 border-blue-500/20' };
             case PlayerPosition.Midfielder:
-                return { label: 'MID', bg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' };
+                return { label: t('admin.modals.positions.MID'), bg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' };
             case PlayerPosition.Forward:
-                return { label: 'FWD', bg: 'bg-rose-500/10 text-rose-400 border-rose-500/20' };
+                return { label: t('admin.modals.positions.FWD'), bg: 'bg-rose-500/10 text-rose-400 border-rose-500/20' };
             default:
-                return { label: 'PLY', bg: 'bg-white/10 text-white/70 border-white/10' };
+                return { label: t('admin.modals.positions.PLY'), bg: 'bg-white/10 text-white/70 border-white/10' };
         }
     };
 
     const formatCurrency = (val?: number) => {
-        if (!val) return 'N/A';
+        if (!val) return t('common.na');
         if (val >= 1_000_000) return `€${(val / 1_000_000).toFixed(1)}M`;
         if (val >= 1_000) return `€${(val / 1_000).toFixed(0)}K`;
         return `€${val}`;
@@ -66,11 +68,11 @@ export default function TeamSquadTab({ squad }: TeamSquadTabProps) {
                 {/* Position Filter Pills */}
                 <div className="flex flex-wrap gap-2">
                     {[
-                        { id: 'all', label: `All (${squad.length})` },
-                        { id: PlayerPosition.Goalkeeper, label: 'Goalkeepers' },
-                        { id: PlayerPosition.Defender, label: 'Defenders' },
-                        { id: PlayerPosition.Midfielder, label: 'Midfielders' },
-                        { id: PlayerPosition.Forward, label: 'Forwards' },
+                        { id: 'all', label: t('admin.teams.details.allSquadFilter', { count: squad.length }) },
+                        { id: PlayerPosition.Goalkeeper, label: t('admin.teams.details.goalkeepers') },
+                        { id: PlayerPosition.Defender, label: t('admin.teams.details.defenders') },
+                        { id: PlayerPosition.Midfielder, label: t('admin.teams.details.midfielders') },
+                        { id: PlayerPosition.Forward, label: t('admin.teams.details.forwards') },
                     ].map((tab) => (
                         <button
                             key={tab.id}
@@ -88,15 +90,15 @@ export default function TeamSquadTab({ squad }: TeamSquadTabProps) {
 
                 {/* Search Bar */}
                 <div className="relative w-full sm:w-64">
-                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">
+                    <span className="material-symbols-outlined absolute start-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">
                         search
                     </span>
                     <input
                         type="text"
-                        placeholder="Search squad..."
+                        placeholder={t('admin.teams.details.searchSquadPlaceholder')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-4 py-2 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-accent-cyan/50 transition-colors"
+                        className="w-full ps-9 pe-4 py-2 bg-white/5 border border-white/10 rounded-xl text-xs text-white placeholder-white/40 focus:outline-none focus:border-accent-cyan/50 transition-colors"
                     />
                 </div>
             </div>
@@ -168,19 +170,19 @@ export default function TeamSquadTab({ squad }: TeamSquadTabProps) {
                                 {/* Bottom Player Stats Bar */}
                                 <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-white/60">
                                     <div>
-                                        <span className="text-white/40 block text-[9px] uppercase font-semibold">Value</span>
+                                        <span className="text-white/40 block text-[9px] uppercase font-semibold">{t('admin.teams.details.valueShort')}</span>
                                         <span className="font-bold text-white/90">{formatCurrency(player.market_value)}</span>
                                     </div>
 
                                     {age && (
                                         <div className="text-center">
-                                            <span className="text-white/40 block text-[9px] uppercase font-semibold">Age</span>
-                                            <span className="font-bold text-white/90">{age} yrs</span>
+                                            <span className="text-white/40 block text-[9px] uppercase font-semibold">{t('admin.teams.details.ageShort')}</span>
+                                            <span className="font-bold text-white/90">{t('admin.teams.details.ageYears', { age })}</span>
                                         </div>
                                     )}
 
-                                    <div className="text-right">
-                                        <span className="text-white/40 block text-[9px] uppercase font-semibold">Pop</span>
+                                    <div className="text-end">
+                                        <span className="text-white/40 block text-[9px] uppercase font-semibold">{t('admin.teams.details.popShort')}</span>
                                         <span className="font-bold text-accent-cyan">{player.popularity ?? 0}</span>
                                     </div>
                                 </div>
@@ -191,7 +193,7 @@ export default function TeamSquadTab({ squad }: TeamSquadTabProps) {
             ) : (
                 <div className="glass-card rounded-2xl p-12 text-center border border-white/5 space-y-3 text-white/40">
                     <span className="material-symbols-outlined text-4xl text-white/20">groups</span>
-                    <p className="text-sm">No players found matching current filters.</p>
+                    <p className="text-sm">{t('admin.teams.details.noSquadMatch')}</p>
                 </div>
             )}
         </div>

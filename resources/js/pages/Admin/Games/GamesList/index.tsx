@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -16,6 +17,7 @@ import { getGamesTableColumns, getGamesTableActions } from "./components/GamesTa
 import { useNavigate } from "react-router-dom";
 
 export default function GamesPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
@@ -57,7 +59,7 @@ export default function GamesPage() {
     });
 
     if (Object.keys(changedFields).length === 0) {
-      showToast.info('No Changes', 'No fields were modified.');
+      showToast.info(t('admin.packsAdmin.shared.noChangesTitle'), t('admin.packsAdmin.shared.noChangesMsg'));
       return;
     }
 
@@ -66,9 +68,9 @@ export default function GamesPage() {
         id: updatedGame.id,
         body: changedFields,
       }).unwrap();
-      showToast.success('Game Updated', 'Game profile has been updated successfully.');
+      showToast.success(t('admin.gamesAdmin.toastUpdatedTitle'), t('admin.gamesAdmin.toastUpdatedMsg'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.updateFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
       throw error;
     }
   };
@@ -77,42 +79,42 @@ export default function GamesPage() {
     if (!selectedId) return;
     try {
       await deleteGame(selectedId).unwrap();
-      showToast.success('Game Deleted', 'Game has been removed successfully.');
+      showToast.success(t('admin.gamesAdmin.toastDeletedTitle'), t('admin.gamesAdmin.toastDeletedMsg'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.deleteFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
   };
 
-  if (isLoading) return <LoadingScreen message="Loading games..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch games" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.gamesAdmin.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.gamesAdmin.errorTitle')} message={t('admin.packsAdmin.shared.pleaseTryAgain')} />;
 
   const gamesData = response?.data;
   const games: Game[] = gamesData?.items || [];
 
   return (
     <>
-      <PageMeta title="Games" description="This is Games Admin Dashboard page" />
+      <PageMeta title={t('admin.gamesAdmin.metaTitle')} description={t('admin.gamesAdmin.metaDesc')} />
 
       <div className="flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard/admin' },
-            { label: 'Games' }
+            { label: t('common.home'), path: '/dashboard/admin' },
+            { label: t('admin.gamesAdmin.breadcrumb') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Games"
-              titlePrefix="Games"
-              gradientText=" Management"
-              description="Manage and track all games and their activities."
+              chipText={t('admin.gamesAdmin.chip')}
+              titlePrefix={t('admin.gamesAdmin.titlePrefix')}
+              gradientText={t('admin.gamesAdmin.gradientText')}
+              description={t('admin.gamesAdmin.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Game"
-                subtitle="Tap to add new game"
+                title={t('admin.gamesAdmin.addBtnTitle')}
+                subtitle={t('admin.gamesAdmin.addBtnSubtitle')}
                 iconName="auto_awesome"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -132,7 +134,7 @@ export default function GamesPage() {
             }
           )}
           searchOption={{
-            placeholder: "Search by name...",
+            placeholder: t('admin.gamesAdmin.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -165,9 +167,9 @@ export default function GamesPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Manager"
-          description="Are you sure you want to remove this manager?"
-          confirmText="Delete"
+          title={t('admin.gamesAdmin.deleteTitle')}
+          description={t('admin.gamesAdmin.deleteDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

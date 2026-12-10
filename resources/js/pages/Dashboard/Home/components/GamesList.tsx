@@ -10,94 +10,91 @@ interface GamesListProps {
   onHostRoom?: (game: Game) => void;
 }
 
-// Canonical 5 Arena Game Modes
-const DEFAULT_ARENA_GAMES: Game[] = [
-  {
-    id: 1,
-    name: "1. Football Bingo",
-    slug: "bingo-football",
-    description:
-      "3x3 dynamic match prediction grid connected to live real-time football events & player milestones.",
-    is_active: true,
-    stamina_cost: 1,
-    base_xp: 200,
-    base_coins: 50,
-    base_points: 20,
-    min_players: 1,
-    max_players: 8,
-    img_src: "",
-    time_limit_seconds: 5400,
-  },
-  {
-    id: 2,
-    name: "2. Top List Challenge",
-    slug: "top-list",
-    description:
-      "Test your tactical brain by correctly ranking all-time top goalscorers, transfer fees, or UCL appearance holders against the clock.",
-    is_active: true,
-    stamina_cost: 1,
-    base_xp: 300,
-    base_coins: 75,
-    base_points: 30,
-    min_players: 1,
-    max_players: 4,
-    img_src: "",
-    time_limit_seconds: 180,
-  },
-  {
-    id: 3,
-    name: "3. Guess The Player",
-    slug: "guess-the-player",
-    description:
-      "Progressive clue reveal puzzle: identify world stars based on career club badges, national caps, position & iconic jersey numbers.",
-    is_active: true,
-    stamina_cost: 1,
-    base_xp: 180,
-    base_coins: 40,
-    base_points: 15,
-    min_players: 1,
-    max_players: 2,
-    img_src: "",
-    time_limit_seconds: 120,
-  },
-  {
-    id: 4,
-    name: "4. Career Path",
-    slug: "player-career",
-    description:
-      "Step-by-step chronological club transfer timeline. Connect loans, record transfers, and managers across decades of European football.",
-    is_active: true,
-    stamina_cost: 1,
-    base_xp: 250,
-    base_coins: 60,
-    base_points: 25,
-    min_players: 1,
-    max_players: 1,
-    img_src: "",
-    time_limit_seconds: 300,
-  },
-  {
-    id: 5,
-    name: "5. Football Grid Puzzle",
-    slug: "football-grid",
-    description:
-      "The ultimate 3x3 matrix crossover challenge. Name footballers who played for both clubs or won specific international trophies simultaneously.",
-    is_active: true,
-    stamina_cost: 1,
-    base_xp: 350,
-    base_coins: 100,
-    base_points: 40,
-    min_players: 1,
-    max_players: 1,
-    img_src: "",
-    time_limit_seconds: 360,
-  },
-];
-
 export const GamesList: React.FC<GamesListProps> = ({ onHostRoom }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<"all" | "multiplayer" | "solo">("all");
+
+  const defaultArenaGames: Game[] = useMemo(
+    () => [
+      {
+        id: 1,
+        name: t("gamesHub.defaultGames.bingo.name"),
+        slug: "bingo-football",
+        description: t("gamesHub.defaultGames.bingo.description"),
+        is_active: true,
+        stamina_cost: 1,
+        base_xp: 200,
+        base_coins: 50,
+        base_points: 20,
+        min_players: 1,
+        max_players: 8,
+        img_src: "",
+        time_limit_seconds: 5400,
+      },
+      {
+        id: 2,
+        name: t("gamesHub.defaultGames.topList.name"),
+        slug: "top-list",
+        description: t("gamesHub.defaultGames.topList.description"),
+        is_active: true,
+        stamina_cost: 1,
+        base_xp: 300,
+        base_coins: 75,
+        base_points: 30,
+        min_players: 1,
+        max_players: 4,
+        img_src: "",
+        time_limit_seconds: 180,
+      },
+      {
+        id: 3,
+        name: t("gamesHub.defaultGames.guessPlayer.name"),
+        slug: "guess-the-player",
+        description: t("gamesHub.defaultGames.guessPlayer.description"),
+        is_active: true,
+        stamina_cost: 1,
+        base_xp: 180,
+        base_coins: 40,
+        base_points: 15,
+        min_players: 1,
+        max_players: 2,
+        img_src: "",
+        time_limit_seconds: 120,
+      },
+      {
+        id: 4,
+        name: t("gamesHub.defaultGames.career.name"),
+        slug: "player-career",
+        description: t("gamesHub.defaultGames.career.description"),
+        is_active: true,
+        stamina_cost: 1,
+        base_xp: 250,
+        base_coins: 60,
+        base_points: 25,
+        min_players: 1,
+        max_players: 1,
+        img_src: "",
+        time_limit_seconds: 300,
+      },
+      {
+        id: 5,
+        name: t("gamesHub.defaultGames.grid.name"),
+        slug: "football-grid",
+        description: t("gamesHub.defaultGames.grid.description"),
+        is_active: true,
+        stamina_cost: 1,
+        base_xp: 350,
+        base_coins: 100,
+        base_points: 40,
+        min_players: 1,
+        max_players: 1,
+        img_src: "",
+        time_limit_seconds: 360,
+      },
+    ],
+    [t]
+  );
 
   const { data: response, isLoading } = useGetGamesQuery({
     page: 1,
@@ -118,11 +115,11 @@ export const GamesList: React.FC<GamesListProps> = ({ onHostRoom }) => {
   const allGames = useMemo(() => {
     const apiItems = response?.data?.items || [];
     if (apiItems.length === 0) {
-      return DEFAULT_ARENA_GAMES;
+      return defaultArenaGames;
     }
 
     // Ensure our 5 core game modes are covered
-    const merged = [...DEFAULT_ARENA_GAMES];
+    const merged = [...defaultArenaGames];
     apiItems.forEach((apiGame) => {
       const existingIdx = merged.findIndex(
         (g) => g.slug.toLowerCase() === apiGame.slug?.toLowerCase()
@@ -135,7 +132,7 @@ export const GamesList: React.FC<GamesListProps> = ({ onHostRoom }) => {
     });
 
     return merged;
-  }, [response]);
+  }, [response, defaultArenaGames]);
 
   const filteredGames = useMemo(() => {
     if (filter === "all") return allGames;

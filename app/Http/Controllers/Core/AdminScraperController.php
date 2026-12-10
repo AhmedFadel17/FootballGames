@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ExecuteScraperJob;
+use App\Jobs\SyncScraperDataJob;
 use App\Models\Core\ScrapingJob;
+use App\Models\Core\ScrapingJobError;
 use App\Services\Scraper\DataIngestionService;
 use App\Services\Scraper\ScraperExecutionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\ValidationException;
 
@@ -172,5 +176,161 @@ class AdminScraperController extends Controller
             'message' => 'Database synchronization queued.',
             'job' => $job,
         ], 202);
+    }
+
+    public function pause(string $uuid): JsonResponse
+    {
+        $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
+        if ($job->status !== 'running') {
+            return response()->json(['message' => 'Only running jobs can be paused.', 'job' => $job], 422);
+        }
+
+        Cache::put("scraper:pause:{$job->job_uuid}", true, now()->addHours(2));
+        $job->update(['status' => 'pausing']);
+
+        return response()->json([
+            'message' => 'Pause requested. Job will stop cleanly after the current stage/batch.',
+            'job' => $job->fresh(),
+        ]);
+    }
+
+    public function resume(string $uuid): JsonResponse
+    {
+        $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
+        if (!in_array($job->status, ['paused', 'pausing', 'failed'], true)) {
+            return response()->json(['message' => 'Job is not paused or resumable.', 'job' => $job], 422);
+        }
+
+        Cache::forget("scraper:pause:{$job->job_uuid}");
+        $job->update([
+            'status' => 'pending',
+            'error_message' => null,
+        ]);
+
+        if ($job->mode === 'sync') {
+            SyncScraperDataJob::dispatch($job->id);
+        } else {
+            ExecuteScraperJob::dispatch($job->id);
+        }
+
+        return response()->json([
+            'message' => 'Job resumed from checkpoint.',
+            'job' => $job->fresh(),
+        ], 202);
+    }
+
+    public function retry(string $uuid): JsonResponse
+    {
+        $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
+        Cache::forget("scraper:pause:{$job->job_uuid}");
+
+        $job->update([
+            'status' => 'pending',
+            'error_message' => null,
+            'progress' => $job->mode === 'sync' && !empty($job->checkpoint) ? (int) $job->progress : 0,
+        ]);
+
+        if ($job->mode === 'sync') {
+            SyncScraperDataJob::dispatch($job->id);
+        } else {
+            ExecuteScraperJob::dispatch($job->id);
+        }
+
+        return response()->json([
+            'message' => 'Job retry queued.',
+            'job' => $job->fresh(),
+        ], 202);
+    }
+
+    public function listErrors(Request $request, string $uuid): JsonResponse
+    {
+        $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
+        $query = $job->errors()->orderByDesc('id');
+
+        if ($status = $request->query('status')) {
+            $query->where('status', $status);
+        }
+
+        return response()->json($query->paginate(50));
+    }
+
+    public function retryErrors(Request $request, string $uuid, DataIngestionService $ingestionService): JsonResponse
+    {
+        $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
+        $validated = $request->validate([
+            'error_ids' => 'nullable|array',
+            'error_ids.*' => 'integer',
+        ]);
+
+        $query = $job->errors()->where('status', 'pending');
+        if (!empty($validated['error_ids'])) {
+            $query->whereIn('id', $validated['error_ids']);
+        }
+
+        $errors = $query->get();
+        $resolved = 0;
+        $failed = 0;
+
+        foreach ($errors as $error) {
+            if ($ingestionService->retryError($error)) {
+                $resolved++;
+            } else {
+                $failed++;
+            }
+        }
+
+        return response()->json([
+            'message' => "Retried {$errors->count()} error(s): {$resolved} resolved, {$failed} still failing.",
+            'resolved' => $resolved,
+            'failed' => $failed,
+        ]);
+    }
+
+    public function dismissErrors(Request $request, string $uuid): JsonResponse
+    {
+        $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
+        $validated = $request->validate([
+            'error_ids' => 'nullable|array',
+            'error_ids.*' => 'integer',
+        ]);
+
+        $query = $job->errors()->where('status', 'pending');
+        if (!empty($validated['error_ids'])) {
+            $query->whereIn('id', $validated['error_ids']);
+        }
+
+        $updated = $query->update(['status' => 'dismissed']);
+
+        return response()->json([
+            'message' => "Dismissed {$updated} error(s).",
+            'dismissed' => $updated,
+        ]);
+    }
+
+    public function downloadErrors(string $uuid)
+    {
+        $job = ScrapingJob::where('job_uuid', $uuid)->firstOrFail();
+        $path = $job->error_log_path;
+
+        if (!$path || !File::exists($path)) {
+            $lines = $job->errors()->get()->map(fn (ScrapingJobError $e) => json_encode([
+                'id' => $e->id,
+                'entity_type' => $e->entity_type,
+                'identifier' => $e->identifier,
+                'status' => $e->status,
+                'attempts' => $e->attempts,
+                'error' => $e->error_message,
+                'payload' => $e->payload,
+            ], JSON_UNESCAPED_UNICODE))->implode("\n");
+
+            return response($lines, 200, [
+                'Content-Type' => 'application/x-ndjson',
+                'Content-Disposition' => "attachment; filename=\"scraper-errors-{$job->job_uuid}.jsonl\"",
+            ]);
+        }
+
+        return response()->download($path, "scraper-errors-{$job->job_uuid}.jsonl", [
+            'Content-Type' => 'application/x-ndjson',
+        ]);
     }
 }

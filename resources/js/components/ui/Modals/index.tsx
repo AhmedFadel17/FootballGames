@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 
 export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl" | "4xl" | "full";
 
@@ -51,6 +52,7 @@ export default function Modal({
     showCloseButton = true,
     className = "",
 }: ModalProps) {
+    const { t } = useTranslation();
     const handleKeyDown = useCallback(
         (event: KeyboardEvent) => {
             if (closeOnEsc && event.key === "Escape") {
@@ -131,7 +133,7 @@ export default function Modal({
                                 onClick={onClose}
                                 type="button"
                                 className="text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.06] rounded-xl p-1.5 transition-colors focus:outline-none cursor-pointer shrink-0"
-                                aria-label="Close modal"
+                                aria-label={t("common.close")}
                             >
                                 <span className="material-symbols-outlined text-[18px] leading-none block">
                                     close

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
     useCreateTeamMutation,
     useUpdateTeamMutation,
@@ -43,6 +44,7 @@ export default function TeamFormModal({
     initialData,
     onSuccess,
 }: TeamFormModalProps) {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState(EMPTY_FORM);
     const [validationErrors, setValidationErrors] = useState<Record<string, string[]> | string | null>(null);
 
@@ -78,7 +80,7 @@ export default function TeamFormModal({
         setValidationErrors(null);
 
         if (!formData.name.trim()) {
-            setValidationErrors("Team name is required.");
+            setValidationErrors(t("admin.teams.nameRequired"));
             return;
         }
 
@@ -99,18 +101,18 @@ export default function TeamFormModal({
         try {
             if (mode === "create") {
                 await createTeam(payload as any).unwrap();
-                showToast.success("Team Created", `${payload.name} has been added.`);
+                showToast.success(t("admin.teams.createdTitle"), t("admin.teams.createdDesc", { name: payload.name }));
             } else if (initialData) {
                 await updateTeam({ id: initialData.id, body: payload }).unwrap();
-                showToast.success("Team Updated", `${payload.name} has been updated.`);
+                showToast.success(t("admin.teams.updatedTitle"), t("admin.teams.updatedDesc", { name: payload.name }));
             }
             onSuccess?.();
             onClose();
         } catch (error: any) {
-            setValidationErrors(error?.data?.errors || error?.data?.message || "A system error occurred.");
+            setValidationErrors(error?.data?.errors || error?.data?.message || t("admin.modals.systemError"));
             showToast.error(
-                mode === "create" ? "Creation Failed" : "Update Failed",
-                error?.data?.message || "Please check the form fields."
+                mode === "create" ? t("admin.modals.creationFailed") : t("admin.modals.updateFailed"),
+                error?.data?.message || t("admin.modals.checkFormFields")
             );
         }
     };
@@ -120,38 +122,38 @@ export default function TeamFormModal({
             isOpen={isOpen}
             onClose={onClose}
             mode={mode}
-            entityLabel="Team"
+            entityLabel={t("admin.teams.entityLabel")}
             subtitle={
                 mode === "edit" && initialData
-                    ? `Updating #${initialData.id} · ${initialData.name}`
-                    : "Register a football club or national team"
+                    ? t("admin.modals.updatingRecord", { id: initialData.id, name: initialData.name })
+                    : t("admin.teams.formSubtitle")
             }
             isSubmitting={isSubmitting}
             onSubmit={handleSubmit}
             validationErrors={validationErrors}
             size="xl"
         >
-            <FormSection title="Identity & Crest" icon="shield">
+            <FormSection title={t("admin.modals.identityCrest")} icon="shield">
                 <MediaPreviewField imageUrl={formData.img_src} alt={formData.name} fallbackIcon="shield">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="sm:col-span-2">
                             <label className={formLabelClass}>
-                                Team Name <span className="text-rose-400">*</span>
+                                {t("admin.teams.nameLabel")} <span className="text-rose-400">*</span>
                             </label>
                             <input
                                 type="text"
                                 required
-                                placeholder="e.g. Manchester City"
+                                placeholder={t("admin.teams.namePlaceholder")}
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 className={formInputClass}
                             />
                         </div>
                         <div>
-                            <label className={formLabelClass}>Abbreviation</label>
+                            <label className={formLabelClass}>{t("admin.modals.abbreviation")}</label>
                             <input
                                 type="text"
-                                placeholder="e.g. MCI"
+                                placeholder={t("admin.teams.abbrPlaceholder")}
                                 value={formData.abbr}
                                 onChange={(e) => setFormData({ ...formData, abbr: e.target.value })}
                                 className={formInputClass}
@@ -159,7 +161,7 @@ export default function TeamFormModal({
                         </div>
                     </div>
                     <div>
-                        <label className={formLabelClass}>Crest Image URL</label>
+                        <label className={formLabelClass}>{t("admin.modals.crestImageUrl")}</label>
                         <input
                             type="text"
                             placeholder="https://..."
@@ -171,16 +173,16 @@ export default function TeamFormModal({
                 </MediaPreviewField>
             </FormSection>
 
-            <FormSection title="League & Classification" icon="emoji_events">
+            <FormSection title={t("admin.modals.leagueClassification")} icon="emoji_events">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className={formLabelClass}>Country</label>
+                        <label className={formLabelClass}>{t("admin.modals.country")}</label>
                         <select
                             value={formData.country_id || ""}
                             onChange={(e) => setFormData({ ...formData, country_id: Number(e.target.value) })}
                             className={formSelectClass}
                         >
-                            <option value="">Select Country</option>
+                            <option value="">{t("admin.modals.selectCountry")}</option>
                             {countries?.data.map((country) => (
                                 <option key={country.value} value={country.value}>
                                     {country.label}
@@ -189,7 +191,7 @@ export default function TeamFormModal({
                         </select>
                     </div>
                     <div>
-                        <label className={formLabelClass}>Current Competition</label>
+                        <label className={formLabelClass}>{t("admin.teams.currentCompetitionLabel")}</label>
                         <select
                             value={formData.current_competition_id || ""}
                             onChange={(e) =>
@@ -197,7 +199,7 @@ export default function TeamFormModal({
                             }
                             className={formSelectClass}
                         >
-                            <option value="">Select Competition</option>
+                            <option value="">{t("admin.modals.selectCompetition")}</option>
                             {competitions?.data.map((comp) => (
                                 <option key={comp.value} value={comp.value}>
                                     {comp.label}
@@ -209,7 +211,7 @@ export default function TeamFormModal({
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <label className={formLabelClass}>
-                            Team Type <span className="text-rose-400">*</span>
+                            {t("admin.teams.teamTypeLabel")} <span className="text-rose-400">*</span>
                         </label>
                         <select
                             required
@@ -221,13 +223,13 @@ export default function TeamFormModal({
                                 .filter(([key]) => isNaN(Number(key)))
                                 .map(([key, value]) => (
                                     <option key={value} value={value}>
-                                        {key}
+                                        {t(`admin.modals.teamTypes.${key.toUpperCase()}`, { defaultValue: key })}
                                     </option>
                                 ))}
                         </select>
                     </div>
                     <div>
-                        <label className={formLabelClass}>Popularity</label>
+                        <label className={formLabelClass}>{t("admin.modals.popularity")}</label>
                         <input
                             type="number"
                             value={formData.popularity}
@@ -238,20 +240,20 @@ export default function TeamFormModal({
                 </div>
             </FormSection>
 
-            <FormSection title="External Identifiers" icon="link">
+            <FormSection title={t("admin.modals.externalIdentifiers")} icon="link">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className={formLabelClass}>Scraper Slug</label>
+                        <label className={formLabelClass}>{t("admin.modals.scraperSlug")}</label>
                         <input
                             type="text"
-                            placeholder="e.g. manchester-city-fc"
+                            placeholder={t("admin.teams.slugPlaceholder")}
                             value={formData.slug}
                             onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                             className={`${formInputClass} font-mono`}
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>API ID</label>
+                        <label className={formLabelClass}>{t("admin.modals.apiId")}</label>
                         <input
                             type="number"
                             value={formData.api_id}

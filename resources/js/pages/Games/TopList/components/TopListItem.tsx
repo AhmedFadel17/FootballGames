@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { TopListItem, TopListGuess } from "@/types";
 
@@ -15,6 +16,7 @@ export default function TopListItemComponent({
   guess,
   isFinished = false,
 }: TopListItemComponentProps) {
+  const { t } = useTranslation();
   // A slot is revealed if there's a correct guess matching this rank, OR if the game is finished and the answer item exists
   const isRevealed = !!guess?.is_correct || (isFinished && !!item?.object);
   const objectData = guess?.object ?? item?.object;
@@ -31,7 +33,7 @@ export default function TopListItemComponent({
       >
         <div className="flex items-center gap-3.5 sm:gap-4 overflow-hidden">
           {/* Rank Badge */}
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center font-black text-sm text-primary shrink-0">
+          <div dir="ltr" className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center font-black text-sm text-primary shrink-0">
             #{rank}
           </div>
 
@@ -64,7 +66,7 @@ export default function TopListItemComponent({
         {/* Revealed Icon Badge */}
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold shrink-0">
           <span className="material-symbols-outlined text-[14px]">check_circle</span>
-          <span className="hidden sm:inline">Revealed</span>
+          <span className="hidden sm:inline">{t("games.topList.revealed")}</span>
         </div>
       </motion.div>
     );
@@ -75,7 +77,7 @@ export default function TopListItemComponent({
     <div className="w-full flex items-center justify-between p-3.5 sm:p-4 rounded-xl bg-surface-container-low/60 border border-outline/20 border-dashed opacity-75 transition-all">
       <div className="flex items-center gap-3.5 sm:gap-4">
         {/* Rank Badge */}
-        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-surface-variant/40 border border-outline/20 flex items-center justify-center font-bold text-sm text-on-surface-variant/60 shrink-0">
+        <div dir="ltr" className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-surface-variant/40 border border-outline/20 flex items-center justify-center font-bold text-sm text-on-surface-variant/60 shrink-0">
           #{rank}
         </div>
 
@@ -86,12 +88,12 @@ export default function TopListItemComponent({
 
         {/* Hidden Label */}
         <span className="text-sm font-medium text-on-surface-variant/50 tracking-wider">
-          ???
+          {t("games.topList.mysteryRank")}
         </span>
       </div>
 
       <span className="text-xs font-semibold text-on-surface-variant/40 tracking-wider uppercase">
-        Hidden
+        {t("games.topList.hidden")}
       </span>
     </div>
   );

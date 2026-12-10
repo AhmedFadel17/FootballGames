@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -11,12 +12,11 @@ import { useDeleteCosmeticMutation, useGetCosmeticsQuery, useUpdateCosmeticMutat
 import { showToast } from "@/utils/toast";
 import AddCosmeticModal from "./components/AddCosmeticModal";
 
-import { useNavigate } from "react-router-dom";
 import { FilterGroupConfig } from "@/components/ui/Grids/GenericDataGrid";
 import { getCosmeticTableActions, getCosmeticTableColumns } from "./components/CosmeticsTableConfig";
 
 export default function CosmeticsPage() {
-  const navigate = useNavigate();
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,7 +57,7 @@ export default function CosmeticsPage() {
     });
 
     if (Object.keys(changedFields).length === 0) {
-      showToast.info('No Changes', 'No fields were modified.');
+      showToast.info(t('admin.packsAdmin.shared.noChangesTitle'), t('admin.packsAdmin.shared.noChangesMsg'));
       return;
     }
 
@@ -66,9 +66,9 @@ export default function CosmeticsPage() {
         id: updatedCosmetic.id,
         body: changedFields,
       }).unwrap();
-      showToast.success('Cosmetic Updated', 'Cosmetic profile has been updated successfully.');
+      showToast.success(t('admin.cosmetics.toastUpdatedTitle'), t('admin.cosmetics.toastUpdatedMsg'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.updateFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
       throw error;
     }
   };
@@ -77,9 +77,9 @@ export default function CosmeticsPage() {
     if (!selectedId) return;
     try {
       await deleteCosmetic(selectedId).unwrap();
-      showToast.success('Cosmetic Deleted', 'Cosmetic has been removed successfully.');
+      showToast.success(t('admin.cosmetics.toastDeletedTitle'), t('admin.cosmetics.toastDeletedMsg'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.deleteFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
@@ -87,34 +87,34 @@ export default function CosmeticsPage() {
 
   const filterFields: FilterGroupConfig[] = [];
 
-  if (isLoading) return <LoadingScreen message="Loading cosmetics..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch cosmetics" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.cosmetics.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.cosmetics.errorTitle')} message={t('admin.packsAdmin.shared.pleaseTryAgain')} />;
 
   const cosmeticsData = response?.data;
   const cosmetics: Cosmetic[] = cosmeticsData?.items || [];
 
   return (
     <>
-      <PageMeta title="Cosmetics" description="This is Cosmetics Admin Dashboard page" />
+      <PageMeta title={t('admin.cosmetics.metaTitle')} description={t('admin.cosmetics.metaDesc')} />
 
       <div className="max-w-full flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard' },
-            { label: 'Cosmetics' }
+            { label: t('common.home'), path: '/dashboard' },
+            { label: t('admin.cosmetics.breadcrumb') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Cosmetics"
-              titlePrefix="Cosmetics"
-              gradientText=" Management"
-              description="Manage and track all cosmetics and their activities."
+              chipText={t('admin.cosmetics.chip')}
+              titlePrefix={t('admin.cosmetics.titlePrefix')}
+              gradientText={t('admin.cosmetics.gradientText')}
+              description={t('admin.cosmetics.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Cosmetic"
-                subtitle="Tap to add new cosmetic"
+                title={t('admin.cosmetics.addBtnTitle')}
+                subtitle={t('admin.cosmetics.addBtnSubtitle')}
                 iconName="auto_awesome"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -133,7 +133,7 @@ export default function CosmeticsPage() {
             }
           )}
           searchOption={{
-            placeholder: "Search by name...",
+            placeholder: t('admin.cosmetics.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -166,9 +166,9 @@ export default function CosmeticsPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Cosmetic"
-          description="Are you sure you want to remove this cosmetic?"
-          confirmText="Delete"
+          title={t('admin.cosmetics.deleteTitle')}
+          description={t('admin.cosmetics.deleteDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

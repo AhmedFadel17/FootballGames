@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useCreatePackMutation } from "@/store/apis";
 import { showToast } from "@/utils/toast";
 import { PackLimitType } from "@/types";
@@ -10,6 +11,7 @@ interface AddPackModalProps {
 }
 
 export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModalProps) {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState({
         name: "",
         slug: "",
@@ -30,11 +32,11 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.name.trim()) {
-            showToast.error("Validation Error", "Pack name is required.");
+            showToast.error(t("admin.packsAdmin.shared.validationErrorTitle"), t("admin.packsAdmin.nameRequired"));
             return;
         }
         if (!formData.slug.trim()) {
-            showToast.error("Validation Error", "Slug is required.");
+            showToast.error(t("admin.packsAdmin.shared.validationErrorTitle"), t("admin.packsAdmin.shared.slugRequired"));
             return;
         }
 
@@ -52,7 +54,7 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                 is_active: formData.is_active,
             }).unwrap();
 
-            showToast.success("Pack Created", "New pack has been added successfully.");
+            showToast.success(t("admin.packsAdmin.toastCreatedTitle"), t("admin.packsAdmin.toastCreatedMsg"));
             setFormData({
                 name: "",
                 slug: "",
@@ -68,7 +70,7 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
             onSuccess?.();
             onClose();
         } catch (error: any) {
-            showToast.error("Creation Failed", error.data?.message || "A system error occurred.");
+            showToast.error(t("admin.packsAdmin.shared.createFailedTitle"), error.data?.message || t("admin.packsAdmin.shared.systemError"));
         }
     };
 
@@ -76,7 +78,7 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <div className="w-full max-w-lg bg-gray-900 border border-white/10 rounded-xl shadow-2xl p-6 text-white animate-in fade-in zoom-in-95 duration-200">
                 <div className="flex justify-between items-center pb-4 border-b border-white/10">
-                    <h3 className="text-lg font-semibold text-white">Add New Pack</h3>
+                    <h3 className="text-lg font-semibold text-white">{t("admin.packsAdmin.modal.title")}</h3>
                     <button
                         onClick={onClose}
                         className="text-white/40 hover:text-white transition-colors p-1"
@@ -89,12 +91,12 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Pack Name <span className="text-red-400">*</span>
+                                {t("admin.packsAdmin.modal.packName")} <span className="text-red-400">*</span>
                             </label>
                             <input
                                 type="text"
                                 required
-                                placeholder="e.g. Gold Booster Pack"
+                                placeholder={t("admin.packsAdmin.modal.packNamePlaceholder")}
                                 value={formData.name}
                                 onChange={(e) => {
                                     const name = e.target.value;
@@ -111,12 +113,13 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                         </div>
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Slug <span className="text-red-400">*</span>
+                                {t("admin.packsAdmin.shared.slug")} <span className="text-red-400">*</span>
                             </label>
                             <input
                                 type="text"
                                 required
-                                placeholder="gold-booster-pack"
+                                dir="ltr"
+                                placeholder={t("admin.packsAdmin.modal.slugPlaceholder")}
                                 value={formData.slug}
                                 onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none transition-colors font-mono"
@@ -125,10 +128,12 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-white/70 mb-1.5">Description</label>
+                        <label className="block text-xs font-medium text-white/70 mb-1.5">
+                            {t("common.description")}
+                        </label>
                         <textarea
                             rows={2}
-                            placeholder="Contains 5 premium player cards with guaranteed rare drop..."
+                            placeholder={t("admin.packsAdmin.modal.descriptionPlaceholder")}
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                             className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none transition-colors resize-none"
@@ -138,7 +143,7 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                     <div className="grid grid-cols-3 gap-3">
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Price (Coins) <span className="text-red-400">*</span>
+                                {t("admin.packsAdmin.modal.priceCoins")} <span className="text-red-400">*</span>
                             </label>
                             <input
                                 type="number"
@@ -151,7 +156,7 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                         </div>
                         <div>
                             <label className="block text-xs font-medium text-white/70 mb-1.5">
-                                Cards Count <span className="text-red-400">*</span>
+                                {t("admin.packsAdmin.modal.cardsCount")} <span className="text-red-400">*</span>
                             </label>
                             <input
                                 type="number"
@@ -164,7 +169,9 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Req. Level</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">
+                                {t("admin.packsAdmin.modal.reqLevel")}
+                            </label>
                             <input
                                 type="number"
                                 min="1"
@@ -177,7 +184,9 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Limit Type</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">
+                                {t("admin.packsAdmin.modal.limitType")}
+                            </label>
                             <select
                                 value={formData.limit_type}
                                 onChange={(e) => setFormData({ ...formData, limit_type: Number(e.target.value) })}
@@ -187,17 +196,19 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                                     .filter(([key]) => isNaN(Number(key)))
                                     .map(([key, value]) => (
                                         <option key={value} value={value}>
-                                            {key}
+                                            {t(`admin.packsAdmin.limitTypes.${key}`, { defaultValue: key })}
                                         </option>
                                     ))}
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">User Limit (Optional)</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">
+                                {t("admin.packsAdmin.modal.userLimit")}
+                            </label>
                             <input
                                 type="number"
                                 min="1"
-                                placeholder="Unlimited"
+                                placeholder={t("admin.packsAdmin.modal.unlimitedPlaceholder")}
                                 value={formData.user_limit}
                                 onChange={(e) => setFormData({ ...formData, user_limit: e.target.value === "" ? "" : Number(e.target.value) })}
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none transition-colors"
@@ -207,10 +218,13 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
 
                     <div className="grid grid-cols-2 gap-3 items-center">
                         <div>
-                            <label className="block text-xs font-medium text-white/70 mb-1.5">Image URL</label>
+                            <label className="block text-xs font-medium text-white/70 mb-1.5">
+                                {t("admin.packsAdmin.shared.imageUrl")}
+                            </label>
                             <input
                                 type="text"
-                                placeholder="https://... or /images/packs/gold.png"
+                                dir="ltr"
+                                placeholder={t("admin.packsAdmin.modal.imageUrlPlaceholder")}
                                 value={formData.img_src}
                                 onChange={(e) => setFormData({ ...formData, img_src: e.target.value })}
                                 className="w-full bg-white/5 border border-white/10 focus:border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none transition-colors"
@@ -225,7 +239,7 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                                 className="w-4 h-4 text-cyan-500 bg-white/5 border-white/10 rounded focus:ring-cyan-500"
                             />
                             <label htmlFor="pack_is_active" className="text-sm font-medium text-white/70 cursor-pointer">
-                                Pack is Active & Available
+                                {t("admin.packsAdmin.modal.isActiveLabel")}
                             </label>
                         </div>
                     </div>
@@ -237,14 +251,14 @@ export default function AddPackModal({ isOpen, onClose, onSuccess }: AddPackModa
                             disabled={isLoading}
                             className="px-4 py-2 text-xs font-medium text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
                         >
-                            Cancel
+                            {t("common.cancel")}
                         </button>
                         <button
                             type="submit"
                             disabled={isLoading}
                             className="px-4 py-2 text-xs font-medium text-black bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
                         >
-                            {isLoading ? "Saving..." : "Create Pack"}
+                            {isLoading ? t("common.saving") : t("admin.packsAdmin.modal.submit")}
                         </button>
                     </div>
                 </form>

@@ -1,18 +1,18 @@
 export const NavbarRoutes = [
-    { path: "/", label: "Home" },
+    { path: "/", label: "nav.home" },
     {
-        label: "Games",
+        label: "nav.games",
         path: "#",
         isDropdown: true,
         children: [
-            { path: "/dashboard", label: "All Game Modes" },
-            { path: "/games/top-list", label: "Top List", badge: "Hot" },
-            { path: "/games/guess-the-player", label: "Guess The Player" },
-            { path: "/games/football-grid", label: "Football Grid" },
-            { path: "/games/bingo-football", label: "Football Bingo" },
+            { path: "/dashboard", label: "nav.allGameModes" },
+            { path: "/games/top-list", label: "nav.topList", badge: "nav.hotBadge" },
+            { path: "/games/guess-the-player", label: "nav.guessPlayer" },
+            { path: "/games/football-grid", label: "nav.grid" },
+            { path: "/games/bingo-football", label: "nav.footballBingo" },
         ],
     },
-    { path: "/daily-challenge", label: "Daily Quiz", badge: "New" },
-    { path: "/leaderboard", label: "Global Ranks" },
-    { path: "/how-to-play", label: "How to Play" },
+    { path: "/daily-challenge", label: "nav.dailyQuiz", badge: "nav.newBadge" },
+    { path: "/leaderboard", label: "nav.globalRanks" },
+    { path: "/how-to-play", label: "nav.howToPlay" },
 ];

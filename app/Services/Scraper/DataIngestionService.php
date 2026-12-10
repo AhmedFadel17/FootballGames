@@ -16,6 +16,7 @@ use App\Models\Core\Player;
 use App\Models\Core\PlayerCareerSummary;
 use App\Models\Core\PlayerSeasonStat;
 use App\Models\Core\PlayerTeamPeriod;
+use App\Models\Core\ScrapingJobError;
 use App\Models\Core\Season;
 use App\Models\Core\Standing;
 use App\Models\Core\Team;
@@ -34,6 +35,72 @@ class DataIngestionService
 
     /** @var array<string, int> */
     protected array $skippedCounts = [];
+
+    protected ?int $activeJobId = null;
+    protected ?string $activeErrorLogPath = null;
+    protected int $errorCount = 0;
+
+    protected function recordItemError(string $entityType, ?string $identifier, array $payload, \Throwable $e): void
+    {
+        $this->errorCount++;
+        $message = $e->getMessage();
+
+        if ($this->activeJobId) {
+            try {
+                ScrapingJobError::create([
+                    'scraping_job_id' => $this->activeJobId,
+                    'entity_type' => $entityType,
+                    'identifier' => $identifier,
+                    'payload' => $payload,
+                    'error_message' => $message,
+                    'status' => 'pending',
+                    'attempts' => 1,
+                ]);
+            } catch (\Throwable) {
+                // Ignore secondary logging failure
+            }
+        }
+
+        if ($this->activeErrorLogPath) {
+            try {
+                $dir = dirname($this->activeErrorLogPath);
+                if (!File::isDirectory($dir)) {
+                    File::makeDirectory($dir, 0755, true);
+                }
+                $line = json_encode([
+                    'timestamp' => now()->toIso8601String(),
+                    'entity_type' => $entityType,
+                    'identifier' => $identifier,
+                    'error' => $message,
+                    'payload' => $payload,
+                ], JSON_UNESCAPED_UNICODE) . PHP_EOL;
+                File::append($this->activeErrorLogPath, $line);
+            } catch (\Throwable) {
+                // Ignore file append failure
+            }
+        }
+    }
+
+    public function retryError(ScrapingJobError $error): bool
+    {
+        $payload = is_array($error->payload) ? $error->payload : [];
+        $error->attempts = ($error->attempts ?? 0) + 1;
+
+        try {
+            match ($error->entity_type) {
+                'team', 'teams' => $this->upsertTeamBatch([$payload]),
+                default => null,
+            };
+            $error->status = 'resolved';
+            $error->save();
+            return true;
+        } catch (\Throwable $e) {
+            $error->error_message = $e->getMessage();
+            $error->status = 'pending';
+            $error->save();
+            return false;
+        }
+    }
 
     /**
      * Resolve formatted JSON path prioritizing FootballDB/output/formatted/
@@ -97,10 +164,18 @@ class DataIngestionService
     /**
      * Sync either the full ecosystem ('all') or a scoped entity family.
      */
-    public function syncTarget(?string $targetType = 'all', ?string $identifier = null, ?callable $onProgress = null): array
+    public function syncTarget(?string $targetType = 'all', ?string $identifier = null, ?callable $onProgress = null, array $options = []): array
     {
         $this->lastResolvedSources = [];
         $this->skippedCounts = [];
+        $this->activeJobId = isset($options['job_id']) ? (int) $options['job_id'] : null;
+        $this->activeErrorLogPath = $options['error_log_path'] ?? null;
+        $this->errorCount = 0;
+
+        $shouldStop = $options['shouldStop'] ?? null;
+        $onCheckpoint = $options['onCheckpoint'] ?? null;
+        $existingCheckpoint = is_array($options['checkpoint'] ?? null) ? $options['checkpoint'] : [];
+        $existingStages = is_array($existingCheckpoint['stages'] ?? null) ? $existingCheckpoint['stages'] : [];
 
         $stats = [
             'competitions' => 0,
@@ -117,62 +192,119 @@ class DataIngestionService
         ];
 
         $target = $targetType ?: 'all';
-        $notify = function (int $pct, string $stage, string $msg) use ($onProgress): void {
+        $stagePlan = [
+            ['key' => 'competitions', 'pct' => 10, 'msg' => 'Syncing competition metadata...', 'match' => ['all', 'competition']],
+            ['key' => 'teams', 'pct' => 22, 'msg' => 'Syncing teams...', 'match' => ['all', 'standings', 'team']],
+            ['key' => 'players', 'pct' => 36, 'msg' => 'Syncing players...', 'match' => ['all', 'team', 'player']],
+            ['key' => 'managers', 'pct' => 48, 'msg' => 'Syncing managers...', 'match' => ['all', 'team']],
+            ['key' => 'standings', 'pct' => 58, 'msg' => 'Syncing standings...', 'match' => ['all', 'standings']],
+            ['key' => 'careers', 'pct' => 70, 'msg' => 'Syncing player club & national careers...', 'match' => ['all', 'player']],
+            ['key' => 'transfers', 'pct' => 82, 'msg' => 'Syncing transfers...', 'match' => ['all', 'transfers', 'player']],
+            ['key' => 'team_periods', 'pct' => 90, 'msg' => 'Syncing player & manager team periods...', 'match' => ['all', 'team', 'player']],
+            ['key' => 'honours', 'pct' => 96, 'msg' => 'Syncing team honours...', 'match' => ['all', 'team_honours']],
+        ];
+
+        $stagesState = [];
+        foreach ($stagePlan as $s) {
+            if (in_array($target, $s['match'], true)) {
+                $prev = $existingStages[$s['key']] ?? null;
+                $stagesState[$s['key']] = [
+                    'status' => ($prev['status'] ?? 'pending') === 'completed' ? 'completed' : 'pending',
+                    'processed' => (int) ($prev['processed'] ?? 0),
+                    'errors' => (int) ($prev['errors'] ?? 0),
+                ];
+            }
+        }
+
+        $emit = function (int $pct, string $stageKey, string $msg) use ($onProgress, $onCheckpoint, &$stagesState): void {
             if ($onProgress) {
-                $onProgress($pct, $stage, $msg);
+                $onProgress($pct, $stageKey, $msg);
+            }
+            if ($onCheckpoint) {
+                $onCheckpoint([
+                    'stage' => $stageKey,
+                    'stages' => $stagesState,
+                    'error_count' => $this->errorCount,
+                ], $pct, $stageKey, $msg);
             }
         };
 
-        if (in_array($target, ['all', 'competition'], true)) {
-            $notify(10, 'syncing', 'Syncing competition metadata...');
-            $stats['competitions'] = $this->syncCompetitions($target === 'competition' ? $identifier : null);
+        foreach ($stagePlan as $s) {
+            $key = $s['key'];
+            if (!isset($stagesState[$key])) {
+                continue;
+            }
+            if ($stagesState[$key]['status'] === 'completed') {
+                continue;
+            }
+
+            if (is_callable($shouldStop)) {
+                $signal = $shouldStop();
+                if ($signal === 'paused' || $signal === 'cancelled') {
+                    $stagesState[$key]['status'] = $signal;
+                    $stats['_stopped'] = $signal;
+                    $stats['_checkpoint'] = [
+                        'stage' => $key,
+                        'stages' => $stagesState,
+                        'error_count' => $this->errorCount,
+                    ];
+                    return $stats;
+                }
+            }
+
+            $stagesState[$key]['status'] = 'running';
+            $errorsBefore = $this->errorCount;
+            $emit($s['pct'], $key, $s['msg']);
+
+            try {
+                $processed = 0;
+                if ($key === 'competitions') {
+                    $processed = $stats['competitions'] = $this->syncCompetitions($target === 'competition' ? $identifier : null);
+                } elseif ($key === 'teams') {
+                    $processed = $stats['teams'] = $this->syncTeams($target === 'team' ? $identifier : null);
+                } elseif ($key === 'players') {
+                    $processed = $stats['players'] = $this->syncPlayers($target === 'player' ? $identifier : null);
+                } elseif ($key === 'managers') {
+                    $processed = $stats['managers'] = $this->syncManagers();
+                } elseif ($key === 'standings') {
+                    $processed = $stats['standings'] = $this->syncStandings($target === 'standings' ? $identifier : null);
+                } elseif ($key === 'careers') {
+                    $careerStats = $this->syncCareers($target === 'player' ? $identifier : null);
+                    $stats['player_season_stats'] = $careerStats['player_season_stats'];
+                    $stats['player_career_summaries'] = $careerStats['player_career_summaries'];
+                    $processed = $careerStats['player_season_stats'] + $careerStats['player_career_summaries'];
+                } elseif ($key === 'transfers') {
+                    $transferStats = $this->syncTransfers(in_array($target, ['transfers', 'player'], true) ? $identifier : null);
+                    $stats['transfers'] = $transferStats['transfers'];
+                    $stats['player_team_periods'] += $transferStats['player_team_periods'];
+                    $processed = $transferStats['transfers'];
+                } elseif ($key === 'team_periods') {
+                    $periodStats = $this->syncTeamPeriods($target === 'player' ? $identifier : null);
+                    $stats['player_team_periods'] += $periodStats['player_team_periods'];
+                    $stats['manager_team_periods'] += $periodStats['manager_team_periods'];
+                    $processed = $periodStats['player_team_periods'] + $periodStats['manager_team_periods'];
+                } elseif ($key === 'honours') {
+                    $processed = $stats['honours'] = $this->syncTeamHonours($target === 'team_honours' ? $identifier : null);
+                }
+
+                $stagesState[$key]['status'] = 'completed';
+                $stagesState[$key]['processed'] = $processed;
+                $stagesState[$key]['errors'] = $this->errorCount - $errorsBefore;
+                $emit($s['pct'], $key, "Completed {$key} ({$processed} records)");
+            } catch (\Throwable $e) {
+                $this->recordItemError($key, $identifier, ['stage' => $key], $e);
+                $stagesState[$key]['status'] = 'failed';
+                $stagesState[$key]['errors'] = $this->errorCount - $errorsBefore;
+                $emit($s['pct'], $key, "Stage {$key} encountered an error and was logged: {$e->getMessage()}");
+            }
         }
 
-        if (in_array($target, ['all', 'standings', 'team'], true)) {
-            $notify(22, 'syncing', 'Syncing teams...');
-            $stats['teams'] = $this->syncTeams($target === 'team' ? $identifier : null);
-        }
-
-        if (in_array($target, ['all', 'team', 'player'], true)) {
-            $notify(36, 'syncing', 'Syncing players...');
-            $stats['players'] = $this->syncPlayers($target === 'player' ? $identifier : null);
-        }
-
-        if (in_array($target, ['all', 'team'], true)) {
-            $notify(48, 'syncing', 'Syncing managers...');
-            $stats['managers'] = $this->syncManagers();
-        }
-
-        if (in_array($target, ['all', 'standings'], true)) {
-            $notify(58, 'syncing', 'Syncing standings...');
-            $stats['standings'] = $this->syncStandings($target === 'standings' ? $identifier : null);
-        }
-
-        if (in_array($target, ['all', 'player'], true)) {
-            $notify(70, 'syncing', 'Syncing player club & national careers...');
-            $careerStats = $this->syncCareers($target === 'player' ? $identifier : null);
-            $stats['player_season_stats'] = $careerStats['player_season_stats'];
-            $stats['player_career_summaries'] = $careerStats['player_career_summaries'];
-        }
-
-        if (in_array($target, ['all', 'transfers', 'player'], true)) {
-            $notify(82, 'syncing', 'Syncing transfers...');
-            $transferStats = $this->syncTransfers(in_array($target, ['transfers', 'player'], true) ? $identifier : null);
-            $stats['transfers'] = $transferStats['transfers'];
-            $stats['player_team_periods'] += $transferStats['player_team_periods'];
-        }
-
-        if (in_array($target, ['all', 'team', 'player'], true)) {
-            $notify(90, 'syncing', 'Syncing player & manager team periods...');
-            $periodStats = $this->syncTeamPeriods($target === 'player' ? $identifier : null);
-            $stats['player_team_periods'] += $periodStats['player_team_periods'];
-            $stats['manager_team_periods'] += $periodStats['manager_team_periods'];
-        }
-
-        if (in_array($target, ['all', 'team_honours'], true)) {
-            $notify(96, 'syncing', 'Syncing team honours...');
-            $stats['honours'] = $this->syncTeamHonours($target === 'team_honours' ? $identifier : null);
-        }
+        $stats['_checkpoint'] = [
+            'stage' => 'completed',
+            'stages' => $stagesState,
+            'error_count' => $this->errorCount,
+        ];
+        $stats['_error_count'] = $this->errorCount;
 
         $stats['skipped'] = $this->skippedCounts;
         $stats['sources'] = $this->lastResolvedSources;
@@ -298,15 +430,22 @@ class DataIngestionService
         $count = 0;
         DB::transaction(function () use ($batch, &$count) {
             foreach ($batch as $t) {
+                $existing = Team::where('slug', $t['slug'])->first();
                 $country = $this->resolveCountry($t['country_code'] ?? null, $t['country'] ?? null);
+                $countryId = $country?->id ?? $existing?->country_id;
+
+                if ($countryId === null) {
+                    $this->bumpSkipped('teams');
+                    continue;
+                }
 
                 Team::updateOrCreate(
                     ['slug' => $t['slug']],
                     [
                         'name' => $t['name'] ?? $t['slug'],
-                        'country_id' => $country?->id,
-                        'img_src' => $t['image_url'] ?? null,
-                        'api_id' => !empty($t['id']) && is_numeric($t['id']) ? (int) $t['id'] : null,
+                        'country_id' => $countryId,
+                        'img_src' => $t['image_url'] ?? $existing?->img_src,
+                        'api_id' => !empty($t['id']) && is_numeric($t['id']) ? (int) $t['id'] : $existing?->api_id,
                     ]
                 );
                 $count++;

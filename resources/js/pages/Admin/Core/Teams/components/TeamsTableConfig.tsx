@@ -1,3 +1,4 @@
+import i18n from "@/i18n";
 import { TableColumn, TableAction } from "@/components/ui/Tables/GenericTable";
 import HealthScoreBadge from "@/components/ui/Badges/HealthScoreBadge";
 import CoverageMetricCell from "@/components/ui/Tables/CoverageMetricCell";
@@ -5,18 +6,22 @@ import { Team, TeamType } from "@/types";
 import { Link } from "react-router-dom";
 
 const formatTeamType = (type?: TeamType) => {
-    if (type == null || !TeamType[type]) return "Club";
-    return String(TeamType[type])
-        .replace(/_/g, " ")
-        .toLowerCase()
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    if (type == null) return i18n.t("admin.teams.details.clubFallback");
+    const key = typeof type === "number" ? TeamType[type] : String(type);
+    if (!key) return i18n.t("admin.teams.details.clubFallback");
+    return i18n.t(`admin.modals.teamTypes.${String(key).toUpperCase()}`, {
+        defaultValue: String(key)
+            .replace(/_/g, " ")
+            .toLowerCase()
+            .replace(/\b\w/g, (c) => c.toUpperCase()),
+    });
 };
 
 export const getTeamTableColumns = (): TableColumn<Team>[] => [
     {
         key: "name",
-        header: "Team",
-        label: "Team",
+        header: i18n.t("admin.columns.team"),
+        label: i18n.t("admin.columns.team"),
         align: "left",
         sortable: true,
         locked: true,
@@ -50,7 +55,7 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
                                 className="w-4 h-2.5 object-cover rounded-[2px] shrink-0"
                             />
                         )}
-                        <span className="truncate">{team.country?.name || "Unknown"}</span>
+                        <span className="truncate">{team.country?.name || i18n.t("common.unknown")}</span>
                         {team.abbr && (
                             <>
                                 <span className="text-slate-600">·</span>
@@ -66,8 +71,8 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
     },
     {
         key: "current_competition_id",
-        header: "Competition",
-        label: "Competition",
+        header: i18n.t("admin.columns.competition"),
+        label: i18n.t("admin.columns.competition"),
         align: "left",
         sortable: true,
         render: (team) =>
@@ -88,13 +93,13 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
                     </span>
                 </Link>
             ) : (
-                <span className="text-xs text-slate-500">Unassigned</span>
+                <span className="text-xs text-slate-500">{i18n.t("admin.columns.unassigned")}</span>
             ),
     },
     {
         key: "coverage",
-        header: "Squad & Staff",
-        label: "Squad & Staff",
+        header: i18n.t("admin.columns.squadStaff"),
+        label: i18n.t("admin.columns.squadStaff"),
         align: "left",
         render: (team) => {
             const squadCount = team.squad_count ?? 0;
@@ -104,19 +109,19 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
                     items={[
                         {
                             icon: "groups",
-                            label: `${squadCount} players`,
+                            label: i18n.t("admin.teams.playersCount", { count: squadCount }),
                             accent: squadCount >= 15 ? "cyan" : squadCount > 0 ? "amber" : "muted",
                         },
                         {
                             icon: team.has_manager ? "person_check" : "person_off",
-                            label: team.has_manager ? "Manager assigned" : "No manager",
+                            label: team.has_manager ? i18n.t("admin.teams.managerAssigned") : i18n.t("admin.teams.noManager"),
                             accent: team.has_manager ? "emerald" : "muted",
                         },
                         ...(seasonsCount > 0
                             ? [
                                   {
                                       icon: "leaderboard",
-                                      label: `${seasonsCount} season tables`,
+                                      label: i18n.t("admin.teams.seasonTablesCount", { count: seasonsCount }),
                                       accent: "purple" as const,
                                   },
                               ]
@@ -128,8 +133,8 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
     },
     {
         key: "health",
-        header: "Health",
-        label: "Health",
+        header: i18n.t("admin.columns.health"),
+        label: i18n.t("admin.columns.health"),
         align: "left",
         render: (team) => (
             <HealthScoreBadge
@@ -141,8 +146,8 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
     },
     {
         key: "type",
-        header: "Type",
-        label: "Team Type",
+        header: i18n.t("admin.columns.type"),
+        label: i18n.t("admin.columns.teamType"),
         align: "left",
         defaultHidden: true,
         render: (team) => (
@@ -153,8 +158,8 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
     },
     {
         key: "popularity",
-        header: "Popularity",
-        label: "Popularity",
+        header: i18n.t("admin.columns.popularity"),
+        label: i18n.t("admin.columns.popularity"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -164,8 +169,8 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
     },
     {
         key: "slug",
-        header: "Slug",
-        label: "Slug",
+        header: i18n.t("admin.columns.slug"),
+        label: i18n.t("admin.columns.slug"),
         align: "left",
         sortable: true,
         defaultHidden: true,
@@ -175,8 +180,8 @@ export const getTeamTableColumns = (): TableColumn<Team>[] => [
     },
     {
         key: "api_id",
-        header: "API ID",
-        label: "API ID",
+        header: i18n.t("admin.columns.apiId"),
+        label: i18n.t("admin.columns.apiId"),
         align: "center",
         sortable: true,
         defaultHidden: true,
@@ -193,25 +198,25 @@ export const getTeamTableActions = (handlers: {
     onDelete: (team: Team) => void;
 }): TableAction<Team>[] => [
     {
-        label: "Scrape / Update",
+        label: i18n.t("admin.actions.scrapeUpdate"),
         icon: "sync",
         variant: "accent",
         onClick: handlers.onScrape,
     },
     {
-        label: "Edit",
+        label: i18n.t("admin.actions.edit"),
         icon: "edit",
         variant: "primary",
         onClick: handlers.onEdit,
     },
     {
-        label: "View Details",
+        label: i18n.t("admin.actions.viewDetails"),
         icon: "visibility",
         variant: "secondary",
         onClick: handlers.onView,
     },
     {
-        label: "Delete",
+        label: i18n.t("admin.actions.delete"),
         icon: "delete",
         variant: "danger",
         onClick: handlers.onDelete,

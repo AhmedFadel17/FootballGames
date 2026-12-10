@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaUserCog,
   FaCalendarAlt,
-  FaListOl,
   FaMagic,
   FaFlag,
   FaGlobeAfrica,
@@ -18,180 +17,168 @@ import {
   FaDice,
   FaRobot,
   FaMobileAlt,
-  FaDatabase,
   FaBell
 } from "react-icons/fa";
 import { BiWorld } from "react-icons/bi";
 import { SiSecurityscorecard } from "react-icons/si";
 import { IoGameController } from "react-icons/io5";
-import { VscActivateBreakpoints } from "react-icons/vsc";
 import { BsFillGrid3X3GapFill, BsUiChecksGrid, BsListTask } from "react-icons/bs";
 import { PiPathFill } from "react-icons/pi";
 
 // =============================
-// 🚀 USER SIDEBAR ROUTES
+// USER SIDEBAR ROUTES
 // =============================
 export const SidebarUserRoutes: SidebarRoute[] = [
   {
     path: "/dashboard",
-    label: "Home",
+    label: "nav.home",
     icon: <FaHome size={18} />,
   },
   {
     path: "/games/bingo-football",
-    label: "Bingo",
+    label: "nav.bingo",
     icon: <BsFillGrid3X3GapFill size={18} />,
   },
   {
     path: "/games/player-career",
-    label: "Player Career",
+    label: "nav.careerPath",
     icon: <PiPathFill size={18} />,
   },
   {
     path: "/games/football-grid",
-    label: "Football Grid",
+    label: "nav.grid",
     icon: <BsUiChecksGrid size={18} />,
   },
   {
     path: "/games/top-list",
-    label: "Top List",
+    label: "nav.topList",
     icon: <BsListTask size={18} />,
   },
   {
     path: "/store",
-    label: "Store",
+    label: "nav.shop",
     icon: <FaBoxOpen size={18} />,
   },
   {
     path: "/my-team",
-    label: "My Team",
+    label: "nav.myTeam",
     icon: <FaUsers size={18} />,
   },
-  // {
-  //   path: "/games/guess-the-player",
-  //   label: "Guess The Player",
-  //   icon: <VscActivateBreakpoints size={18} />,
-  // },
-  // {
-  //   path: "/multi",
-  //   label: "Multi",
-  //   icon: <VscActivateBreakpoints size={18} />,
-  // },
 ];
 
 // =============================
-// 🚀 ADMIN SIDEBAR ROUTES
+// ADMIN SIDEBAR ROUTES
 // =============================
 export const SidebarAdminRoutes: SidebarRoute[] = [
   {
-    path: "/dashboard/admin",
-    label: "Home",
+    path: "/dashboard",
+    label: "nav.home",
     icon: <FaHome size={18} />,
   },
   {
-    label: "Games",
+    label: "nav.games",
     path: "dashboard/admin/games",
     icon: <IoGameController size={18} />,
   },
   {
     path: "#",
-    label: "Core",
+    label: "nav.core",
     icon: <SiSecurityscorecard size={18} />,
     subItems: [
       {
         path: "dashboard/admin/seasons",
-        label: "Seasons",
+        label: "nav.seasons",
         icon: <FaCalendarAlt size={18} />,
       },
       {
         path: "dashboard/admin/competitions",
-        label: "Competitions",
+        label: "nav.competitions",
         icon: <FaTrophy size={18} />,
       },
       {
         path: "dashboard/admin/teams",
-        label: "Teams",
+        label: "nav.teams",
         icon: <FaShieldAlt size={18} />,
       },
       {
         path: "dashboard/admin/players",
-        label: "Players",
+        label: "nav.players",
         icon: <FaUsers size={18} />,
       },
       {
         path: "dashboard/admin/managers",
-        label: "Managers",
+        label: "nav.managers",
         icon: <FaUserCog size={18} />,
       },
       {
         path: "dashboard/admin/scraper",
-        label: "Scraper & Health Hub",
+        label: "nav.scraperHub",
         icon: <FaRobot size={18} />,
       },
     ]
   },
   {
     path: "#",
-    label: "Areas",
+    label: "nav.areas",
     icon: <BiWorld size={18} />,
     subItems: [
       {
         path: "dashboard/admin/continents",
-        label: "Continents",
+        label: "nav.continents",
         icon: <FaGlobeAfrica size={18} />,
       },
       {
         path: "dashboard/admin/countries",
-        label: "Countries",
+        label: "nav.countries",
         icon: <FaFlag size={18} />,
       }
     ]
   },
   {
     path: "#",
-    label: "Packs",
+    label: "nav.packs",
     icon: <FaBox size={18} />,
     subItems: [
       {
         path: "dashboard/admin/packs",
-        label: "Packs",
+        label: "nav.packs",
         icon: <FaBoxOpen size={18} />,
       },
       {
         path: "dashboard/admin/events",
-        label: "Events",
+        label: "nav.events",
         icon: <FaCalendarCheck size={18} />,
       },
       {
         path: "dashboard/admin/player-cards",
-        label: "Player Cards",
+        label: "nav.playerCards",
         icon: <FaIdCard size={18} />,
       },
       {
         path: "dashboard/admin/pack-drop-rules",
-        label: "Drop Rules",
+        label: "nav.dropRules",
         icon: <FaDice size={18} />,
       },
       {
         path: "dashboard/admin/powerups",
-        label: "Powerups",
+        label: "nav.powerups",
         icon: <FaFlask size={18} />,
       },
       {
         path: "dashboard/admin/cosmetics",
-        label: "Cosmetics",
+        label: "nav.cosmetics",
         icon: <FaMagic size={18} />,
       }
     ]
   },
   {
     path: "/dashboard/admin/app-versions",
-    label: "App Versions",
+    label: "nav.appVersions",
     icon: <FaMobileAlt size={18} />,
   },
   {
     path: "/dashboard/admin/notifications",
-    label: "Push Notifications",
+    label: "nav.pushNotifications",
     icon: <FaBell size={18} />,
   },
 ];

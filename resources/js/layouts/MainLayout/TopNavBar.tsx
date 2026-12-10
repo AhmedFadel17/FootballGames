@@ -36,14 +36,14 @@ export default function TopNavBar() {
       await logout();
       navigate("/login", { replace: true });
     } catch (error: any) {
-      showToast.error("Logout failed", "Something went wrong while logging out. Please try again.")
+      showToast.error(t("common.logoutFailed"), t("common.logoutFailedDesc"))
     }
   }
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
   return (
-    <header className="fixed top-0 left-0 w-full flex justify-between items-center px-4 md:px-8 h-20 bg-white/90 dark:bg-surface/80 backdrop-blur-xl border-b border-gray-200 dark:border-white/10 shadow-[0_0_15px_rgba(77,142,255,0.1)] z-50 transition-colors duration-200">
+    <header className="fixed top-0 start-0 w-full flex justify-between items-center px-4 md:px-8 h-20 bg-white/90 dark:bg-surface/80 backdrop-blur-xl border-b border-gray-200 dark:border-white/10 shadow-[0_0_15px_rgba(77,142,255,0.1)] z-50 transition-colors duration-200">
       {/* Logo Section */}
       <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
         <img src="/images/logo/fotfun.png" alt="Logo" className="rounded-xl w-10 h-10 object-contain" />
@@ -72,7 +72,7 @@ export default function TopNavBar() {
                     : 'text-on-surface-variant hover:text-primary'
                     }`}
                 >
-                  <span>{route.label}</span>
+                  <span>{t(route.label, { defaultValue: route.label })}</span>
                   <span className={`material-symbols-outlined text-sm transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`}>
                     expand_more
                   </span>
@@ -80,7 +80,7 @@ export default function TopNavBar() {
 
                 {/* Desktop Dropdown Menu */}
                 {isDropdownOpen && (
-                  <div className="absolute top-full left-0 w-56 pt-2 z-50">
+                  <div className="absolute top-full start-0 w-56 pt-2 z-50">
                     <div className="bg-surface/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-2 flex flex-col gap-1">
                       {route.children.map((child: any, childIndex: number) => (
                         <NavLink
@@ -95,10 +95,10 @@ export default function TopNavBar() {
                             }`
                           }
                         >
-                          <span>{child.label}</span>
+                          <span>{t(child.label, { defaultValue: child.label })}</span>
                           {child.badge && (
                             <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-primary/20 text-primary border border-primary/30">
-                              {child.badge}
+                              {t(child.badge, { defaultValue: child.badge })}
                             </span>
                           )}
                         </NavLink>
@@ -122,7 +122,7 @@ export default function TopNavBar() {
               to={route.path}
               end={route.path === '/'}
             >
-              {route.label}
+              {t(route.label, { defaultValue: route.label })}
             </NavLink>
           );
         })}
@@ -160,7 +160,7 @@ export default function TopNavBar() {
         <button
           onClick={toggleMenu}
           className="text-gray-800 dark:text-white hover:text-primary transition-colors focus:outline-none p-1"
-          aria-label="Toggle Menu"
+          aria-label={t('common.toggleMenu')}
         >
           {isOpen ? <span className='material-symbols-outlined text-3xl'>close</span> : <span className='material-symbols-outlined text-3xl'>menu</span>}
         </button>
@@ -168,7 +168,7 @@ export default function TopNavBar() {
 
       {/* Mobile Overlay Menu */}
       {isOpen && (
-        <div className="lg:hidden absolute top-20 left-0 w-full bg-white/95 dark:bg-surface-dim/95 border-b border-gray-200 dark:border-white/10 px-6 py-6 flex flex-col gap-6 backdrop-blur-xl animate-in fade-in slide-in-from-top-5 duration-200 max-h-[calc(100vh-5rem)] overflow-y-auto shadow-2xl">
+        <div className="lg:hidden absolute top-20 start-0 w-full bg-white/95 dark:bg-surface-dim/95 border-b border-gray-200 dark:border-white/10 px-6 py-6 flex flex-col gap-6 backdrop-blur-xl animate-in fade-in slide-in-from-top-5 duration-200 max-h-[calc(100vh-5rem)] overflow-y-auto shadow-2xl">
           <div className="flex flex-col gap-4">
             {NavbarRoutes.map((route: any, index: number) => {
               if (route.isDropdown && route.children) {
@@ -176,16 +176,16 @@ export default function TopNavBar() {
                   <div key={index} className="flex flex-col gap-2">
                     <button
                       onClick={() => setIsMobileGamesOpen(!isMobileGamesOpen)}
-                      className="flex items-center justify-between text-sm font-bold uppercase tracking-wider text-on-surface-variant hover:text-primary py-2 text-left"
+                      className="flex items-center justify-between text-sm font-bold uppercase tracking-wider text-on-surface-variant hover:text-primary py-2 text-start"
                     >
-                      <span>{route.label}</span>
+                      <span>{t(route.label, { defaultValue: route.label })}</span>
                       <span className={`material-symbols-outlined text-sm transition-transform duration-200 ${isMobileGamesOpen ? 'rotate-180' : ''}`}>
                         expand_more
                       </span>
                     </button>
 
                     {isMobileGamesOpen && (
-                      <div className="pl-4 flex flex-col gap-2 border-l border-white/10">
+                      <div className="ps-4 flex flex-col gap-2 border-s border-white/10">
                         {route.children.map((child: any, childIndex: number) => (
                           <NavLink
                             key={childIndex}
@@ -197,10 +197,10 @@ export default function TopNavBar() {
                               }`
                             }
                           >
-                            <span>{child.label}</span>
+                            <span>{t(child.label, { defaultValue: child.label })}</span>
                             {child.badge && (
                               <span className="px-1.5 py-0.5 rounded text-[9px] font-black bg-primary/20 text-primary">
-                                {child.badge}
+                                {t(child.badge, { defaultValue: child.badge })}
                               </span>
                             )}
                           </NavLink>
@@ -222,7 +222,7 @@ export default function TopNavBar() {
                   to={route.path}
                   end={route.path === '/'}
                 >
-                  {route.label}
+                  {t(route.label, { defaultValue: route.label })}
                 </NavLink>
               );
             })}

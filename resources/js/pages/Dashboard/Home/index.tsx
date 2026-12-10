@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import { useGetMyProgressQuery } from "@/store/apis";
 import { PlayerHud } from "./components/PlayerHud";
@@ -11,6 +12,7 @@ import { Game } from "@/types";
 import { showToast } from "@/utils/toast";
 
 export default function Home() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: userProgressData } = useGetMyProgressQuery();
   const userProgress = userProgressData?.data;
@@ -20,7 +22,7 @@ export default function Home() {
 
   const handleJoinPin = (roomCode: string) => {
     // Navigate to room join or multiplayer lobby
-    showToast.success(`Joining room ${roomCode}...`);
+    showToast.success(t("gamesHub.toasts.joiningRoom", { code: roomCode }));
     navigate(`/games/bingo-football?room=${roomCode}`);
   };
 
@@ -35,19 +37,19 @@ export default function Home() {
   };
 
   const handleCreateRoom = (gameSlug: string) => {
-    showToast.success("Room created! Directing to lobby...");
+    showToast.success(t("gamesHub.toasts.roomCreated"));
     navigate(`/games/${gameSlug}`);
   };
 
   const handleRechargeStamina = () => {
-    showToast.success("Stamina recharged! +50 STA added.");
+    showToast.success(t("gamesHub.toasts.staminaRecharged"));
   };
 
   return (
     <>
       <PageMeta
-        title="Football Gaming Arena Hub"
-        description="Esports-grade football trivia, live match bingo, and tactical puzzles"
+        title={t("gamesHub.metaTitle")}
+        description={t("gamesHub.metaDescription")}
       />
 
       <div className="space-y-6 pb-12 max-w-[1440px] mx-auto animate-fadeIn">

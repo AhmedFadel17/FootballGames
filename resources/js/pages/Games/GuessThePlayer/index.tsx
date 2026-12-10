@@ -1,15 +1,17 @@
 import PageMeta from "@/components/common/PageMeta";
+import { useTranslation } from "react-i18next";
 import GuessThePlayerGrid from "./components/GuessThePlayerGrid";
 import GuessThePlayerMaker from "./components/GuessThePlayerMaker";
 import { useAppSelector } from "@/store/hooks";
 
 export default function GuessThePlayerPage() {
+    const { t } = useTranslation();
     const { isActive } = useAppSelector((s) => s.guessThePlayer);
     return (
         <>
             <PageMeta
-                title="Multi"
-                description="This is Footballl Games Dashboard Multi page"
+                title={t("nav.guessPlayer")}
+                description={t("main.home.games.guess.description")}
             />
             <div className="grid grid-cols-12 gap-4 md:gap-6">
                 <div className="col-span-12">

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Competition } from "@/types";
 
 interface CompetitionCardProps {
@@ -13,6 +14,7 @@ export default function CompetitionCard({
     onDelete,
     onViewDetails,
 }: CompetitionCardProps) {
+    const { t } = useTranslation();
     const {
         id,
         name,
@@ -28,13 +30,10 @@ export default function CompetitionCard({
 
     return (
         <div className="glass-card rounded-2xl overflow-hidden group border border-white/10 hover:border-accent-cyan/40 transition-all duration-300 flex flex-col justify-between relative bg-dashboard-bg/50 backdrop-blur-md">
-
-            {/* Header / Backdrop Image */}
             <div
                 onClick={() => onViewDetails && onViewDetails(id)}
                 className={`relative h-36 overflow-hidden bg-white/5 ${onViewDetails ? 'cursor-pointer group-hover:opacity-90' : ''} transition-opacity`}
             >
-                {/* Background Image Overlay */}
                 {img_src ? (
                     <img
                         src={img_src}
@@ -49,18 +48,15 @@ export default function CompetitionCard({
 
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0e17] via-[#0b0e17]/50 to-transparent"></div>
 
-                {/* Top Badges: Status & Abbreviation */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-                    {/* Active Status Badge */}
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider border flex items-center gap-1 backdrop-blur-md ${is_active
+                <div className="absolute top-3 start-3 end-3 flex items-center justify-between pointer-events-none">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border flex items-center gap-1 backdrop-blur-md ${is_active
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                             : 'bg-white/5 text-white/40 border-white/10'
                         }`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${is_active ? 'bg-emerald-400 animate-pulse' : 'bg-white/30'}`} />
-                        {is_active ? 'ACTIVE' : 'INACTIVE'}
+                        {is_active ? t('common.active') : t('common.inactive')}
                     </span>
 
-                    {/* Abbreviation Badge */}
                     {abbr && (
                         <div className="px-2 py-0.5 rounded-md bg-white/10 backdrop-blur-md border border-white/10 text-[10px] font-black tracking-wider text-accent-cyan uppercase">
                             {abbr}
@@ -68,9 +64,7 @@ export default function CompetitionCard({
                     )}
                 </div>
 
-                {/* Competition Info Overlay */}
-                <div className="absolute bottom-3 left-4 right-4 flex items-center gap-3">
-                    {/* Competition Crest Container */}
+                <div className="absolute bottom-3 start-4 end-4 flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md p-1.5 shrink-0 border border-white/10 flex items-center justify-center shadow-lg">
                         {img_src ? (
                             <img src={img_src} alt={name} className="w-full h-full object-contain" />
@@ -89,7 +83,7 @@ export default function CompetitionCard({
                             {country && founded_year && <span className="text-white/20 text-[10px]">•</span>}
                             {founded_year && (
                                 <span className="text-[10px] font-bold text-white/40">
-                                    Est. {founded_year}
+                                    {t('common.est')} {founded_year}
                                 </span>
                             )}
                         </div>
@@ -100,29 +94,25 @@ export default function CompetitionCard({
                 </div>
             </div>
 
-            {/* Competition Details & Stats Section */}
             <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                 <div className="grid grid-cols-2 gap-2">
-
-                    {/* Type & Tier Stat */}
                     <div className="bg-white/5 rounded-xl p-2.5 border border-white/5 flex flex-col justify-center">
                         <div className="flex items-center justify-between text-[10px] uppercase font-bold text-white/40 tracking-wider mb-1">
-                            <span>Type / Tier</span>
+                            <span>{t('common.typeTier')}</span>
                             <span className="material-symbols-outlined text-xs text-accent-cyan">military_tech</span>
                         </div>
                         <div className="text-xs font-bold text-white truncate capitalize">
-                            {type} <span className="text-accent-cyan font-normal">({tier ? `Tier ${tier}` : 'N/A'})</span>
+                            {type} <span className="text-accent-cyan font-normal">({tier ? `${t('common.tier')} ${tier}` : t('common.na')})</span>
                         </div>
                     </div>
 
-                    {/* Popularity Stat */}
                     <div className="bg-white/5 rounded-xl p-2.5 border border-white/5 flex flex-col justify-center">
                         <div className="flex items-center justify-between text-[10px] uppercase font-bold text-white/40 tracking-wider mb-1">
-                            <span>Popularity</span>
+                            <span>{t('common.popularity')}</span>
                             <span className="material-symbols-outlined text-xs text-amber-400">star</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <div className="text-xs font-bold text-white">
+                            <div className="text-xs font-bold text-white" dir="ltr">
                                 {popularity ?? 0}<span className="text-[10px] text-white/40">/100</span>
                             </div>
                             <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -133,13 +123,9 @@ export default function CompetitionCard({
                             </div>
                         </div>
                     </div>
-
                 </div>
 
-                {/* Card Action Buttons */}
                 <div className="flex items-center gap-2 pt-2 border-t border-white/5">
-
-                    {/* Optional View Details Button */}
                     {onViewDetails && (
                         <button
                             type="button"
@@ -147,26 +133,24 @@ export default function CompetitionCard({
                             className="flex-1 py-2 px-3 rounded-xl bg-accent-cyan/10 hover:bg-accent-cyan/20 border border-accent-cyan/20 text-accent-cyan text-xs font-bold transition-all flex items-center justify-center gap-1.5"
                         >
                             <span className="material-symbols-outlined text-sm">visibility</span>
-                            Details
+                            {t('common.details')}
                         </button>
                     )}
 
-                    {/* Edit Competition */}
                     <button
                         type="button"
                         onClick={() => onEdit(competition)}
-                        title="Edit Competition"
+                        title={t('common.edit')}
                         className={`${onViewDetails ? '' : 'flex-1'} py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5`}
                     >
                         <span className="material-symbols-outlined text-sm">edit</span>
-                        {!onViewDetails && <span>Edit</span>}
+                        {!onViewDetails && <span>{t('common.edit')}</span>}
                     </button>
 
-                    {/* Delete Competition */}
                     <button
                         type="button"
                         onClick={() => onDelete(id)}
-                        title="Delete Competition"
+                        title={t('common.delete')}
                         className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-medium transition-all"
                     >
                         <span className="material-symbols-outlined text-sm">delete</span>

@@ -1,4 +1,4 @@
-// RedixModal.tsx
+﻿// RedixModal.tsx
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { FaWindowClose } from "react-icons/fa";
@@ -68,7 +68,7 @@ export default function RedixModal<T>({
 
         <Dialog.Content
           className={`
-            fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 
+            fixed start-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 
             bg-primary rounded-lg shadow-lg focus:outline-none z-[12]  w-[90%] max-h-[80%]
             ${sizeClasses[size]}
           `}

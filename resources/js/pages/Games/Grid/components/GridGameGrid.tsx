@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 
 interface FootballGridProps {
@@ -12,6 +13,7 @@ interface FootballGridProps {
 }
 
 export default function GridGameGrid({ size, conditions, answers, onCellClick }: FootballGridProps) {
+  const { t } = useTranslation();
   const rows = conditions?.rows || [];
   const cols = conditions?.columns || [];
 
@@ -76,14 +78,14 @@ export default function GridGameGrid({ size, conditions, answers, onCellClick }:
                       </span>
                       {answer.rarity_score !== undefined && (
                         <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded-full font-black">
-                          {answer.rarity_score}% Rarity
+                          {t("games.grid.rarityBadge", { score: answer.rarity_score })}
                         </span>
                       )}
                     </div>
                   ) : (
                     <div className="flex flex-col items-center text-on-surface-variant/40">
                       <span className="text-2xl font-light">+</span>
-                      <span className="text-[11px] font-semibold">Select</span>
+                      <span className="text-[11px] font-semibold">{t("games.grid.selectCell")}</span>
                     </div>
                   )}
                 </motion.button>

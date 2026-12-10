@@ -1,45 +1,42 @@
-import { FaHome, FaTshirt, FaExchangeAlt, FaChartLine, FaCog, FaTrophy, FaUsers, FaInfoCircle, FaPhone, FaFacebookF, FaInstagram, FaTwitter, FaYoutube, FaRegQuestionCircle, FaClipboardList, FaUserFriends, FaShieldAlt } from "react-icons/fa";
-import { VscActivateBreakpoints, VscGitPullRequestCreate } from "react-icons/vsc";
-import { GoLaw } from "react-icons/go";
-import { IoLogoGameControllerB } from "react-icons/io";
+import { FaFacebookF, FaInstagram, FaTwitter, FaYoutube, FaRegQuestionCircle, FaClipboardList, FaUserFriends, FaShieldAlt } from "react-icons/fa";
+
 export const footerData = {
-  description:
-    "Football Games experience for fans of football. Compete with friends, track real-time player , and climb the leaderboard every day. Stay connected with Football like never before.",
+  description: "common.footerDescription",
 
   links: [
     {
-      title: "Games",
+      title: "nav.games",
       icon: FaClipboardList,
       links: [
-        { title: 'Bingo', path: '/games/bingo' },
-        { title: 'Top List', path: 'games/top-list' },
+        { title: 'nav.bingo', path: '/games/bingo-football' },
+        { title: 'nav.topList', path: '/games/top-list' },
       ]
     },
     {
-      title: "Quick Links",
+      title: "nav.quickLinks",
       icon: FaUserFriends,
       links: [
-        { title: 'Dashboard', path: '/dashboard' },
-        { title: 'Register', path: '/register' },
-        { title: 'About Us', path: '/about' },
+        { title: 'common.dashboard', path: '/dashboard' },
+        { title: 'common.register', path: '/signup' },
+        { title: 'nav.aboutUs', path: '/how-to-play' },
       ]
     },
     {
-      title: "Support",
+      title: "nav.support",
       icon: FaRegQuestionCircle,
       links: [
-        { title: 'FAQ', path: '/faq' },
-        { title: 'Contact Us', path: '/contact' },
-        { title: 'Help Center', path: '/help' },
+        { title: 'nav.faq', path: '/contact' },
+        { title: 'nav.contactUs', path: '/contact' },
+        { title: 'nav.helpCenter', path: '/contact' },
       ]
     },
     {
-      title: "Legal",
+      title: "nav.legal",
       icon: FaShieldAlt,
       links: [
-        { title: 'Privacy Policy', path: '/privacy' },
-        { title: 'Terms of Service', path: '/terms' },
-        { title: 'Cookies', path: '/cookies' },
+        { title: 'nav.privacyPolicy', path: '/privacy' },
+        { title: 'nav.termsOfService', path: '/terms' },
+        { title: 'nav.cookies', path: '/privacy' },
       ]
     }
   ],
@@ -50,11 +47,11 @@ export const footerData = {
     { title: 'Twitter', path: 'https://twitter.com/footabllgames', icon: FaTwitter },
     { title: 'YouTube', path: 'https://youtube.com/footabllgames', icon: FaYoutube },
   ],
-  copyright: `© ${new Date().getFullYear()} FootballGames. All rights reserved.`,
+  copyright: `© ${new Date().getFullYear()} FootballGames.`,
 
   legal: [
-    { title: 'Privacy Policy', path: '/privacy' },
-    { title: 'Terms of Service', path: '/terms' },
-    { title: 'Cookie Policy', path: '/cookie' },
+    { title: 'nav.privacyPolicy', path: '/privacy' },
+    { title: 'nav.termsOfService', path: '/terms' },
+    { title: 'nav.cookiePolicy', path: '/privacy' },
   ]
 };

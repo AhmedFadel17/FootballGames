@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
     useCreateCompetitionMutation,
     useUpdateCompetitionMutation,
@@ -44,6 +45,7 @@ export default function CompetitionFormModal({
     initialData,
     onSuccess,
 }: CompetitionFormModalProps) {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState(EMPTY_FORM);
     const [validationErrors, setValidationErrors] = useState<Record<string, string[]> | string | null>(null);
 
@@ -79,7 +81,7 @@ export default function CompetitionFormModal({
         setValidationErrors(null);
 
         if (!formData.name.trim()) {
-            setValidationErrors("Competition name is required.");
+            setValidationErrors(t("admin.competitions.nameRequired"));
             return;
         }
 
@@ -100,19 +102,19 @@ export default function CompetitionFormModal({
         try {
             if (mode === "create") {
                 await createCompetition(payload).unwrap();
-                showToast.success("Competition Created", `${payload.name} has been added.`);
+                showToast.success(t("admin.competitions.createdTitle"), t("admin.competitions.createdDesc", { name: payload.name }));
             } else if (initialData) {
                 await updateCompetition({ id: initialData.id, body: payload }).unwrap();
-                showToast.success("Competition Updated", `${payload.name} has been updated.`);
+                showToast.success(t("admin.competitions.updatedTitle"), t("admin.competitions.updatedDesc", { name: payload.name }));
             }
             onSuccess?.();
             onClose();
         } catch (error: any) {
-            const apiErrors = error?.data?.errors || error?.data?.message || "A system error occurred.";
+            const apiErrors = error?.data?.errors || error?.data?.message || t("admin.modals.systemError");
             setValidationErrors(apiErrors);
             showToast.error(
-                mode === "create" ? "Creation Failed" : "Update Failed",
-                error?.data?.message || "Please check the form fields."
+                mode === "create" ? t("admin.modals.creationFailed") : t("admin.modals.updateFailed"),
+                error?.data?.message || t("admin.modals.checkFormFields")
             );
         }
     };
@@ -122,18 +124,18 @@ export default function CompetitionFormModal({
             isOpen={isOpen}
             onClose={onClose}
             mode={mode}
-            entityLabel="Competition"
+            entityLabel={t("admin.competitions.entityLabel")}
             subtitle={
                 mode === "edit" && initialData
-                    ? `Updating #${initialData.id} · ${initialData.name}`
-                    : "Add a league, cup, or tournament to the catalog"
+                    ? t("admin.modals.updatingRecord", { id: initialData.id, name: initialData.name })
+                    : t("admin.competitions.formSubtitle")
             }
             isSubmitting={isSubmitting}
             onSubmit={handleSubmit}
             validationErrors={validationErrors}
             size="xl"
         >
-            <FormSection title="Identity & Media" icon="badge">
+            <FormSection title={t("admin.modals.identityMedia")} icon="badge">
                 <MediaPreviewField
                     imageUrl={formData.img_src}
                     alt={formData.name}
@@ -142,22 +144,22 @@ export default function CompetitionFormModal({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="sm:col-span-2">
                             <label className={formLabelClass}>
-                                Competition Name <span className="text-rose-400">*</span>
+                                {t("admin.competitions.nameLabel")} <span className="text-rose-400">*</span>
                             </label>
                             <input
                                 type="text"
                                 required
-                                placeholder="e.g. Premier League"
+                                placeholder={t("admin.competitions.namePlaceholder")}
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                 className={formInputClass}
                             />
                         </div>
                         <div>
-                            <label className={formLabelClass}>Abbreviation</label>
+                            <label className={formLabelClass}>{t("admin.modals.abbreviation")}</label>
                             <input
                                 type="text"
-                                placeholder="e.g. EPL"
+                                placeholder={t("admin.competitions.abbrPlaceholder")}
                                 value={formData.abbr}
                                 onChange={(e) => setFormData({ ...formData, abbr: e.target.value })}
                                 className={formInputClass}
@@ -165,7 +167,7 @@ export default function CompetitionFormModal({
                         </div>
                     </div>
                     <div>
-                        <label className={formLabelClass}>Logo Image URL</label>
+                        <label className={formLabelClass}>{t("admin.modals.logoImageUrl")}</label>
                         <input
                             type="text"
                             placeholder="https://..."
@@ -177,16 +179,16 @@ export default function CompetitionFormModal({
                 </MediaPreviewField>
             </FormSection>
 
-            <FormSection title="Classification" icon="category">
+            <FormSection title={t("admin.modals.classification")} icon="category">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className={formLabelClass}>Country</label>
+                        <label className={formLabelClass}>{t("admin.modals.country")}</label>
                         <select
                             value={formData.country_id}
                             onChange={(e) => setFormData({ ...formData, country_id: Number(e.target.value) })}
                             className={formSelectClass}
                         >
-                            <option value="">Select Country</option>
+                            <option value="">{t("admin.modals.selectCountry")}</option>
                             {countries?.data.map((country) => (
                                 <option key={country.value} value={country.value}>
                                     {country.label}
@@ -196,7 +198,7 @@ export default function CompetitionFormModal({
                     </div>
                     <div>
                         <label className={formLabelClass}>
-                            Type <span className="text-rose-400">*</span>
+                            {t("admin.competitions.typeLabel")} <span className="text-rose-400">*</span>
                         </label>
                         <select
                             required
@@ -208,7 +210,7 @@ export default function CompetitionFormModal({
                                 .filter(([key]) => isNaN(Number(key)))
                                 .map(([key, value]) => (
                                     <option key={value} value={value}>
-                                        {key}
+                                        {t(`admin.modals.competitionTypes.${key}`, { defaultValue: key })}
                                     </option>
                                 ))}
                         </select>
@@ -216,7 +218,7 @@ export default function CompetitionFormModal({
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                     <div>
-                        <label className={formLabelClass}>Tier</label>
+                        <label className={formLabelClass}>{t("admin.competitions.tierLabel")}</label>
                         <input
                             type="number"
                             value={formData.tier}
@@ -225,7 +227,7 @@ export default function CompetitionFormModal({
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>Popularity</label>
+                        <label className={formLabelClass}>{t("admin.modals.popularity")}</label>
                         <input
                             type="number"
                             value={formData.popularity}
@@ -234,7 +236,7 @@ export default function CompetitionFormModal({
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>Founded Year</label>
+                        <label className={formLabelClass}>{t("admin.competitions.foundedYearLabel")}</label>
                         <input
                             type="number"
                             value={formData.founded_year}
@@ -245,20 +247,20 @@ export default function CompetitionFormModal({
                 </div>
             </FormSection>
 
-            <FormSection title="External Identifiers & Status" icon="link">
+            <FormSection title={t("admin.modals.externalIdentifiersStatus")} icon="link">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className={formLabelClass}>Scraper Slug</label>
+                        <label className={formLabelClass}>{t("admin.modals.scraperSlug")}</label>
                         <input
                             type="text"
-                            placeholder="e.g. premier_league"
+                            placeholder={t("admin.competitions.slugPlaceholder")}
                             value={formData.slug}
                             onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
                             className={`${formInputClass} font-mono`}
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>API ID</label>
+                        <label className={formLabelClass}>{t("admin.modals.apiId")}</label>
                         <input
                             type="number"
                             value={formData.api_id}
@@ -269,8 +271,8 @@ export default function CompetitionFormModal({
                 </div>
                 <div className="flex items-center justify-between pt-1">
                     <div>
-                        <span className="text-xs font-semibold text-[#dae2fd]">Active Competition</span>
-                        <p className="text-[11px] text-slate-400">Include in games and active scraping schedules</p>
+                        <span className="text-xs font-semibold text-[#dae2fd]">{t("admin.competitions.activeTitle")}</span>
+                        <p className="text-[11px] text-slate-400">{t("admin.competitions.activeDesc")}</p>
                     </div>
                     <button
                         type="button"
@@ -283,7 +285,7 @@ export default function CompetitionFormModal({
                     >
                         <span
                             className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-                                formData.is_active ? "translate-x-5" : "translate-x-0"
+                                formData.is_active ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"
                             }`}
                         />
                     </button>

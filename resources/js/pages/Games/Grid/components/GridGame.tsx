@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence } from "framer-motion";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -22,6 +23,7 @@ interface GridGameProps {
 }
 
 export default function GridGame({ isActive }: GridGameProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
@@ -100,7 +102,7 @@ export default function GridGame({ isActive }: GridGameProps) {
   if (!isActive || !gridGame) {
     return (
       <div className="flex items-center justify-center text-center p-4 border-2 border-outline/20 min-h-[20rem] rounded-2xl">
-        <p className="text-xl font-black text-on-surface-variant">Football Grid Game</p>
+        <p className="text-xl font-black text-on-surface-variant">{t("games.grid.title")}</p>
       </div>
     );
   }
@@ -113,7 +115,7 @@ export default function GridGame({ isActive }: GridGameProps) {
           <div className="flex items-center space-x-3 rtl:space-x-reverse">
             <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-sm font-bold text-on-surface">
-              {gridGame.grid_game.size}x{gridGame.grid_game.size} Football Grid
+              {t("games.grid.headerSizeTitle", { size: gridGame.grid_game.size })}
             </span>
           </div>
         </div>
@@ -121,7 +123,7 @@ export default function GridGame({ isActive }: GridGameProps) {
         {/* Grid Render */}
         {isGameLoading || !conditions ? (
           <div className="flex justify-center items-center h-64 text-on-surface-variant font-medium">
-            Loading Football Grid conditions...
+            {t("games.grid.loadingConditions")}
           </div>
         ) : (
           <GridGameGrid
@@ -155,7 +157,7 @@ export default function GridGame({ isActive }: GridGameProps) {
         isLoading={isResultsLoading}
         error={resultsError}
         results={results?.data}
-        gameTitle="Football Grid"
+        gameTitle={t("games.grid.modalTitle")}
         onPlayAgain={() => dispatch(resetGridGame())}
         onExploreGames={() => {
           dispatch(resetGridGame());

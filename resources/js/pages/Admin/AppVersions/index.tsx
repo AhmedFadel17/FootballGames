@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     useGetAppVersionsQuery,
     useCreateAppVersionMutation,
@@ -9,6 +10,7 @@ import { AppVersion } from '@/types/models/appVersion';
 import toast from 'react-hot-toast';
 
 export const AppVersionPage: React.FC = () => {
+    const { t } = useTranslation();
     const { data: response, isLoading } = useGetAppVersionsQuery();
     const [createVersion] = useCreateAppVersionMutation();
     const [updateVersion] = useUpdateAppVersionMutation();
@@ -68,36 +70,41 @@ export const AppVersionPage: React.FC = () => {
         try {
             if (editingItem) {
                 await updateVersion({ id: editingItem.id, data: formData }).unwrap();
-                toast.success('Version policy updated successfully');
+                toast.success(t('admin.appVersions.toasts.updated'));
             } else {
                 await createVersion(formData).unwrap();
-                toast.success('Version policy created successfully');
+                toast.success(t('admin.appVersions.toasts.created'));
             }
             setIsModalOpen(false);
         } catch (error: any) {
-            toast.error(error?.data?.message || 'Failed to save version policy');
+            toast.error(error?.data?.message || t('admin.appVersions.toasts.saveFailed'));
         }
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm('Are you sure you want to delete this version policy?')) return;
+        if (!confirm(t('admin.appVersions.confirmDelete'))) return;
         try {
             await deleteVersion(id).unwrap();
-            toast.success('Version policy deleted');
-        } catch (error: any) {
-            toast.error('Failed to delete version policy');
+            toast.success(t('admin.appVersions.toasts.deleted'));
+        } catch {
+            toast.error(t('admin.appVersions.toasts.deleteFailed'));
         }
     };
 
     const toggleForceUpdate = async (item: AppVersion) => {
         try {
+            const nextForced = !item.force_update;
             await updateVersion({
                 id: item.id,
-                data: { force_update: !item.force_update },
+                data: { force_update: nextForced },
             }).unwrap();
-            toast.success(`Force update ${!item.force_update ? 'enabled' : 'disabled'}`);
+            toast.success(
+                nextForced
+                    ? t('admin.appVersions.toasts.forceEnabled')
+                    : t('admin.appVersions.toasts.forceDisabled')
+            );
         } catch {
-            toast.error('Failed to toggle force update');
+            toast.error(t('admin.appVersions.toasts.forceToggleFailed'));
         }
     };
 
@@ -105,51 +112,51 @@ export const AppVersionPage: React.FC = () => {
 
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center mb-6 gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
-                        App Versions & Update Policies
+                        {t('admin.appVersions.title')}
                     </h1>
                     <p className="text-sm text-gray-500">
-                        Manage minimum and latest versions for Android, iOS, and Web. Control force updates.
+                        {t('admin.appVersions.subtitle')}
                     </p>
                 </div>
                 <button
                     onClick={openCreateModal}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow transition"
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow transition shrink-0"
                 >
-                    + Add Version Policy
+                    {t('admin.appVersions.addBtn')}
                 </button>
             </div>
 
             {isLoading ? (
-                <div className="p-8 text-center text-gray-500">Loading version policies...</div>
+                <div className="p-8 text-center text-gray-500">{t('admin.appVersions.loading')}</div>
             ) : versions.length === 0 ? (
                 <div className="p-8 bg-white dark:bg-gray-800 rounded-xl shadow text-center text-gray-500">
-                    No app version policies defined yet. Click the button above to add one.
+                    {t('admin.appVersions.empty')}
                 </div>
             ) : (
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                         <thead className="bg-gray-50 dark:bg-gray-700">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
-                                    Platform
+                                <th className="px-6 py-3 text-start text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
+                                    {t('admin.appVersions.columns.platform')}
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
-                                    Min Version
+                                <th className="px-6 py-3 text-start text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
+                                    {t('admin.appVersions.columns.minVersion')}
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
-                                    Latest Version
+                                <th className="px-6 py-3 text-start text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
+                                    {t('admin.appVersions.columns.latestVersion')}
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
-                                    Force Update
+                                <th className="px-6 py-3 text-start text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
+                                    {t('admin.appVersions.columns.forceUpdate')}
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
-                                    Status
+                                <th className="px-6 py-3 text-start text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
+                                    {t('admin.appVersions.columns.status')}
                                 </th>
-                                <th className="px-6 py-3 text-right text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
-                                    Actions
+                                <th className="px-6 py-3 text-end text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase">
+                                    {t('admin.appVersions.columns.actions')}
                                 </th>
                             </tr>
                         </thead>
@@ -157,14 +164,14 @@ export const AppVersionPage: React.FC = () => {
                             {versions.map((item) => (
                                 <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-gray-750">
                                     <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900 dark:text-white capitalize">
-                                        <span className="px-2 py-1 rounded bg-blue-100 text-blue-800 text-xs uppercase font-bold mr-2">
-                                            {item.platform}
+                                        <span className="px-2 py-1 rounded bg-blue-100 text-blue-800 text-xs uppercase font-bold me-2">
+                                            {t(`admin.appVersions.platforms.${item.platform}`, { defaultValue: item.platform })}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300">
+                                    <td dir="ltr" className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300 font-mono">
                                         {item.min_version}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300 font-semibold">
+                                    <td dir="ltr" className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-gray-300 font-semibold font-mono">
                                         {item.latest_version}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
@@ -176,7 +183,9 @@ export const AppVersionPage: React.FC = () => {
                                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                             }`}
                                         >
-                                            {item.force_update ? 'Mandatory (Forced)' : 'Optional'}
+                                            {item.force_update
+                                                ? t('admin.appVersions.badges.mandatory')
+                                                : t('admin.appVersions.badges.optional')}
                                         </button>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm">
@@ -187,22 +196,24 @@ export const AppVersionPage: React.FC = () => {
                                                     : 'bg-gray-100 text-gray-500'
                                             }`}
                                         >
-                                            {item.is_active ? 'Active' : 'Inactive'}
+                                            {item.is_active ? t('common.active') : t('common.inactive')}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
-                                        <button
-                                            onClick={() => openEditModal(item)}
-                                            className="text-indigo-600 hover:text-indigo-900"
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            onClick={() => handleDelete(item.id)}
-                                            className="text-red-600 hover:text-red-900"
-                                        >
-                                            Delete
-                                        </button>
+                                    <td className="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
+                                        <div className="inline-flex items-center justify-end gap-3">
+                                            <button
+                                                onClick={() => openEditModal(item)}
+                                                className="text-indigo-600 hover:text-indigo-900"
+                                            >
+                                                {t('common.edit')}
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(item.id)}
+                                                className="text-red-600 hover:text-red-900"
+                                            >
+                                                {t('common.delete')}
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
@@ -215,11 +226,15 @@ export const AppVersionPage: React.FC = () => {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-lg w-full p-6">
                         <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">
-                            {editingItem ? 'Edit Version Policy' : 'Create Version Policy'}
+                            {editingItem
+                                ? t('admin.appVersions.modal.editTitle')
+                                : t('admin.appVersions.modal.createTitle')}
                         </h2>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1">Platform</label>
+                                <label className="block text-sm font-medium mb-1">
+                                    {t('admin.appVersions.modal.platform')}
+                                </label>
                                 <select
                                     value={formData.platform}
                                     onChange={(e) =>
@@ -230,45 +245,54 @@ export const AppVersionPage: React.FC = () => {
                                     }
                                     className="w-full border rounded-lg p-2 dark:bg-gray-700 dark:border-gray-600"
                                 >
-                                    <option value="android">Android</option>
-                                    <option value="ios">iOS</option>
-                                    <option value="web">Web</option>
+                                    <option value="android">{t('admin.appVersions.platforms.android')}</option>
+                                    <option value="ios">{t('admin.appVersions.platforms.ios')}</option>
+                                    <option value="web">{t('admin.appVersions.platforms.web')}</option>
                                 </select>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">Min Version</label>
+                                    <label className="block text-sm font-medium mb-1">
+                                        {t('admin.appVersions.modal.minVersion')}
+                                    </label>
                                     <input
                                         type="text"
+                                        dir="ltr"
                                         value={formData.min_version}
                                         onChange={(e) =>
                                             setFormData({ ...formData, min_version: e.target.value })
                                         }
                                         placeholder="1.0.0"
                                         required
-                                        className="w-full border rounded-lg p-2 dark:bg-gray-700 dark:border-gray-600"
+                                        className="w-full border rounded-lg p-2 dark:bg-gray-700 dark:border-gray-600 font-mono"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium mb-1">Latest Version</label>
+                                    <label className="block text-sm font-medium mb-1">
+                                        {t('admin.appVersions.modal.latestVersion')}
+                                    </label>
                                     <input
                                         type="text"
+                                        dir="ltr"
                                         value={formData.latest_version}
                                         onChange={(e) =>
                                             setFormData({ ...formData, latest_version: e.target.value })
                                         }
                                         placeholder="1.1.0"
                                         required
-                                        className="w-full border rounded-lg p-2 dark:bg-gray-700 dark:border-gray-600"
+                                        className="w-full border rounded-lg p-2 dark:bg-gray-700 dark:border-gray-600 font-mono"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Update Store URL</label>
+                                <label className="block text-sm font-medium mb-1">
+                                    {t('admin.appVersions.modal.updateStoreUrl')}
+                                </label>
                                 <input
                                     type="url"
+                                    dir="ltr"
                                     value={formData.update_url}
                                     onChange={(e) =>
                                         setFormData({ ...formData, update_url: e.target.value })
@@ -280,20 +304,22 @@ export const AppVersionPage: React.FC = () => {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Release Notes</label>
+                                <label className="block text-sm font-medium mb-1">
+                                    {t('admin.appVersions.modal.releaseNotes')}
+                                </label>
                                 <textarea
                                     value={formData.release_notes}
                                     onChange={(e) =>
                                         setFormData({ ...formData, release_notes: e.target.value })
                                     }
                                     rows={3}
-                                    placeholder="Bug fixes, performance improvements..."
+                                    placeholder={t('admin.appVersions.modal.releaseNotesPlaceholder')}
                                     className="w-full border rounded-lg p-2 dark:bg-gray-700 dark:border-gray-600"
                                 />
                             </div>
 
-                            <div className="flex items-center space-x-6">
-                                <label className="flex items-center space-x-2">
+                            <div className="flex items-center gap-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={formData.force_update}
@@ -302,9 +328,11 @@ export const AppVersionPage: React.FC = () => {
                                         }
                                         className="rounded text-emerald-600"
                                     />
-                                    <span className="text-sm font-medium">Force Update (Blocking)</span>
+                                    <span className="text-sm font-medium">
+                                        {t('admin.appVersions.modal.forceUpdateBlocking')}
+                                    </span>
                                 </label>
-                                <label className="flex items-center space-x-2">
+                                <label className="flex items-center gap-2 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={formData.is_active}
@@ -313,23 +341,25 @@ export const AppVersionPage: React.FC = () => {
                                         }
                                         className="rounded text-emerald-600"
                                     />
-                                    <span className="text-sm font-medium">Active Policy</span>
+                                    <span className="text-sm font-medium">
+                                        {t('admin.appVersions.modal.activePolicy')}
+                                    </span>
                                 </label>
                             </div>
 
-                            <div className="flex justify-end space-x-3 pt-4 border-t dark:border-gray-700">
+                            <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
                                     className="px-4 py-2 border rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                                 >
-                                    Cancel
+                                    {t('common.cancel')}
                                 </button>
                                 <button
                                     type="submit"
                                     className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
                                 >
-                                    Save
+                                    {t('common.save')}
                                 </button>
                             </div>
                         </form>
@@ -341,4 +371,3 @@ export const AppVersionPage: React.FC = () => {
 };
 
 export default AppVersionPage;
-

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import Modal from "./index";
 import { useTriggerTargetedUpdateMutation } from "@/store/apis/admin/dataHealth.api";
 import { showToast } from "@/utils/toast";
@@ -23,23 +24,23 @@ interface QuickScrapeModalProps {
 
 const SCOPE_OPTIONS: Record<
     QuickScrapeEntityType,
-    Array<{ value: string; label: string; icon: string; desc: string }>
+    Array<{ value: string; labelKey: string; icon: string; descKey: string }>
 > = {
     competition: [
-        { value: "standings", label: "Standings", icon: "leaderboard", desc: "League table & points" },
-        { value: "squad", label: "Squads", icon: "groups", desc: "All club rosters & staff" },
-        { value: "metadata", label: "Metadata", icon: "info", desc: "Competition profile" },
-        { value: "all", label: "Full Sync", icon: "bolt", desc: "Complete league pipeline" },
+        { value: "standings", labelKey: "common.quickScrape.scopes.standings", icon: "leaderboard", descKey: "common.quickScrape.scopes.standingsDesc" },
+        { value: "squad", labelKey: "common.quickScrape.scopes.squad", icon: "groups", descKey: "common.quickScrape.scopes.squadDesc" },
+        { value: "metadata", labelKey: "common.quickScrape.scopes.metadata", icon: "info", descKey: "common.quickScrape.scopes.metadataDesc" },
+        { value: "all", labelKey: "common.quickScrape.scopes.all", icon: "bolt", descKey: "common.quickScrape.scopes.allCompDesc" },
     ],
     team: [
-        { value: "squad", label: "Squad & Staff", icon: "groups", desc: "Players & manager" },
-        { value: "honours", label: "Honours", icon: "emoji_events", desc: "Trophies & titles" },
-        { value: "all", label: "Full Sync", icon: "bolt", desc: "Complete team update" },
+        { value: "squad", labelKey: "common.quickScrape.scopes.teamSquad", icon: "groups", descKey: "common.quickScrape.scopes.teamSquadDesc" },
+        { value: "honours", labelKey: "common.quickScrape.scopes.honours", icon: "emoji_events", descKey: "common.quickScrape.scopes.honoursDesc" },
+        { value: "all", labelKey: "common.quickScrape.scopes.all", icon: "bolt", descKey: "common.quickScrape.scopes.allTeamDesc" },
     ],
     player: [
-        { value: "stats", label: "Stats & Career", icon: "monitoring", desc: "Bio, value & career stats" },
-        { value: "transfers", label: "Transfers", icon: "swap_horiz", desc: "Transfer history" },
-        { value: "all", label: "Full Sync", icon: "bolt", desc: "Full player profile" },
+        { value: "stats", labelKey: "common.quickScrape.scopes.stats", icon: "monitoring", descKey: "common.quickScrape.scopes.statsDesc" },
+        { value: "transfers", labelKey: "common.quickScrape.scopes.transfers", icon: "swap_horiz", descKey: "common.quickScrape.scopes.transfersDesc" },
+        { value: "all", labelKey: "common.quickScrape.scopes.all", icon: "bolt", descKey: "common.quickScrape.scopes.allPlayerDesc" },
     ],
 };
 
@@ -49,6 +50,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
     target,
     onDispatched,
 }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const currentYear = new Date().getFullYear();
 
@@ -77,7 +79,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
 
     const handleLaunch = async () => {
         if (showsSeasonRange && startYear > endYear) {
-            showToast.error("Invalid Range", "Start year must be less than or equal to end year.");
+            showToast.error(t("common.quickScrape.invalidRange"), t("common.quickScrape.invalidRangeDesc"));
             return;
         }
 
@@ -92,13 +94,16 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
             }).unwrap();
 
             showToast.success(
-                "Scrape Job Queued",
-                `Dispatched ${scope} update for ${target.name}. Monitor live progress in Scraper Hub.`
+                t("common.quickScrape.jobQueued"),
+                t("common.quickScrape.jobQueuedDesc", { scope, name: target.name })
             );
             onDispatched?.();
             onClose();
         } catch (err: any) {
-            showToast.error("Scrape Failed", err?.data?.message || "Failed to dispatch targeted scrape job.");
+            showToast.error(
+                t("common.quickScrape.scrapeFailed"),
+                err?.data?.message || t("common.quickScrape.scrapeFailedDesc")
+            );
         }
     };
 
@@ -107,8 +112,8 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
             isOpen={isOpen}
             onClose={onClose}
             size="md"
-            title={`Quick Scrape — ${target.name}`}
-            subtitle={target.subtitle || `Targeted ${target.entityType} update`}
+            title={t("common.quickScrape.title", { name: target.name })}
+            subtitle={target.subtitle || t("common.quickScrape.targetedUpdate", { type: target.entityType })}
             badge={target.entityType}
             badgeVariant="cyan"
             icon={
@@ -134,7 +139,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                         }}
                         className="text-[11px] font-semibold text-slate-400 hover:text-[#4cd7f6] inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
-                        <span>Open Scraper Hub</span>
+                        <span>{t("common.quickScrape.openHub")}</span>
                         <span className="material-symbols-outlined text-[14px]">open_in_new</span>
                     </button>
                     <div className="flex items-center gap-2">
@@ -144,7 +149,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                             disabled={isLoading}
                             className="px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] rounded-xl transition-all cursor-pointer"
                         >
-                            Cancel
+                            {t("common.cancel")}
                         </button>
                         <button
                             type="button"
@@ -154,22 +159,21 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                         >
                             <span
                                 className={`material-symbols-outlined text-[16px] ${
-                                    isLoading ? "animate-spin" : ""
+                                    isLoading ? "animate-spin" : "rtl:rotate-180"
                                 }`}
                             >
                                 {isLoading ? "sync" : "play_arrow"}
                             </span>
-                            <span>{isLoading ? "Queuing..." : "Launch Scrape"}</span>
+                            <span>{isLoading ? t("common.quickScrape.queuing") : t("common.quickScrape.launch")}</span>
                         </button>
                     </div>
                 </div>
             }
         >
             <div className="space-y-4">
-                {/* Scope Selection */}
                 <div className="space-y-2">
                     <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                        Update Scope
+                        {t("common.quickScrape.updateScope")}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                         {scopes.map((opt) => {
@@ -179,7 +183,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                                     key={opt.value}
                                     type="button"
                                     onClick={() => setScope(opt.value)}
-                                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                                    className={`text-start p-3 rounded-xl border transition-all cursor-pointer ${
                                         active
                                             ? "bg-[#4cd7f6]/12 border-[#4cd7f6]/45 text-white shadow-[0_0_16px_rgba(76,215,246,0.12)]"
                                             : "bg-[#171f33]/60 border-white/[0.06] text-slate-300 hover:border-white/15"
@@ -193,21 +197,20 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                                         >
                                             {opt.icon}
                                         </span>
-                                        <span className="text-xs font-bold">{opt.label}</span>
+                                        <span className="text-xs font-bold">{t(opt.labelKey)}</span>
                                     </div>
-                                    <p className="text-[10px] text-slate-400 mt-1">{opt.desc}</p>
+                                    <p className="text-[10px] text-slate-400 mt-1">{t(opt.descKey)}</p>
                                 </button>
                             );
                         })}
                     </div>
                 </div>
 
-                {/* Season Range */}
                 {showsSeasonRange && (
                     <div className="rounded-xl bg-[#171f33]/55 border border-white/[0.05] p-3.5 space-y-2.5">
                         <div className="flex items-center justify-between">
                             <label className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                                Season Range (Ending Year)
+                                {t("common.quickScrape.seasonRange")}
                             </label>
                             <div className="flex items-center gap-1.5">
                                 <button
@@ -222,7 +225,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                                             : "bg-white/[0.04] text-slate-400 border-white/[0.08] hover:text-white"
                                     }`}
                                 >
-                                    Current ({currentYear})
+                                    {t("common.quickScrape.currentYear", { year: currentYear })}
                                 </button>
                                 <button
                                     type="button"
@@ -236,13 +239,13 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                                             : "bg-white/[0.04] text-slate-400 border-white/[0.08] hover:text-white"
                                     }`}
                                 >
-                                    Last 5 yrs
+                                    {t("common.quickScrape.last5Years")}
                                 </button>
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <span className="block text-[10px] text-slate-400 mb-1">Start Year</span>
+                                <span className="block text-[10px] text-slate-400 mb-1">{t("common.quickScrape.startYear")}</span>
                                 <input
                                     type="number"
                                     min={1950}
@@ -253,7 +256,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                                 />
                             </div>
                             <div>
-                                <span className="block text-[10px] text-slate-400 mb-1">End Year</span>
+                                <span className="block text-[10px] text-slate-400 mb-1">{t("common.quickScrape.endYear")}</span>
                                 <input
                                     type="number"
                                     min={1950}
@@ -267,14 +270,13 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                     </div>
                 )}
 
-                {/* Auto-Sync Toggle */}
                 <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#171f33]/55 border border-white/[0.05] cursor-pointer">
                     <div>
                         <div className="text-xs font-semibold text-[#dae2fd]">
-                            Auto-sync to PostgreSQL
+                            {t("common.quickScrape.autoSyncTitle")}
                         </div>
                         <div className="text-[11px] text-slate-400">
-                            Automatically format and upsert scraped data into the database
+                            {t("common.quickScrape.autoSyncDesc")}
                         </div>
                     </div>
                     <button
@@ -288,7 +290,7 @@ export const QuickScrapeModal: React.FC<QuickScrapeModalProps> = ({
                     >
                         <span
                             className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-                                autoSync ? "translate-x-5" : "translate-x-0"
+                                autoSync ? "translate-x-5 rtl:-translate-x-5" : "translate-x-0"
                             }`}
                         />
                     </button>

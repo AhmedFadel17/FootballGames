@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { useCreateTopListGameMutation } from "@/store/apis";
@@ -8,6 +9,7 @@ import { GameDifficulty } from "@/types";
 type ScopeType = "global" | "league";
 
 export default function TopListMaker() {
+  const { t } = useTranslation();
   const [scope, setScope] = useState<ScopeType>("global");
   const [gameDifficulty, setGameDifficulty] = useState<GameDifficulty>(2);
 
@@ -19,21 +21,21 @@ export default function TopListMaker() {
         difficulty: gameDifficulty,
       }).unwrap(),
       {
-        loading: "Starting Top 10 game...",
-        success: "Top 10 game started successfully!",
-        error: (err) => err?.data?.message || "Failed to start Top 10 game",
+        loading: t("games.topList.startingToast"),
+        success: t("games.topList.createdToast"),
+        error: (err) => err?.data?.message || t("games.topList.failedToast"),
       }
     );
   };
 
   return (
     <div className="bg-card-bg backdrop-blur-xl border border-outline rounded-xl p-6 md:p-8 flex flex-col gap-10 shadow-2xl relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-pitch-green to-transparent" />
+      <div className="absolute top-0 start-0 w-full h-1 bg-gradient-to-r from-primary via-pitch-green to-transparent" />
 
       {/* 1. Game Scope */}
       <section className="flex flex-col gap-4">
         <h3 className="text-xl font-semibold text-on-surface border-b border-outline-variant pb-2">
-          1. Game Scope
+          {t("games.maker.gameScopeTitle")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <button
@@ -50,14 +52,14 @@ export default function TopListMaker() {
             </span>
             <div className="z-10 flex flex-col gap-1">
               <span className="text-lg font-bold text-on-surface">
-                Global Arena
+                {t("games.maker.globalArena")}
               </span>
               <span className="text-sm text-on-surface-variant">
-                Randomized Top 10 lists across all competitions & stats.
+                {t("games.topList.globalArenaDesc")}
               </span>
             </div>
             {scope === "global" && (
-              <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-primary flex items-center justify-center shadow-[0_0_10px_rgba(0,242,255,0.8)]">
+              <div className="absolute top-3 end-3 w-6 h-6 rounded-full bg-primary flex items-center justify-center shadow-[0_0_10px_rgba(0,242,255,0.8)]">
                 <span className="material-symbols-outlined text-on-primary text-[16px] font-bold">
                   check
                 </span>
@@ -79,14 +81,14 @@ export default function TopListMaker() {
             </span>
             <div className="z-10 flex flex-col gap-1">
               <span className="text-lg font-bold text-on-surface">
-                Featured Challenge
+                {t("games.topList.featuredChallenge")}
               </span>
               <span className="text-sm text-on-surface-variant">
-                Top scorers, highest transfers, or record-breaking stats.
+                {t("games.topList.featuredChallengeDesc")}
               </span>
             </div>
             {scope === "league" && (
-              <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+              <div className="absolute top-3 end-3 w-6 h-6 rounded-full bg-primary flex items-center justify-center">
                 <span className="material-symbols-outlined text-on-primary text-[16px] font-bold">
                   check
                 </span>
@@ -100,10 +102,10 @@ export default function TopListMaker() {
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between border-b border-outline-variant pb-2">
           <h3 className="text-xl font-semibold text-on-surface">
-            2. Difficulty Level
+            {t("games.maker.difficultyTitle")}
           </h3>
           <span className="text-[10px] text-[#ffaea8] bg-error-container/40 px-2 py-1 rounded uppercase tracking-wider border border-error/40 font-bold">
-            Multiplier Affects Payout
+            {t("games.maker.multiplierNotice")}
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -120,10 +122,10 @@ export default function TopListMaker() {
               star
             </span>
             <span className="text-base font-semibold text-on-surface">
-              Amateur
+              {t("games.maker.difficulties.amateur")}
             </span>
             <span className="text-xs text-on-surface-variant mt-1">
-              x1.0 Multiplier
+              {t("games.maker.multiplierLabel", { value: "1.0" })}
             </span>
           </div>
 
@@ -140,10 +142,10 @@ export default function TopListMaker() {
               military_tech
             </span>
             <span className="text-base font-bold text-primary">
-              Pro
+              {t("games.maker.difficulties.pro")}
             </span>
             <span className="text-xs text-primary/80 mt-1">
-              x1.5 Multiplier
+              {t("games.maker.multiplierLabel", { value: "1.5" })}
             </span>
           </div>
 
@@ -160,10 +162,10 @@ export default function TopListMaker() {
               local_fire_department
             </span>
             <span className="text-base font-semibold text-tertiary">
-              Legendary
+              {t("games.maker.difficulties.legendary")}
             </span>
             <span className="text-xs text-tertiary/80 mt-1">
-              x2.5 Multiplier
+              {t("games.maker.multiplierLabel", { value: "2.5" })}
             </span>
           </div>
         </div>
@@ -172,7 +174,7 @@ export default function TopListMaker() {
       {/* 3. Challenge Rules */}
       <section className="flex flex-col gap-4">
         <h3 className="text-xl font-semibold text-on-surface border-b border-outline-variant pb-2">
-          3. How to Play
+          {t("games.topList.howToPlayTitle")}
         </h3>
         <div className="bg-surface-container-low p-4 rounded-xl border border-outline/30 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
           <div className="flex items-center gap-3">
@@ -181,19 +183,19 @@ export default function TopListMaker() {
             </span>
             <div className="flex flex-col">
               <span className="text-sm font-bold text-on-surface">
-                Guess all 10 items in any order
+                {t("games.topList.ruleHeadline")}
               </span>
               <span className="text-xs text-on-surface-variant">
-                You get 3 strikes max before the round ends.
+                {t("games.topList.ruleSubtext")}
               </span>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="px-3 py-1.5 rounded-lg bg-surface-variant text-xs font-bold text-on-surface border border-outline/20">
-              10 Items
+              {t("games.topList.tenItemsBadge")}
             </span>
             <span className="px-3 py-1.5 rounded-lg bg-error-container/30 text-xs font-bold text-[#ffaea8] border border-error/30">
-              3 Lives
+              {t("games.topList.threeLivesBadge")}
             </span>
           </div>
         </div>
@@ -209,9 +211,9 @@ export default function TopListMaker() {
           className="w-full md:w-auto bg-primary hover:bg-on-primary-container text-on-primary font-bold px-10 py-4 rounded-xl uppercase tracking-widest shadow-[0_0_20px_rgba(0,242,255,0.4)] hover:shadow-[0_0_30px_rgba(0,242,255,0.6)] transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-50 cursor-pointer"
         >
           <span className="text-lg">
-            {isLoading ? "CREATING..." : "START TOP 10 GAME"}
+            {isLoading ? t("games.maker.creating") : t("games.topList.startTopList")}
           </span>
-          <span className="material-symbols-outlined">
+          <span className="material-symbols-outlined rtl:rotate-180">
             arrow_forward
           </span>
         </motion.button>

@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+﻿import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { Trophy, Sparkles, XCircle, ArrowRight, Loader2, Award } from "lucide-react";
 
 interface BingoResultProps {
@@ -12,6 +13,7 @@ export default function BingoResult({
     setShowResultModal,
     isResultsLoading,
 }: BingoResultProps) {
+    const { t } = useTranslation();
     return (
         <motion.div
             initial={{ opacity: 0, y: -16, scale: 0.98 }}
@@ -24,7 +26,7 @@ export default function BingoResult({
         >
             {/* Top Accent Gradient Bar */}
             <div
-                className={`absolute top-0 left-0 right-0 h-[2px] ${isWinner
+                className={`absolute top-0 start-0 end-0 h-[2px] ${isWinner
                     ? "bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-pulse"
                     : "bg-gradient-to-r from-transparent via-secondary/70 to-transparent"
                     }`}
@@ -32,13 +34,13 @@ export default function BingoResult({
 
             {/* Subtle Ambient Shimmer Glow */}
             <div
-                className={`absolute -top-12 -left-12 w-36 h-36 rounded-full blur-3xl pointer-events-none ${isWinner ? "bg-amber-400/20" : "bg-secondary/15"
+                className={`absolute -top-12 -start-12 w-36 h-36 rounded-full blur-3xl pointer-events-none ${isWinner ? "bg-amber-400/20" : "bg-secondary/15"
                     }`}
             />
 
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
                 {/* Left: Icon & Result Status */}
-                <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto text-left">
+                <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto text-start">
                     {/* Glowing Animated Badge */}
                     <div className="relative shrink-0">
                         {isWinner ? (
@@ -67,7 +69,7 @@ export default function BingoResult({
                                     >
                                         <Trophy className="w-6 h-6 sm:w-7 sm:h-7 text-slate-950 stroke-[2.2]" />
                                     </motion.div>
-                                    <Sparkles className="w-3.5 h-3.5 text-yellow-100 absolute -top-1 -right-1 animate-ping" />
+                                    <Sparkles className="w-3.5 h-3.5 text-yellow-100 absolute -top-1 -end-1 animate-ping" />
                                 </motion.div>
                             </>
                         ) : (
@@ -91,7 +93,7 @@ export default function BingoResult({
                                     : "text-on-surface"
                                     }`}
                             >
-                                {isWinner ? "BINGO VICTORY!" : "Game Over"}
+                                {isWinner ? t("games.bingo.victoryTitle") : t("games.gameOver")}
                             </h2>
 
                             {isWinner && (
@@ -102,15 +104,15 @@ export default function BingoResult({
                                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/40 uppercase tracking-wider"
                                 >
                                     <Award className="w-3 h-3" />
-                                    Clear
+                                    {t("games.bingo.clearBadge")}
                                 </motion.span>
                             )}
                         </div>
 
                         <p className="text-xs sm:text-sm text-on-surface-variant truncate font-medium mt-0.5">
                             {isWinner
-                                ? "You completed the Bingo card! Check your stats below."
-                                : "Out of moves. Let's see how you performed."}
+                                ? t("games.bingo.victoryDesc")
+                                : t("games.bingo.defeatDesc")}
                         </p>
                     </div>
                 </div>
@@ -131,13 +133,13 @@ export default function BingoResult({
                         {isResultsLoading ? (
                             <>
                                 <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-                                <span>Loading Result...</span>
+                                <span>{t("games.maker.loadingResult")}</span>
                             </>
                         ) : (
                             <>
                                 <Trophy className={`w-4 h-4 sm:w-5 sm:h-5 ${isWinner ? "text-slate-950" : "text-amber-400"}`} />
-                                <span>View Results</span>
-                                <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-0.5 transition-transform" />
+                                <span>{t("games.maker.viewResults")}</span>
+                                <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 transition-transform" />
                             </>
                         )}
                     </motion.button>

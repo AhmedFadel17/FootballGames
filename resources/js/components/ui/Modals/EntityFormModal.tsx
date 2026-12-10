@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import Modal, { ModalSize } from "./index";
 
 export const formLabelClass =
@@ -40,11 +41,12 @@ interface MediaPreviewFieldProps {
 
 export const MediaPreviewField: React.FC<MediaPreviewFieldProps> = ({
     imageUrl,
-    alt = "Preview",
+    alt,
     shape = "rounded",
     fallbackIcon = "image",
     children,
 }) => {
+    const { t } = useTranslation();
     const [imgError, setImgError] = React.useState(false);
 
     React.useEffect(() => {
@@ -61,7 +63,7 @@ export const MediaPreviewField: React.FC<MediaPreviewFieldProps> = ({
                 {imageUrl && !imgError ? (
                     <img
                         src={imageUrl}
-                        alt={alt}
+                        alt={alt ?? t("common.preview")}
                         onError={() => setImgError(true)}
                         className="w-full h-full object-contain p-1.5"
                     />
@@ -101,6 +103,7 @@ export const EntityFormModal: React.FC<EntityFormModalProps> = ({
     size = "xl",
     children,
 }) => {
+    const { t } = useTranslation();
     const formId = `entity-form-${entityLabel.toLowerCase().replace(/\s+/g, "-")}`;
 
     const errorMessages = React.useMemo(() => {
@@ -114,9 +117,13 @@ export const EntityFormModal: React.FC<EntityFormModalProps> = ({
             isOpen={isOpen}
             onClose={onClose}
             size={size}
-            title={mode === "create" ? `Add New ${entityLabel}` : `Edit ${entityLabel}`}
+            title={
+                mode === "create"
+                    ? t("common.addNewEntity", { entity: entityLabel })
+                    : t("common.editEntity", { entity: entityLabel })
+            }
             subtitle={subtitle}
-            badge={mode === "create" ? "Create Mode" : "Edit Mode"}
+            badge={mode === "create" ? t("common.createMode") : t("common.editMode")}
             badgeVariant={mode === "create" ? "cyan" : "purple"}
             icon={
                 <span className="material-symbols-outlined text-[20px] text-[#4cd7f6]">
@@ -131,7 +138,7 @@ export const EntityFormModal: React.FC<EntityFormModalProps> = ({
                         disabled={isSubmitting}
                         className="px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] rounded-xl transition-all disabled:opacity-40 cursor-pointer"
                     >
-                        Cancel
+                        {t("common.cancel")}
                     </button>
                     <button
                         type="submit"
@@ -143,10 +150,10 @@ export const EntityFormModal: React.FC<EntityFormModalProps> = ({
                             <span className="material-symbols-outlined text-sm animate-spin">sync</span>
                         )}
                         {isSubmitting
-                            ? "Saving..."
+                            ? t("common.saving")
                             : mode === "create"
-                            ? `Create ${entityLabel}`
-                            : "Save Changes"}
+                            ? t("common.createEntity", { entity: entityLabel })
+                            : t("common.saveChanges")}
                     </button>
                 </>
             }
@@ -156,7 +163,7 @@ export const EntityFormModal: React.FC<EntityFormModalProps> = ({
                     <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3.5 text-xs text-rose-200 space-y-1">
                         <div className="flex items-center gap-1.5 font-bold text-rose-300">
                             <span className="material-symbols-outlined text-sm">error</span>
-                            <span>Please fix the following errors:</span>
+                            <span>{t("common.fixErrors")}</span>
                         </div>
                         <ul className="list-disc list-inside space-y-0.5 text-[11px] text-rose-200/90">
                             {errorMessages.map((msg, idx) => (

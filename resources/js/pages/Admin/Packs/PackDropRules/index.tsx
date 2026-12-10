@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -14,6 +15,7 @@ import { FilterGroupConfig } from "@/components/ui/Grids/GenericDataGrid";
 import { getPackDropRuleTableActions, getPackDropRuleTableColumns } from "./components/PackDropRulesTableConfig";
 
 export default function PackDropRulesPage() {
+  const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -50,7 +52,7 @@ export default function PackDropRulesPage() {
     });
 
     if (Object.keys(changedFields).length === 0) {
-      showToast.info('No Changes', 'No fields were modified.');
+      showToast.info(t('admin.packsAdmin.shared.noChangesTitle'), t('admin.packsAdmin.shared.noChangesMsg'));
       return;
     }
 
@@ -59,9 +61,9 @@ export default function PackDropRulesPage() {
         id: updatedRule.id,
         body: changedFields as any,
       }).unwrap();
-      showToast.success('Rule Updated', 'Pack drop rule has been updated successfully.');
+      showToast.success(t('admin.dropRules.toastUpdatedTitle'), t('admin.dropRules.toastUpdatedMsg'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.updateFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
       throw error;
     }
   };
@@ -70,9 +72,9 @@ export default function PackDropRulesPage() {
     if (!selectedId) return;
     try {
       await deletePackDropRule(selectedId).unwrap();
-      showToast.success('Rule Deleted', 'Drop rule has been removed successfully.');
+      showToast.success(t('admin.dropRules.toastDeletedTitle'), t('admin.dropRules.toastDeletedMsg'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.packsAdmin.shared.deleteFailedTitle'), error.data?.message || t('admin.packsAdmin.shared.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
@@ -80,34 +82,34 @@ export default function PackDropRulesPage() {
 
   const filterFields: FilterGroupConfig[] = [];
 
-  if (isLoading) return <LoadingScreen message="Loading drop rules..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch drop rules" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.dropRules.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.dropRules.errorTitle')} message={t('admin.packsAdmin.shared.pleaseTryAgain')} />;
 
   const rulesData = response?.data;
   const rules: PackDropRule[] = rulesData?.items || [];
 
   return (
     <>
-      <PageMeta title="Pack Drop Rules" description="Pack Drop Rules Admin Dashboard page" />
+      <PageMeta title={t('admin.dropRules.metaTitle')} description={t('admin.dropRules.metaDesc')} />
 
       <div className="max-w-full flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard' },
-            { label: 'Pack Drop Rules' }
+            { label: t('common.home'), path: '/dashboard' },
+            { label: t('admin.dropRules.breadcrumb') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Loot Tables"
-              titlePrefix="Pack Drop Rules"
-              gradientText=" Management"
-              description="Configure item drop percentages, tier probabilities, and pack reward distributions."
+              chipText={t('admin.dropRules.chip')}
+              titlePrefix={t('admin.dropRules.titlePrefix')}
+              gradientText={t('admin.dropRules.gradientText')}
+              description={t('admin.dropRules.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add Drop Rule"
-                subtitle="Tap to configure rule"
+                title={t('admin.dropRules.addBtnTitle')}
+                subtitle={t('admin.dropRules.addBtnSubtitle')}
                 iconName="casino"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -154,9 +156,9 @@ export default function PackDropRulesPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Drop Rule"
-          description="Are you sure you want to remove this drop rule from the pack?"
-          confirmText="Delete"
+          title={t('admin.dropRules.deleteTitle')}
+          description={t('admin.dropRules.deleteDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

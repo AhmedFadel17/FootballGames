@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -6,7 +7,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import GlassLaunchButton from "@/components/ui/Buttons/GlassLaunchButton";
 import ConfirmationDialog from "@/components/ui/Feedback/ConfirmationDialog";
 import { GenericTable, FilterGroupConfig } from "@/components/ui/Tables/GenericTable";
-import { HEALTH_STATUS_FILTER_OPTIONS } from "@/components/ui/Badges/HealthScoreBadge";
 import QuickScrapeModal, { QuickScrapeTarget } from "@/components/ui/Modals/QuickScrapeModal";
 import { ErrorScreen, LoadingScreen } from "@/components/ui/Feedback/StatusScreens";
 import { Player } from "@/types";
@@ -22,6 +22,7 @@ import PlayerFormModal from "./components/PlayerFormModal";
 import { getPlayerTableColumns, getPlayerTableActions } from "./components/PlayersTableConfig";
 
 export default function PlayersPage() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(8);
@@ -80,24 +81,32 @@ export default function PlayersPage() {
         if (!selectedId) return;
         try {
             await deletePlayer(selectedId).unwrap();
-            showToast.success("Player Deleted", "Player has been removed successfully.");
+            showToast.success(t("admin.players.deletedTitle"), t("admin.players.deletedDesc"));
         } catch (error: any) {
-            showToast.error("Deletion Failed", error.data?.message || "System error occurred.");
+            showToast.error(t("admin.modals.deletionFailed"), error.data?.message || t("admin.modals.systemError"));
         } finally {
             setIsDeleteDialogOpen(false);
         }
     };
 
+    const healthFilterOptions = [
+        { label: t("admin.filters.allStates"), value: "all" },
+        { label: t("admin.filters.upToDate"), value: "healthy" },
+        { label: t("admin.filters.needsRefresh"), value: "warning" },
+        { label: t("admin.filters.stale30d"), value: "stale" },
+        { label: t("admin.filters.missingData"), value: "missing" },
+    ];
+
     const filterFields: FilterGroupConfig[] = [
         {
             id: "health_status",
-            label: "Data Health",
+            label: t("admin.filters.dataHealth"),
             type: "radio",
-            options: HEALTH_STATUS_FILTER_OPTIONS,
+            options: healthFilterOptions,
         },
         {
             id: "current_team_id",
-            label: "Club",
+            label: t("admin.filters.club"),
             type: "select",
             searchable: true,
             isLoading: isTeamsLoading,
@@ -107,13 +116,13 @@ export default function PlayersPage() {
                 }
             },
             options: [
-                { label: "All Clubs", value: "all" },
+                { label: t("admin.filters.allClubs"), value: "all" },
                 ...(teamsLookup?.data || []),
             ],
         },
         {
             id: "country_id",
-            label: "Country",
+            label: t("admin.filters.country"),
             type: "select",
             searchable: true,
             isLoading: isCountriesLoading,
@@ -123,42 +132,42 @@ export default function PlayersPage() {
                 }
             },
             options: [
-                { label: "All Countries", value: "all" },
+                { label: t("admin.filters.allCountries"), value: "all" },
                 ...(countriesLookup?.data || []),
             ],
         },
     ];
 
-    if (isLoading) return <LoadingScreen message="Loading players..." />;
-    if (isError) return <ErrorScreen title="Failed to fetch players" message="Please try again." />;
+    if (isLoading) return <LoadingScreen message={t("admin.players.loading")} />;
+    if (isError) return <ErrorScreen title={t("admin.players.fetchError")} message={t("admin.modals.pleaseTryAgain")} />;
 
     const playersData = response?.data;
     const players: Player[] = playersData?.items || [];
 
     return (
         <>
-            <PageMeta title="Players" description="Players Admin Dashboard" />
+            <PageMeta title={t("admin.players.metaTitle")} description={t("admin.players.metaDesc")} />
 
             <div className="max-w-full flex flex-col h-full overflow-hidden">
                 <div>
                     <Breadcrumbs
                         items={[
-                            { label: "Home", path: "/dashboard/admin" },
-                            { label: "Players" },
+                            { label: t("nav.home"), path: "/dashboard/admin" },
+                            { label: t("nav.players") },
                         ]}
                     />
 
                     <div className="py-5 flex flex-wrap justify-between items-center gap-6">
                         <PageHeader
-                            chipText="Players"
-                            titlePrefix="Players"
-                            gradientText=" Management"
-                            description="Inspect player bio/career completeness, filter by health, and dispatch targeted updates."
+                            chipText={t("admin.players.chip")}
+                            titlePrefix={t("admin.players.titlePrefix")}
+                            gradientText={t("admin.players.gradientText")}
+                            description={t("admin.players.description")}
                         />
                         <div className="flex justify-end items-center">
                             <GlassLaunchButton
-                                title="Add New Player"
-                                subtitle="Create a player profile"
+                                title={t("admin.players.addTitle")}
+                                subtitle={t("admin.players.addSubtitle")}
                                 iconName="auto_awesome"
                                 variant="cyan"
                                 onClick={() =>
@@ -179,7 +188,7 @@ export default function PlayersPage() {
                                 entityType: "player",
                                 entityId: player.id,
                                 name: player.name,
-                                subtitle: `${player.current_team?.name || "Free Agent"} · ${player.career_seasons_count ?? 0} career records`,
+                                subtitle: `${player.current_team?.name || t("admin.columns.freeAgent")} · ${t("admin.players.careerRecordsCount", { count: player.career_seasons_count ?? 0 })}`,
                                 imageUrl: player.img_src,
                             }),
                         onEdit: (player) =>
@@ -191,7 +200,7 @@ export default function PlayersPage() {
                         },
                     })}
                     searchOption={{
-                        placeholder: "Search players by name or full name...",
+                        placeholder: t("admin.players.searchPlaceholder"),
                         value: searchTerm,
                         onChange: (val) => {
                             setSearchTerm(val);
@@ -239,9 +248,9 @@ export default function PlayersPage() {
                     isOpen={isDeleteDialogOpen}
                     onClose={() => setIsDeleteDialogOpen(false)}
                     onConfirm={handleDelete}
-                    title="Remove Player"
-                    description="Are you sure you want to remove this player?"
-                    confirmText="Delete"
+                    title={t("admin.players.removeTitle")}
+                    description={t("admin.players.removeDesc")}
+                    confirmText={t("common.delete")}
                     variant="danger"
                     isLoading={isDeleting}
                 />

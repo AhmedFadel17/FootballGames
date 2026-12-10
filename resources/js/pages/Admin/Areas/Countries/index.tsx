@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import PageMeta from "@/components/common/PageMeta";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -13,9 +15,8 @@ import { showToast } from "@/utils/toast";
 import AddCountryModal from "./components/AddCountryModal";
 import { getCountryTableColumns, getCountryTableActions } from "./components/CountriesTableConfig";
 
-import { useNavigate } from "react-router-dom";
-
 export default function CountriesPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
@@ -55,9 +56,9 @@ export default function CountriesPage() {
           img_src: updatedCountry.img_src,
         },
       }).unwrap();
-      showToast.success('Season Updated', 'Season profile has been updated successfully.');
+      showToast.success(t('admin.countries.updatedTitle'), t('admin.countries.updatedDesc'));
     } catch (error: any) {
-      showToast.error('Update Failed', error.data?.message || 'A system error occurred.');
+      showToast.error(t('admin.modals.updateFailed'), error.data?.message || t('admin.modals.systemError'));
       throw error;
     }
   };
@@ -66,42 +67,42 @@ export default function CountriesPage() {
     if (!selectedId) return;
     try {
       await deleteCountry(selectedId).unwrap();
-      showToast.success('Country Deleted', 'Country has been removed successfully.');
+      showToast.success(t('admin.countries.deletedTitle'), t('admin.countries.deletedDesc'));
     } catch (error: any) {
-      showToast.error('Deletion Failed', error.data?.message || 'System error occurred.');
+      showToast.error(t('admin.modals.deletionFailed'), error.data?.message || t('admin.modals.systemError'));
     } finally {
       setIsDeleteDialogOpen(false);
     }
   };
 
-  if (isLoading) return <LoadingScreen message="Loading countries..." />;
-  if (isError) return <ErrorScreen title="Failed to fetch countries" message="Please try again." />;
+  if (isLoading) return <LoadingScreen message={t('admin.countries.loading')} />;
+  if (isError) return <ErrorScreen title={t('admin.countries.fetchError')} message={t('admin.modals.pleaseTryAgain')} />;
 
   const countriesData = response?.data;
   const countries: Country[] = countriesData?.items || [];
 
   return (
     <>
-      <PageMeta title="Countries" description="This is Countries Admin Dashboard page" />
+      <PageMeta title={t('admin.countries.metaTitle')} description={t('admin.countries.metaDesc')} />
 
       <div className="flex flex-col h-full overflow-hidden">
         <div>
           <Breadcrumbs items={[
-            { label: 'Home', path: '/dashboard' },
-            { label: 'Countries' }
+            { label: t('nav.home'), path: '/dashboard/admin' },
+            { label: t('nav.countries') }
           ]} />
 
           <div className="py-5 flex justify-between gap-6">
             <PageHeader
-              chipText="Countries"
-              titlePrefix="Countries"
-              gradientText=" Management"
-              description="Manage and track all countries and their activities."
+              chipText={t('admin.countries.chip')}
+              titlePrefix={t('admin.countries.titlePrefix')}
+              gradientText={t('admin.countries.gradientText')}
+              description={t('admin.countries.description')}
             />
             <div className="flex justify-end items-center">
               <GlassLaunchButton
-                title="Add New Country"
-                subtitle="Tap to add new Country"
+                title={t('admin.countries.addTitle')}
+                subtitle={t('admin.countries.addSubtitle')}
                 iconName="auto_awesome"
                 variant="cyan"
                 onClick={() => setIsAddModalOpen(true)}
@@ -121,7 +122,7 @@ export default function CountriesPage() {
             }
           )}
           searchOption={{
-            placeholder: "Search by name...",
+            placeholder: t('admin.countries.searchPlaceholder'),
             value: searchTerm,
             onChange: (val) => { setSearchTerm(val); setPage(1); }
           }}
@@ -154,9 +155,9 @@ export default function CountriesPage() {
           isOpen={isDeleteDialogOpen}
           onClose={() => setIsDeleteDialogOpen(false)}
           onConfirm={handleDelete}
-          title="Remove Season"
-          description="Are you sure you want to remove this season?"
-          confirmText="Delete"
+          title={t('admin.countries.removeTitle')}
+          description={t('admin.countries.removeDesc')}
+          confirmText={t('common.delete')}
           variant="danger"
           isLoading={isDeleting}
         />

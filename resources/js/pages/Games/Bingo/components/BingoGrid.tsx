@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { BingoCondition, BingoGuess } from "@/types";
 import BingoCard from "./BingoCard";
 
@@ -16,6 +17,7 @@ export default function BingoGrid({
   guesses,
   onCellClick,
 }: BingoGridProps) {
+  const { t } = useTranslation();
   const totalCells = width * height;
 
   // Build a lookup map of condition_id -> correct guess
@@ -28,6 +30,7 @@ export default function BingoGrid({
 
   return (
     <div
+      aria-label={t("games.bingo.title")}
       className="grid gap-5"
       style={{
         gridTemplateColumns: `repeat(${width}, minmax(40px, 1fr))`,

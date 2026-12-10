@@ -1,0 +1,145 @@
+{
+  "arenaFc": "ARENA FC",
+  "grandTactician": "Grand Tactician",
+  "levelProgress": "Level Progress",
+  "stamina": "STA",
+  "coins": "Coins",
+  "trophyPts": "PTS",
+  "streak": "Streak",
+  "multiplayerLobby": "Multiplayer Lobby",
+  "roomPinPlaceholder": "6-DIGIT ROOM PIN",
+  "joinDuel": "Join Duel",
+  "createCustomRoom": "Create Custom Room",
+  "weeklyEvent": "WEEKLY EVENT",
+  "liveStage": "LIVE STAGE",
+  "activePlayers": "Active Players",
+  "prizePool": "Prize Pool",
+  "timeLeft": "Time Left",
+  "enterMatchDay": "Enter Match Day Bingo",
+  "viewRulebook": "View Rulebook & Odds",
+  "arenaGameModes": "ARENA GAME MODES",
+  "activeCount": "5 ACTIVE",
+  "allGames": "All Games",
+  "multiplayer": "Multiplayer",
+  "soloDaily": "Solo Daily",
+  "dailyQuests": "Daily Quests",
+  "resetsIn": "Resets in",
+  "rechargeStamina": "Recharge Stamina",
+  "rechargeHint": "Exchange 50 Coins or watch ad",
+  "arenaLeaderboard": "Arena Leaderboard",
+  "recentMatches": "Recent Matches",
+  "playNow": "Play Now",
+  "hostRoom": "Host Room",
+  "startRanking": "Start Ranking",
+  "soloPractice": "Solo Practice",
+  "guessMystery": "Guess Mystery Player",
+  "duel1v1": "1v1 Duel",
+  "solveJourney": "Solve Journey",
+  "timeAttack": "Time Attack",
+  "fillGrid": "Fill The Grid",
+  "dailyPuzzle": "Daily Puzzle",
+  "claimed": "CLAIMED",
+  "inProgress": "IN PROGRESS",
+  "metaTitle": "Football Gaming Arena Hub",
+  "metaDescription": "Esports-grade football trivia, live match bingo, and tactical puzzles",
+  "toasts": {
+    "joiningRoom": "Joining room {{code}}...",
+    "roomCreated": "Room created! Directing to lobby...",
+    "staminaRecharged": "Stamina recharged! +50 STA added."
+  },
+  "hud": {
+    "proBadge": "PRO v2.4",
+    "lvShort": "LV",
+    "regenTimer": "+1 in {{time}}",
+    "streakDays": "{{count}}-DAY",
+    "serverRegion": "EU-Central (18ms)"
+  },
+  "hero": {
+    "titlePrefix": "UCL SEMI-FINAL",
+    "titleHighlight": "BINGO SHOWDOWN",
+    "description": "Predict live match occurrences in real-time. Link player passes, goals, and cards on the dynamic 3x3 grid to claim tournament domination.",
+    "prizePoolValue": "5,000 Coins + Epic Trophy",
+    "minute": "Minute {{min}}'",
+    "home": "Home",
+    "away": "Away",
+    "agg": "AGG {{home}} - {{away}}",
+    "liveBingoMatrix": "LIVE BINGO MATRIX",
+    "completedCount": "{{done}}/{{total}} COMPLETED",
+    "cells": {
+      "viniciusGoal": "Vinícius Goal",
+      "fiveCorners": "5+ Corners",
+      "kanePenalty": "Kane Penalty",
+      "yellowCard": "Yellow Card",
+      "bellinghamAst": "Bellingham Ast",
+      "over25Goals": "Over 2.5 Goals",
+      "varCheck": "VAR Check",
+      "sub70": "Sub 70'+",
+      "cleanSheet": "Clean Sheet"
+    }
+  },
+  "defaultGames": {
+    "bingo": {
+      "name": "1. Football Bingo",
+      "description": "3x3 dynamic match prediction grid connected to live real-time football events & player milestones."
+    },
+    "topList": {
+      "name": "2. Top List Challenge",
+      "description": "Test your tactical brain by correctly ranking all-time top goalscorers, transfer fees, or UCL appearance holders against the clock."
+    },
+    "guessPlayer": {
+      "name": "3. Guess The Player",
+      "description": "Progressive clue reveal puzzle: identify world stars based on career club badges, national caps, position & iconic jersey numbers."
+    },
+    "career": {
+      "name": "4. Career Path",
+      "description": "Step-by-step chronological club transfer timeline. Connect loans, record transfers, and managers across decades of European football."
+    },
+    "grid": {
+      "name": "5. Football Grid Puzzle",
+      "description": "The ultimate 3x3 matrix crossover challenge. Name footballers who played for both clubs or won specific international trophies simultaneously."
+    }
+  },
+  "sidebar": {
+    "quest1Title": "Win 1 Bingo Match",
+    "quest1Progress": "Progress: 1/1 Done",
+    "quest1Reward": "+150 Coins & 100 XP",
+    "quest2Title": "Score 90% in Top List",
+    "quest2Progress": "Best: 72%",
+    "quest2Reward": "+250 Coins & 200 XP",
+    "rechargeBtn": "+50 STA",
+    "lvlTier": "LVL {{level}} • {{tier}}",
+    "tiers": {
+      "master": "Master",
+      "elite": "Elite",
+      "veteran": "Veteran"
+    },
+    "ptsValue": "{{pts}} PTS",
+    "youStanding": "You (Grand Tactician)",
+    "last3": "Last 3",
+    "match1Title": "Football Bingo vs Alex_07",
+    "match1Result": "VICTORY • 3 Lines (Full House)",
+    "match1Xp": "+200 XP",
+    "match1Coins": "+50 Coins",
+    "match2Title": "Top List EPL Scorers",
+    "match2Result": "RANK 9/10 • Time: 01:14",
+    "match2Xp": "+150 XP",
+    "match2Coins": "+30 Coins"
+  },
+  "joinModal": {
+    "createRoomTab": "Create Room",
+    "pinExample": "E.G. 842109",
+    "pinHelp": "Ask your friend or match host for their 6-digit match room code.",
+    "selectGameMode": "Select Game Mode",
+    "options": {
+      "bingo": "1. Football Bingo (Live 3x3)",
+      "topList": "2. Top List Challenge",
+      "guessPlayer": "3. Guess The Player (1v1)",
+      "career": "4. Career Path Timeline",
+      "grid": "5. Football Grid Puzzle"
+    },
+    "roomSettings": "Room Settings:",
+    "maxPlayersRule": "• Max Players: 2 - 8",
+    "entryFeeRule": "• Entry Fee: 1 Stamina",
+    "privacyRule": "• Privacy: Code Access Only"
+  }
+}

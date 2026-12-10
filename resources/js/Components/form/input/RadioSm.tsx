@@ -1,4 +1,4 @@
-interface RadioProps {
+﻿interface RadioProps {
   id: string; // Unique ID for the radio button
   name: string; // Group name for the radio button
   value: string; // Value of the radio button
@@ -35,7 +35,7 @@ const RadioSm: React.FC<RadioProps> = ({
         />
         {/* Styled Radio Circle */}
         <span
-          className={`mr-2 flex h-4 w-4 items-center justify-center rounded-full border ${
+          className={`me-2 flex h-4 w-4 items-center justify-center rounded-full border ${
             checked
               ? "border-brand-500 bg-brand-500"
               : "bg-transparent border-gray-300 dark:border-gray-700"

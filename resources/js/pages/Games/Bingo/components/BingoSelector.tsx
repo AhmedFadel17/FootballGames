@@ -1,6 +1,7 @@
-import { BingoMatch } from "@/types";
+﻿import { BingoMatch } from "@/types";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IoIosSkipForward } from "react-icons/io";
 
 interface BingoSelectorProps {
@@ -14,6 +15,7 @@ export default function BingoSelector({
   remainingAnswers,
   onSkip,
 }: BingoSelectorProps) {
+  const { t } = useTranslation();
   // Use an object with a unique key so consecutive drops re-trigger framer-motion animations
   const [deltaEffect, setDeltaEffect] = useState<{ id: number; diff: number } | null>(null);
   const prevRemainingRef = useRef(remainingAnswers);
@@ -63,7 +65,7 @@ export default function BingoSelector({
   return (
     <div className="relative w-full mx-auto my-4 bg-surface-container/90 backdrop-blur-xl border border-outline/50 rounded-2xl p-4 shadow-[0_0_25px_rgba(0,0,0,0.5)] overflow-hidden">
       {/* Decorative Neon Top Accent Line */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent" />
+      <div className="absolute top-0 start-0 end-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent" />
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Left Section: Match Pos Badge & Player Name */}
@@ -73,7 +75,7 @@ export default function BingoSelector({
             <div className="relative w-16 h-16 rounded-full bg-surface-container-high border-2 border-primary/50 overflow-hidden flex items-center justify-center shadow-lg">
               <img
                 src={matcher.player?.img_src ?? "https://via.placeholder.com/60"}
-                alt={matcher.player?.name ?? "Player"}
+                alt={matcher.player?.name ?? t("common.player")}
                 className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-300"
               />
             </div>
@@ -81,7 +83,7 @@ export default function BingoSelector({
 
           <div className="flex flex-col">
             <h3 className="text-xl md:text-2xl font-black text-on-surface tracking-wide drop-shadow-sm truncate max-w-[200px] sm:max-w-[300px]">
-              {matcher.player?.name ?? "Unknown Player"}
+              {matcher.player?.name ?? t("games.bingo.unknownPlayer")}
             </h3>
           </div>
         </div>
@@ -94,7 +96,7 @@ export default function BingoSelector({
           {/* Remaining Counters */}
           <div className="relative flex flex-col items-start md:items-end">
             <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">
-              Remaining
+              {t("games.bingo.remaining")}
             </span>
             <motion.div
               key={remainingAnswers}
@@ -115,7 +117,7 @@ export default function BingoSelector({
                   animate={{ opacity: 0, y: -30, scale: 1.6 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.8, ease: "easeOut" }}
-                  className="absolute -top-3 right-0 text-error font-extrabold text-xl pointer-events-none drop-shadow-[0_0_8px_rgba(255,77,77,0.8)]"
+                  className="absolute -top-3 end-0 text-error font-extrabold text-xl pointer-events-none drop-shadow-[0_0_8px_rgba(255,77,77,0.8)]"
                 >
                   -{deltaEffect.diff}
                 </motion.span>
@@ -130,8 +132,8 @@ export default function BingoSelector({
             onClick={handleSkip}
             className="flex items-center gap-2 bg-surface-container-bright border border-primary/40 text-primary hover:bg-primary hover:text-on-primary font-extrabold text-xs uppercase tracking-wider px-5 py-3 rounded-xl transition-all duration-200 shadow-[0_0_15px_rgba(0,242,255,0.15)] hover:shadow-[0_0_20px_rgba(0,242,255,0.4)]"
           >
-            <span>Skip</span>
-            <IoIosSkipForward className="text-base" />
+            <span>{t("games.skip")}</span>
+            <IoIosSkipForward className="text-base rtl:rotate-180" />
           </motion.button>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useCreateSeasonMutation, useUpdateSeasonMutation } from "@/store/apis";
 import { showToast } from "@/utils/toast";
 import { Season } from "@/types";
@@ -24,6 +25,7 @@ export default function SeasonFormModal({
     initialData,
     onSuccess,
 }: SeasonFormModalProps) {
+    const { t } = useTranslation();
     const currentYear = new Date().getFullYear();
     const [formData, setFormData] = useState({
         name: "",
@@ -59,11 +61,11 @@ export default function SeasonFormModal({
         setValidationErrors(null);
 
         if (!formData.name.trim()) {
-            setValidationErrors("Season name is required.");
+            setValidationErrors(t("admin.seasons.nameRequired"));
             return;
         }
         if (Number(formData.start_year) > Number(formData.end_year)) {
-            setValidationErrors("Start year cannot be greater than end year.");
+            setValidationErrors(t("admin.seasons.yearRangeError"));
             return;
         }
 
@@ -76,18 +78,18 @@ export default function SeasonFormModal({
         try {
             if (mode === "create") {
                 await createSeason(payload).unwrap();
-                showToast.success("Season Created", `${payload.name} has been added.`);
+                showToast.success(t("admin.seasons.createdTitle"), t("admin.seasons.createdDesc", { name: payload.name }));
             } else if (initialData) {
                 await updateSeason({ id: initialData.id, body: payload }).unwrap();
-                showToast.success("Season Updated", `${payload.name} has been updated.`);
+                showToast.success(t("admin.seasons.updatedTitle"), t("admin.seasons.updatedDesc", { name: payload.name }));
             }
             onSuccess?.();
             onClose();
         } catch (error: any) {
-            setValidationErrors(error?.data?.errors || error?.data?.message || "A system error occurred.");
+            setValidationErrors(error?.data?.errors || error?.data?.message || t("admin.modals.systemError"));
             showToast.error(
-                mode === "create" ? "Creation Failed" : "Update Failed",
-                error?.data?.message || "Please check the form fields."
+                mode === "create" ? t("admin.modals.creationFailed") : t("admin.modals.updateFailed"),
+                error?.data?.message || t("admin.modals.checkFormFields")
             );
         }
     };
@@ -97,26 +99,26 @@ export default function SeasonFormModal({
             isOpen={isOpen}
             onClose={onClose}
             mode={mode}
-            entityLabel="Season"
+            entityLabel={t("admin.seasons.entityLabel")}
             subtitle={
                 mode === "edit" && initialData
-                    ? `Updating #${initialData.id} · ${initialData.name}`
-                    : "Define a football season span"
+                    ? t("admin.modals.updatingRecord", { id: initialData.id, name: initialData.name })
+                    : t("admin.seasons.formSubtitle")
             }
             isSubmitting={isSubmitting}
             onSubmit={handleSubmit}
             validationErrors={validationErrors}
             size="md"
         >
-            <FormSection title="Season Details" icon="calendar_month">
+            <FormSection title={t("admin.seasons.sectionDetails")} icon="calendar_month">
                 <div>
                     <label className={formLabelClass}>
-                        Season Name <span className="text-rose-400">*</span>
+                        {t("admin.seasons.nameLabel")} <span className="text-rose-400">*</span>
                     </label>
                     <input
                         type="text"
                         required
-                        placeholder="e.g. 2025/2026"
+                        placeholder={t("admin.seasons.namePlaceholder")}
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         className={formInputClass}
@@ -124,7 +126,7 @@ export default function SeasonFormModal({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className={formLabelClass}>Start Year</label>
+                        <label className={formLabelClass}>{t("admin.seasons.startYearLabel")}</label>
                         <input
                             type="number"
                             required
@@ -134,7 +136,7 @@ export default function SeasonFormModal({
                         />
                     </div>
                     <div>
-                        <label className={formLabelClass}>End Year</label>
+                        <label className={formLabelClass}>{t("admin.seasons.endYearLabel")}</label>
                         <input
                             type="number"
                             required
