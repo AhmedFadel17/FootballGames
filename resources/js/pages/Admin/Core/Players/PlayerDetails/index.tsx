@@ -1,12 +1,10 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetPlayerByIdQuery } from '@/store/apis';
 import PageMeta from '@/components/common/PageMeta';
-import Breadcrumbs from '@/components/ui/Breadcrumbs';
+import EntityDetailsShell from '@/components/ui/EntityDetailsShell';
 import { ErrorScreen, LoadingScreen } from '@/components/ui/Feedback/StatusScreens';
-import { PageHeader } from '@/components/ui/PageHeader';
-import Button from '@/components/ui/Buttons/Button';
 import { PlayerPosition, PlayerPreferredFoot, PlayerSubPosition, TransferType } from '@/types/enums';
 import PlayerStatsTable from './components/PlayerStatsTable';
 import PlayerCareerSummaryTable from './components/PlayerCareerSummaryTable';
@@ -52,175 +50,96 @@ export default function PlayerDetails() {
     const careerSummaries = player.career_summaries || [];
 
     return (
-        <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
+        <>
             <PageMeta
                 title={`${player.name} - ${t('nav.playerDetails')}`}
                 description={t('admin.players.details.description')}
             />
-
-            {/* Breadcrumbs */}
-            <Breadcrumbs items={[
-                { label: t('nav.home'), path: '/dashboard/admin' },
-                { label: t('nav.players'), path: '/dashboard/admin/players' },
-                { label: player.name, path: `/dashboard/admin/players/${player.id}` },
-            ]} />
-
-            {/* Page Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <PageHeader
-                    chipText={`${player.country?.name || t('common.international')} • ${positionLabel}`}
-                    titlePrefix={`${player.name} `}
-                    gradientText={t('admin.players.details.gradientText')}
-                    description={t('admin.players.details.description')}
-                />
-                <Button
-                    variant="outline"
-                    onClick={() => navigate('/dashboard/admin/players')}
-                    className="shrink-0 flex items-center gap-2"
-                >
-                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
-                    {t('admin.actions.backToPlayers')}
-                </Button>
-            </div>
-
-            {/* Hero / Profile Spotlight Card */}
-            <div className="glass-card rounded-3xl p-8 lg:p-10 border border-white/10 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-8 bg-gradient-to-br from-white/5 via-dashboard-bg/80 to-accent-cyan/5">
-                <div className="absolute top-0 end-0 w-96 h-96 bg-accent-cyan/10 blur-[100px] pointer-events-none" />
-
-                <div className="flex flex-col md:flex-row items-center gap-6 relative z-10 w-full md:w-auto">
-                    {/* Player Image Avatar */}
-                    <div className="w-28 h-28 md:w-36 md:h-36 rounded-2xl bg-white/5 p-2 border border-white/10 shrink-0 flex items-center justify-center shadow-2xl relative overflow-hidden group">
-                        {player.img_src ? (
-                            <img
-                                src={player.img_src}
-                                alt={player.name}
-                                className="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
-                                onError={(e) => {
-                                    (e.target as HTMLImageElement).style.display = 'none';
-                                }}
-                            />
-                        ) : (
-                            <span className="material-symbols-outlined text-5xl text-white/30">sports_soccer</span>
-                        )}
-                    </div>
-
-                    <div className="text-center md:text-start space-y-2">
-                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                            <span className="text-xs font-black uppercase tracking-wider text-accent-cyan bg-accent-cyan/10 px-3 py-1 rounded-full border border-accent-cyan/20">
-                                {positionLabel}
-                            </span>
-                            <span className="text-xs font-black uppercase tracking-wider text-accent-cyan bg-accent-cyan/10 px-3 py-1 rounded-full border border-accent-cyan/20">
-                                {subPositionLabel}
-                            </span>
-                            {player.rating > 0 && (
-                                <span className="text-xs font-bold text-emerald-400 bg-emerald-400/10 px-3 py-1 rounded-full border border-emerald-400/20">
-                                    {t('admin.players.details.ratingBadge', { rating: player.rating })}
-                                </span>
-                            )}
-                        </div>
-
-                        <h1 className="text-3xl lg:text-4xl font-headline font-bold text-white tracking-tight">
-                            {player.name}
-                        </h1>
-                        {player.fullname && player.fullname !== player.name && (
-                            <p className="text-white/50 text-sm font-medium">{player.fullname}</p>
-                        )}
-
-                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-white/60 pt-2">
-                            {player.country && (
-                                <div className="flex items-center gap-1.5">
-                                    {player.country.img_src && (
-                                        <img src={player.country.img_src} alt={player.country.name} className="w-4 h-3 object-cover rounded-sm" />
+            <EntityDetailsShell
+                backTo="/dashboard/admin/players"
+                backLabel={t('admin.actions.backToPlayers')}
+                entityMeta={`ID: #${player.id}`}
+                hero={
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                            <div className="relative shrink-0 w-24 h-24 rounded-xl bg-slate-100 dark:bg-surface-container-high border border-slate-200 dark:border-white/10 overflow-hidden flex items-center justify-center">
+                                {player.img_src ? (
+                                    <img
+                                        src={player.img_src}
+                                        alt={player.name}
+                                        className="w-full h-full object-cover"
+                                        onError={(e) => {
+                                            (e.target as HTMLImageElement).style.display = 'none';
+                                        }}
+                                    />
+                                ) : (
+                                    <span className="material-symbols-outlined text-4xl text-slate-400">sports_soccer</span>
+                                )}
+                            </div>
+                            <div className="space-y-2">
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <h1 className="font-headline text-2xl sm:text-3xl font-bold uppercase tracking-wide text-slate-900 dark:text-white">
+                                        {player.name}
+                                    </h1>
+                                    {player.rating > 0 && (
+                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-tertiary/15 border border-tertiary/40 text-xs font-bold text-amber-700 dark:text-tertiary tabular-nums">
+                                            <span className="material-symbols-outlined text-sm">star</span>
+                                            {t('admin.players.details.ratingBadge', { rating: player.rating })}
+                                        </span>
                                     )}
-                                    <span>{player.country.name}</span>
                                 </div>
-                            )}
-                            {player.date_of_birth && (
-                                <div className="flex items-center gap-1">
-                                    <span className="material-symbols-outlined text-sm text-accent-cyan">cake</span>
-                                    <span>{new Date(player.date_of_birth).toLocaleDateString()}</span>
+                                {player.fullname && player.fullname !== player.name && (
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">{player.fullname}</p>
+                                )}
+                                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                    {player.country && (
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surface-container-high border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                            {player.country.img_src && (
+                                                <img src={player.country.img_src} alt={player.country.name} className="w-4 h-3 object-cover rounded-sm" />
+                                            )}
+                                            {player.country.name}
+                                        </span>
+                                    )}
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surface-container-high border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                        <span className="material-symbols-outlined text-sm text-primary">sports_soccer</span>
+                                        {positionLabel}{subPositionLabel && subPositionLabel !== t('common.unknown') ? ` / ${subPositionLabel}` : ''}
+                                    </span>
+                                    {player.height_cm > 0 && (
+                                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-surface-container-high border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300">
+                                            {t('admin.columns.cmValue', { value: player.height_cm })}
+                                        </span>
+                                    )}
                                 </div>
-                            )}
-                            {player.height_cm > 0 && (
-                                <div className="flex items-center gap-1">
-                                    <span className="material-symbols-outlined text-sm text-accent-cyan">height</span>
-                                    <span>{t('admin.columns.cmValue', { value: player.height_cm })}</span>
-                                </div>
-                            )}
-                            {player.weight_kg > 0 && (
-                                <div className="flex items-center gap-1">
-                                    <span className="material-symbols-outlined text-sm text-accent-cyan">fitness_center</span>
-                                    <span>{t('admin.columns.kgValue', { value: player.weight_kg })}</span>
-                                </div>
-                            )}
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 shrink-0">
+                            <div className="px-4 py-3 rounded-lg bg-slate-50 dark:bg-surface-container-high border border-slate-200 dark:border-white/10 text-center min-w-[110px]">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                                    {t('admin.players.details.marketValue')}
+                                </span>
+                                <span className="text-lg font-headline font-bold text-primary tabular-nums">
+                                    {player.market_value ? `€${(player.market_value / 1000000).toFixed(1)}M` : t('common.na')}
+                                </span>
+                            </div>
+                            <div className="px-4 py-3 rounded-lg bg-slate-50 dark:bg-surface-container-high border border-slate-200 dark:border-white/10 text-center min-w-[110px]">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                                    {t('admin.players.details.preferredFoot')}
+                                </span>
+                                <span className="text-lg font-headline font-bold text-slate-900 dark:text-white capitalize">{footLabel}</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-
-                {/* Key Metrics Column */}
-                <div className="relative z-10 grid grid-cols-2 gap-4 w-full md:w-auto shrink-0 pt-4 md:pt-0 border-t md:border-t-0 md:border-s border-white/10 md:ps-8">
-                    <div className="glass-card p-4 rounded-2xl border border-white/5 text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
-                            {t('admin.players.details.marketValue')}
-                        </span>
-                        <span className="text-lg font-black text-amber-400">
-                            {player.market_value ? `€${(player.market_value / 1000000).toFixed(1)}M` : t('common.na')}
-                        </span>
-                    </div>
-
-                    <div className="glass-card p-4 rounded-2xl border border-white/5 text-center">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-white/40 block mb-1">
-                            {t('admin.players.details.preferredFoot')}
-                        </span>
-                        <span className="text-lg font-bold text-white capitalize">{footLabel}</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Navigation Tabs */}
-            <div className="flex flex-wrap items-center gap-4 border-b border-white/10 pb-4">
-                <button
-                    onClick={() => setActiveTab('career')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${activeTab === 'career'
-                        ? 'bg-accent-cyan text-[#0b0e17] shadow-lg shadow-accent-cyan/20'
-                        : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5'
-                        }`}
-                >
-                    <span className="material-symbols-outlined text-base">shield</span>
-                    {t('admin.players.details.careerClubsTab', { count: teamPeriods.length })}
-                </button>
-                <button
-                    onClick={() => setActiveTab('career_summary')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${activeTab === 'career_summary'
-                        ? 'bg-accent-cyan text-[#0b0e17] shadow-lg shadow-accent-cyan/20'
-                        : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5'
-                        }`}
-                >
-                    <span className="material-symbols-outlined text-base">query_stats</span>
-                    {t('admin.players.details.careerSummaryTab', { count: careerSummaries.length })}
-                </button>
-                <button
-                    onClick={() => setActiveTab('stats')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${activeTab === 'stats'
-                        ? 'bg-accent-cyan text-[#0b0e17] shadow-lg shadow-accent-cyan/20'
-                        : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5'
-                        }`}
-                >
-                    <span className="material-symbols-outlined text-base">query_stats</span>
-                    {t('admin.players.details.seasonStatsTab', { count: stats.length })}
-                </button>
-
-                <button
-                    onClick={() => setActiveTab('transfers')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${activeTab === 'transfers'
-                        ? 'bg-accent-cyan text-[#0b0e17] shadow-lg shadow-accent-cyan/20'
-                        : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5'
-                        }`}
-                >
-                    <span className="material-symbols-outlined text-base">swap_horiz</span>
-                    {t('admin.players.details.transfersTab', { count: transfers.length })}
-                </button>
-            </div>
+                }
+                tabs={[
+                    { id: 'career', label: t('admin.players.details.careerClubsTab', { count: teamPeriods.length }), icon: 'shield' },
+                    { id: 'career_summary', label: t('admin.players.details.careerSummaryTab', { count: careerSummaries.length }), icon: 'query_stats' },
+                    { id: 'stats', label: t('admin.players.details.seasonStatsTab', { count: stats.length }), icon: 'bar_chart' },
+                    { id: 'transfers', label: t('admin.players.details.transfersTab', { count: transfers.length }), icon: 'swap_horiz' },
+                ]}
+                activeTab={activeTab}
+                onTabChange={(id) => setActiveTab(id as any)}
+            >
 
             {/* Tab 1: Career Team Periods */}
             {activeTab === 'career' && (
@@ -314,12 +233,13 @@ export default function PlayerDetails() {
                             </div>
                         </div>
                     ) : (
-                        <div className="glass-card rounded-2xl p-12 text-center border border-white/5 text-white/40">
+                        <div className="rounded-xl p-10 text-center border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
                             {t('admin.players.details.noTransfers')}
                         </div>
                     )}
                 </div>
             )}
-        </div>
+            </EntityDetailsShell>
+        </>
     );
 }

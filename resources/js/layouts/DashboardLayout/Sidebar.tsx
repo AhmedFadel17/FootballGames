@@ -34,7 +34,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
     const [isHovered, setIsHovered] = useState(false);
     const { pathname } = useLocation();
     const navigate = useNavigate();
-    const appName = import.meta.env.VITE_APP_NAME;
+    const appName = "FotFun";
 
     // Sidebar expands when not collapsed OR when mouse hovers over it
     const isExpanded = !isCollapsed || isHovered;
@@ -111,18 +111,18 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                     <button
                         type="button"
                         onClick={() => handleSubmenuToggle(key)}
-                        className={`flex items-center rounded-xl transition-all duration-300 group w-full ${!isExpanded
+                        className={`flex items-center rounded-lg transition-all duration-200 group w-full ${!isExpanded
                             ? 'justify-center px-0 py-3 gap-0'
-                            : 'px-4 py-2.5 gap-3.5'
+                            : 'px-3.5 py-2.5 gap-3'
                             } ${isParentActive
-                                ? 'bg-accent-purple/15 text-white border border-accent-purple/30 shadow-[0_0_15px_rgba(138,43,226,0.15)]'
-                                : 'text-white/60 hover:bg-white/5 hover:text-white'
+                                ? 'bg-primary/10 dark:bg-surface-container-high text-primary dark:text-white border border-primary/25 dark:border-primary/30'
+                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
                             }`}
                     >
                         <span
                             className={`flex-shrink-0 flex items-center justify-center transition-colors ${isParentActive
-                                ? 'text-accent-purple'
-                                : 'group-hover:text-white'
+                                ? 'text-primary'
+                                : 'group-hover:text-slate-900 dark:group-hover:text-white'
                                 }`}
                         >
                             {renderIcon(nav.icon)}
@@ -137,7 +137,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
 
                         {isExpanded && (
                             <ChevronDownIcon
-                                className={`w-4 h-4 transition-transform duration-200 flex-shrink-0 ${isSubOpen ? 'rotate-180 text-white' : 'text-white/40'
+                                className={`w-4 h-4 transition-transform duration-200 flex-shrink-0 ${isSubOpen ? 'rotate-180 text-primary dark:text-white' : 'text-slate-400 dark:text-slate-500'
                                     }`}
                             />
                         )}
@@ -146,18 +146,18 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                     nav.path && (
                         <Link
                             to={nav.path}
-                            className={`flex items-center rounded-xl transition-all duration-300 group ${!isExpanded
+                            className={`flex items-center rounded-lg transition-all duration-200 group ${!isExpanded
                                 ? 'justify-center px-0 py-3 gap-0'
-                                : 'px-4 py-2.5 gap-3.5'
+                                : 'px-3.5 py-2.5 gap-3'
                                 } ${isParentActive
-                                    ? 'bg-accent-purple/15 text-white border border-accent-purple/30 shadow-[0_0_15px_rgba(138,43,226,0.15)]'
-                                    : 'text-white/60 hover:bg-white/5 hover:text-white'
+                                    ? 'bg-primary/10 dark:bg-surface-container-high text-primary dark:text-white border border-primary/25 dark:border-primary/30'
+                                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
                                 }`}
                         >
                             <span
                                 className={`flex-shrink-0 flex items-center justify-center transition-colors ${isParentActive
-                                    ? 'text-accent-purple'
-                                    : 'group-hover:text-white'
+                                    ? 'text-primary'
+                                    : 'group-hover:text-slate-900 dark:group-hover:text-white'
                                     }`}
                             >
                                 {renderIcon(nav.icon)}
@@ -173,7 +173,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                             </span>
 
                             {isParentActive && isExpanded && (
-                                <div className="ms-auto w-1.5 h-5 bg-accent-purple rounded-full shadow-[0_0_10px_#8a2be2]"></div>
+                                <div className="ms-auto w-1 h-5 bg-primary rounded-full"></div>
                             )}
                         </Link>
                     )
@@ -190,7 +190,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                             height: isSubOpen ? `${subMenuHeight[key] || 0}px` : '0px',
                         }}
                     >
-                        <ul className="mt-1 space-y-1 ms-5 ps-3 border-s border-white/10">
+                        <ul className="mt-1 space-y-1 ms-5 ps-3 border-s border-slate-200 dark:border-white/10">
                             {nav.subItems?.map((subItem) => {
                                 const isSubActive = isActive(subItem.path);
                                 return (
@@ -198,8 +198,8 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                                         <Link
                                             to={subItem.path}
                                             className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all ${isSubActive
-                                                ? 'text-accent-purple bg-accent-purple/10 font-semibold'
-                                                : 'text-white/50 hover:text-white hover:bg-white/5'
+                                                ? 'text-primary bg-primary/10 font-semibold'
+                                                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5'
                                                 }`}
                                         >
                                             {subItem.icon && (
@@ -225,8 +225,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
         <aside
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
-            className={`h-screen fixed start-0 top-0 z-40 ${isAdmin ? 'bg-surface-container' : 'bg-dashboard-bg'
-                } border-e border-white/5 flex flex-col py-6 overflow-y-auto transition-all duration-300 ease-in-out hidden lg:flex ${!isExpanded ? 'w-20' : 'w-72'
+            className={`h-screen fixed start-0 top-0 z-40 bg-white dark:bg-surface-container-low border-e border-slate-200 dark:border-white/10 flex flex-col py-5 overflow-y-auto transition-all duration-300 ease-in-out hidden lg:flex ${!isExpanded ? 'w-20' : 'w-72'
                 }`}
         >
             {/* Logo Header */}
@@ -237,15 +236,15 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                 <div
                     className={`flex items-center gap-3 cursor-pointer ${!isExpanded ? 'justify-center w-full' : ''
                         }`}
-                    onClick={() => navigate('/')}
+                    onClick={() => navigate('/dashboard')}
                 >
-                    <img src="/images/logo/fotfun.png" alt="Logo" className="rounded-xl w-10 h-10 object-contain" />
+                    <img src="/images/logo/fotfun.png" alt="FotFun" className="rounded-lg w-10 h-10 object-contain" />
 
                     <div
                         className={`flex font-headline gap-x-2 font-bold text-xl transition-all duration-300 overflow-hidden ${!isExpanded ? 'w-0 opacity-0 hidden' : 'w-auto opacity-100'
                             }`}
                     >
-                        <span className="font-headline font-black italic tracking-tighter text-xl md:text-2xl pe-1 text-primary uppercase">{appName}</span>
+                        <span className="font-headline font-black italic tracking-tighter text-xl md:text-2xl pe-1 text-gradient-primary uppercase">{appName}</span>
 
                     </div>
                 </div>
@@ -262,7 +261,7 @@ export default function Sidebar({ isCollapsed, isAdmin }: SidebarProps) {
                         return (
                             <div key={route.group || groupIdx} className="space-y-1.5">
                                 {isExpanded && route.group && (
-                                    <div className="px-3 pt-2 text-[11px] font-bold tracking-wider text-white/30 uppercase select-none">
+                                    <div className="px-3 pt-2 text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase select-none">
                                         {t(route.group, { defaultValue: route.group })}
                                     </div>
                                 )}

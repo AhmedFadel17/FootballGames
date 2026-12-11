@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetCompetitionSeasonByIdQuery, useGetCompetitionSeasonStandingsQuery } from '@/store/apis';
@@ -29,7 +29,7 @@ export default function CompetitionSeasonDetails() {
     const { competition, season, winner_team } = competitionSeason;
 
     return (
-        <div className="space-y-10 pb-20 antialiased text-[#dae2fd]">
+        <div className="space-y-10 pb-20 antialiased text-slate-900 dark:text-on-surface">
             <PageMeta
                 title={`${competition?.name || t('admin.columns.competition')} ${season?.name || ''} - ${t('nav.competitionSeasonDetails')}`}
                 description={t('admin.competitions.seasonDetails.description')}
@@ -37,7 +37,7 @@ export default function CompetitionSeasonDetails() {
 
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.home'), path: '/dashboard' },
                 { label: t('nav.competitions'), path: '/dashboard/admin/competitions' },
                 { label: competition?.name || t('admin.columns.competition'), path: `/dashboard/admin/competitions/${competition?.id}` },
                 { label: season?.name || t('admin.seasons.seasonFallback', { id: seasonId }) }
@@ -52,11 +52,12 @@ export default function CompetitionSeasonDetails() {
                     description={t('admin.competitions.seasonDetails.description')}
                 />
                 <Button
-                    variant="outline"
+                    variant="secondary"
+                    size="md"
                     onClick={() => navigate(`/dashboard/admin/competitions/${competition?.id}`)}
-                    className="shrink-0 flex items-center gap-2"
+                    startIcon={<span className="material-symbols-outlined text-base rtl:rotate-180">arrow_back</span>}
+                    className="shrink-0"
                 >
-                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
                     {t('admin.actions.backToCompetition')}
                 </Button>
             </div>

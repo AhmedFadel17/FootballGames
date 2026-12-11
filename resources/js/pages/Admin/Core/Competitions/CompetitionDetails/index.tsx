@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -118,7 +118,7 @@ export default function CompetitionDetails() {
         : '';
 
     return (
-        <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
+        <div className="space-y-8 pb-20 antialiased text-slate-900 dark:text-on-surface">
             <PageMeta
                 title={`${competition.name} - ${t('nav.competitionDetails')}`}
                 description={t('admin.competitions.details.description')}
@@ -126,9 +126,9 @@ export default function CompetitionDetails() {
 
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.home'), path: '/dashboard' },
                 { label: t('nav.competitions'), path: '/dashboard/admin/competitions' },
-                { label: competition.name, path: `/dashboard/admin/competitions/${competition.id}` },
+                { label: competition.name },
             ]} />
 
             {/* Page Header */}
@@ -140,11 +140,12 @@ export default function CompetitionDetails() {
                     description={t('admin.competitions.details.description')}
                 />
                 <Button
-                    variant="outline"
+                    variant="secondary"
+                    size="md"
                     onClick={() => navigate('/dashboard/admin/competitions')}
-                    className="shrink-0 flex items-center gap-2"
+                    startIcon={<span className="material-symbols-outlined text-base rtl:rotate-180">arrow_back</span>}
+                    className="shrink-0"
                 >
-                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
                     {t('admin.actions.backToCompetitions')}
                 </Button>
             </div>
@@ -153,13 +154,13 @@ export default function CompetitionDetails() {
             <CompetitionHero competition={competition} />
 
             {/* Navigation Tabs */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div className="flex gap-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+                <div className="flex gap-2.5">
                     <button
                         onClick={() => setActiveTab('seasons')}
-                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 ${activeTab === 'seasons'
-                            ? 'bg-accent-cyan text-[#0b0e17] shadow-lg shadow-accent-cyan/20'
-                            : 'bg-white/5 text-white/60 hover:bg-white/10 hover:text-white border border-white/5'
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 ${activeTab === 'seasons'
+                            ? 'bg-primary text-white shadow-sm'
+                            : 'bg-white dark:bg-surface-container text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-surface-container-high border border-slate-200 dark:border-white/10'
                             }`}
                     >
                         <span className="material-symbols-outlined text-base">calendar_month</span>

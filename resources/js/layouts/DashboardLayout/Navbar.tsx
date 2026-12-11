@@ -26,9 +26,9 @@ export default function DashboardNavbar({
     const { user, logout } = useAppAuth();
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const { data: userProgressData } = useGetMyProgressQuery();
+    const { data: userProgressData } = useGetMyProgressQuery(undefined, { skip: isAdmin });
     const userProgress = userProgressData?.data;
-    const appName = import.meta.env.VITE_APP_NAME;
+    const appName = "FotFun";
 
     const [isMobile, setIsMobile] = useState(false);
     const routes = isAdmin ? SidebarAdminRoutes : SidebarUserRoutes;
@@ -59,16 +59,31 @@ export default function DashboardNavbar({
         ? (isMobileMenuOpen ? 'close' : 'menu')
         : (isSidebarCollapsed ? 'menu' : 'menu_open');
 
-    return (
-        <header className={`sticky top-0 z-30 ${isAdmin ? "bg-white/80 dark:bg-surface-container/80" : "bg-white/80 dark:bg-dashboard-bg/80"} backdrop-blur-md border-b border-gray-200 dark:border-white/5 transition-colors duration-200`}>
-            {/* Header Container */}
-            <div className="h-20 px-6 md:px-10 flex items-center justify-between">
+    const headerCrumbs = (() => {
+        const clean = pathname.replace(/^\/dashboard(\/admin)?/, '').split('/').filter(Boolean);
+        const crumbs: { label: string; to?: string }[] = [{ label: t('nav.dashboard', { defaultValue: 'Dashboard' }), to: '/dashboard' }];
+        let acc = isAdmin ? '/dashboard/admin' : '/dashboard';
+        clean.forEach((seg, idx) => {
+            acc += `/${seg}`;
+            const isId = /^\d+$/.test(seg);
+            const label = isId
+                ? `#${seg}`
+                : seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+            crumbs.push({ label, to: idx < clean.length - 1 ? acc : undefined });
+        });
+        return crumbs;
+    })();
 
-                {/* Left Section: Menu Toggle + Mobile Logo */}
-                <div className="flex items-center gap-4">
+    return (
+        <header className="sticky top-0 z-30 bg-white/95 dark:bg-surface-container-low/95 backdrop-blur-md border-b border-slate-200 dark:border-white/10 transition-colors duration-200">
+            {/* Header Container */}
+            <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
+
+                {/* Left Section: Menu Toggle + Mobile Logo + Header Breadcrumb */}
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                     <button
                         onClick={handleMenuClick}
-                        className="p-2 text-gray-700 dark:text-white/60 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all duration-300 flex items-center justify-center outline-none"
+                        className="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 rounded-lg transition-all duration-150 flex items-center justify-center outline-none shrink-0"
                         aria-label={t('common.toggleSidebar')}
                     >
                         <span className="material-symbols-outlined text-2xl">
@@ -77,57 +92,85 @@ export default function DashboardNavbar({
                     </button>
 
                     {/* Logo visible only on mobile/tablet because sidebar is hidden */}
-                    <div className="lg:hidden text-xl font-headline font-bold text-gray-900 dark:text-white tracking-tight flex items-center">
-                        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
-                            <img src="/images/logo/fotfun.png" alt="Logo" className="rounded-xl w-10 h-10 object-contain" />
-                            <span className="font-headline font-black italic tracking-tighter text-xl md:text-2xl text-primary uppercase">{appName}</span>
+                    <div className="lg:hidden text-xl font-headline font-bold text-slate-900 dark:text-white tracking-tight flex items-center shrink-0">
+                        <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate('/dashboard')}>
+                            <img src="/images/logo/fotfun.png" alt="FotFun" className="rounded-lg w-9 h-9 object-contain" />
+                            <span className="font-headline font-black italic tracking-tighter text-xl md:text-2xl text-gradient-primary uppercase">{appName}</span>
                         </div>
                     </div>
+
+                    {/* Desktop Header Breadcrumb (Stitch Design) */}
+                    <nav aria-label="Breadcrumb" className="hidden lg:flex items-center gap-2 text-sm font-medium truncate">
+                        {headerCrumbs.map((crumb, idx) => {
+                            const isLast = idx === headerCrumbs.length - 1;
+                            return (
+                                <Fragment key={`${crumb.label}-${idx}`}>
+                                    {idx > 0 && <span className="text-slate-300 dark:text-white/20">/</span>}
+                                    {crumb.to && !isLast ? (
+                                        <Link
+                                            to={crumb.to}
+                                            className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+                                        >
+                                            {crumb.label}
+                                        </Link>
+                                    ) : (
+                                        <span className="text-primary font-bold truncate">
+                                            {crumb.label}
+                                        </span>
+                                    )}
+                                </Fragment>
+                            );
+                        })}
+                    </nav>
                 </div>
 
-                {/* Right Section: Game Stats + Theme + Lang + User Menu */}
-                <div className="flex items-center gap-3 md:gap-4">
-                    {/* Game Stats Badges */}
-                    <div className="hidden sm:flex items-center gap-2 md:gap-3 border-e border-gray-200 dark:border-white/10 pe-3 md:pe-4">
+                {/* Right Section: Role-Aware Stats + Theme + Lang + User Menu */}
+                <div className="flex items-center gap-2.5 md:gap-3.5">
+                    {/* Game Stats Badges — User / Guest ONLY */}
+                    {!isAdmin && (
+                        <div className="hidden sm:flex items-center gap-2 md:gap-2.5 border-e border-slate-200 dark:border-white/10 pe-3 md:pe-4">
 
-                        {/* Stamina */}
-                        <div className="bg-emerald-500/10 dark:bg-surface-container-high/60 border border-emerald-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 text-xs font-semibold">
-                            <span className="material-symbols-outlined text-[16px] text-emerald-500">
-                                bolt
-                            </span>
-                            <span>{userProgress?.stamina ?? 100}/{userProgress?.max_stamina ?? 100}</span>
+                            {/* Stamina */}
+                            <div className="bg-emerald-500/10 dark:bg-surface-container-high/80 border border-emerald-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 text-xs font-semibold tabular-nums">
+                                <span className="material-symbols-outlined text-[16px] text-emerald-500">
+                                    bolt
+                                </span>
+                                <span>{userProgress?.stamina ?? 100}/{userProgress?.max_stamina ?? 100}</span>
+                            </div>
+
+                            {/* Level */}
+                            <div className="bg-tertiary/15 dark:bg-surface-container-high/80 border border-tertiary/40 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-amber-700 dark:text-tertiary flex items-center gap-1.5 text-xs font-semibold tabular-nums">
+                                <span className="material-symbols-outlined text-[16px] text-amber-500 dark:text-tertiary">
+                                    military_tech
+                                </span>
+                                <span>{t('common.lvl')} {userProgress?.level ?? 1}</span>
+                            </div>
+
+                            {/* Coins */}
+                            <div className="bg-amber-500/10 dark:bg-surface-container-high/80 border border-amber-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-amber-700 dark:text-amber-400 flex items-center gap-1.5 text-xs font-semibold tabular-nums">
+                                <img
+                                    src="/images/icons/coin.png" alt="Coins" className="w-4 h-4" />
+                                <span>{userProgress?.coins?.toLocaleString() ?? 0}</span>
+                            </div>
+
+                            {/* XP */}
+                            <div className="hidden md:flex bg-primary/10 dark:bg-surface-container-high/80 border border-primary/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-primary-container dark:text-primary items-center gap-1.5 text-xs font-semibold tabular-nums">
+                                <span className="material-symbols-outlined text-[16px] text-primary">
+                                    auto_awesome
+                                </span>
+                                <span>{userProgress?.xp?.toLocaleString() ?? 0} {t('common.xp')}</span>
+                            </div>
+
                         </div>
-
-                        {/* Level */}
-                        <div className="bg-purple-500/10 dark:bg-surface-container-high/60 border border-purple-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-purple-600 dark:text-purple-300 flex items-center gap-1.5 text-xs font-semibold">
-                            <span className="material-symbols-outlined text-[16px] text-purple-500">
-                                military_tech
-                            </span>
-                            <span>{t('common.lvl')} {userProgress?.level ?? 1}</span>
-                        </div>
-
-                        {/* Coins */}
-                        <div className="bg-amber-500/10 dark:bg-surface-container-high/60 border border-amber-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-amber-600 dark:text-amber-400 flex items-center gap-1.5 text-xs font-semibold">
-                            <img
-                                src="/images/icons/coin.png" alt="Coins" className="w-4 h-4" />
-                            <span>{userProgress?.coins?.toLocaleString() ?? 0}</span>
-                        </div>
-
-                        {/* XP (Hidden on extra small screens for clean spacing) */}
-                        <div className="hidden md:flex bg-blue-500/10 dark:bg-surface-container-high/60 border border-blue-500/30 px-2.5 py-1 md:px-3 md:py-1.5 rounded-full text-blue-600 dark:text-blue-300 items-center gap-1.5 text-xs font-semibold">
-                            <span className="material-symbols-outlined text-[16px] text-blue-500">
-                                auto_awesome
-                            </span>
-                            <span>{userProgress?.xp?.toLocaleString() ?? 0} {t('common.xp')}</span>
-                        </div>
-
-                    </div>
+                    )}
 
                     {/* Theme & Language Toggles */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                         <ThemeToggleButton />
                         <LanguageSwitcher />
                     </div>
+
+                    <div className="h-5 w-px bg-slate-200 dark:bg-white/10" />
 
                     {/* User Dropdown */}
                     <Menu as="div" className="relative">
@@ -152,24 +195,24 @@ export default function DashboardNavbar({
                             leaveFrom="transform opacity-100 scale-100 translate-y-0"
                             leaveTo="transform opacity-0 scale-95 -translate-y-2"
                         >
-                            <Menu.Items className="absolute end-0 w-64 p-2 font-medium text-sm origin-top-right glass-card rounded-lg overflow-hidden focus:outline-none z-50 ring-1 ring-white/10 bg-surface-container-low">
-                                <div className="p-3 border-b border-gray-200 dark:border-white/5">
+                            <Menu.Items className="absolute end-0 mt-2 w-64 p-2 font-medium text-sm origin-top-right rounded-xl overflow-hidden focus:outline-none z-50 bg-white dark:bg-surface-container-low border border-slate-200 dark:border-white/10 shadow-xl">
+                                <div className="p-3 border-b border-slate-200 dark:border-white/10">
                                     <div className="flex flex-col">
-                                        <span className="text-base capitalize text-gray-900 dark:text-white truncate">
+                                        <span className="text-base font-semibold capitalize text-slate-900 dark:text-white truncate">
                                             {user?.first_name || user?.username}
                                         </span>
-                                        <span className="text-sm text-gray-500 dark:text-white/40 truncate">
+                                        <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                                             {user?.email}
                                         </span>
                                     </div>
                                 </div>
-                                <div className=" py-3">
+                                <div className="py-2 space-y-0.5">
                                     <Menu.Item>
                                         {({ active }) => (
                                             <button
                                                 onClick={() => navigate("/dashboard/account?tab=profile")}
-                                                className={`${active ? "bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white" : "text-gray-600 dark:text-white/60"
-                                                    } group flex w-full justify-between items-center rounded px-3 py-1 text-xs transition-all duration-200 uppercase tracking-widest`}
+                                                className={`${active ? "bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-300"
+                                                    } group flex w-full justify-between items-center rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 uppercase tracking-wider`}
                                             >
                                                 {t('profile.myProfile')}
                                                 <span className="material-symbols-outlined text-lg opacity-60">
@@ -184,8 +227,8 @@ export default function DashboardNavbar({
                                                 onClick={() =>
                                                     navigate("/dashboard/account?tab=preferences")
                                                 }
-                                                className={`${active ? "bg-gray-100 dark:bg-white/10 text-gray-900 dark:text-white" : "text-gray-600 dark:text-white/60"
-                                                    } group flex w-full justify-between items-center rounded px-3 py-1 text-xs transition-all duration-200 uppercase tracking-widest`}
+                                                className={`${active ? "bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white" : "text-slate-600 dark:text-slate-300"
+                                                    } group flex w-full justify-between items-center rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 uppercase tracking-wider`}
                                             >
                                                 {t('common.settings')}
                                                 <span className="material-symbols-outlined text-lg opacity-60">
@@ -198,8 +241,8 @@ export default function DashboardNavbar({
                                         {({ active }) => (
                                             <button
                                                 onClick={handleLogout}
-                                                className={`${active ? "bg-red-500 text-white" : "text-red-500/80"
-                                                    } group flex justify-between w-full items-center rounded px-3 py-1 text-xs font-bold transition-all duration-200 uppercase tracking-widest`}
+                                                className={`${active ? "bg-secondary text-white" : "text-secondary"
+                                                    } group flex justify-between w-full items-center rounded-lg px-3 py-2 text-xs font-bold transition-all duration-200 uppercase tracking-wider`}
                                             >
                                                 {t('common.logout')}
                                                 <span className="material-symbols-outlined text-lg rtl:rotate-180">
@@ -209,13 +252,13 @@ export default function DashboardNavbar({
                                         )}
                                     </Menu.Item>
                                 </div>
-                                <div className="border-t border-white/5 py-3">
+                                <div className="border-t border-slate-200 dark:border-white/10 pt-2 space-y-0.5">
                                     <Menu.Item>
                                         {({ active }) => (
                                             <button
                                                 onClick={() => navigate("/privacy")}
-                                                className={`${active ? "bg-white/10 text-white" : "text-white/60"
-                                                    } group flex  w-full items-center rounded px-3 py-2 text-xs transition-all duration-200 uppercase tracking-widest`}
+                                                className={`${active ? "bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400"
+                                                    } group flex w-full items-center rounded-lg px-3 py-1.5 text-xs transition-all duration-200 uppercase tracking-wider`}
                                             >
                                                 {t('nav.privacyPolicy')}
                                             </button>
@@ -225,8 +268,8 @@ export default function DashboardNavbar({
                                         {({ active }) => (
                                             <button
                                                 onClick={() => navigate("/terms")}
-                                                className={`${active ? "bg-white/10 text-white" : "text-white/60"
-                                                    } group flex justify-between w-full items-center rounded px-3 py-2 text-xs transition-all duration-200 uppercase tracking-widest`}
+                                                className={`${active ? "bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400"
+                                                    } group flex justify-between w-full items-center rounded-lg px-3 py-1.5 text-xs transition-all duration-200 uppercase tracking-wider`}
                                             >
                                                 {t('nav.termsOfUse')}
                                             </button>
@@ -241,10 +284,10 @@ export default function DashboardNavbar({
 
             {/* Mobile & Medium Overlay Menu */}
             {isMobile && isMobileMenuOpen && (
-                <div className="lg:hidden bg-dashboard-bg border-t border-white/5 px-6 py-6 flex flex-col gap-6 animate-in fade-in slide-in-from-top-5 duration-200 overflow-y-auto max-h-[calc(100vh-5rem)]">
+                <div className="lg:hidden bg-white dark:bg-surface-container-low border-t border-slate-200 dark:border-white/10 px-4 py-5 flex flex-col gap-4 animate-in fade-in slide-in-from-top-5 duration-200 overflow-y-auto max-h-[calc(100vh-4.5rem)]">
 
                     {/* Navigation Links */}
-                    <nav className="flex flex-col gap-2">
+                    <nav className="flex flex-col gap-1.5">
                         {routes.map((route) => {
                             if ('group' in route) return null;
                             const isActive = pathname === route.path;
@@ -253,15 +296,15 @@ export default function DashboardNavbar({
                                     key={route.path || route.label}
                                     to={route.path || '#'}
                                     onClick={() => setIsMobileMenuOpen(false)}
-                                    className={`flex items-center gap-4 px-6 py-3 rounded-xl transition-all duration-300
+                                    className={`flex items-center gap-3.5 px-4 py-2.5 rounded-lg transition-all duration-200
                     ${isActive
-                                            ? 'bg-accent-purple/10 text-white border border-accent-purple/20 shadow-[0_0_20px_rgba(138,43,226,0.1)]'
-                                            : 'text-white/40 hover:bg-white/5 hover:text-white/80'}`}
+                                            ? 'bg-primary/10 text-primary dark:text-white border border-primary/30'
+                                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'}`}
                                 >
-                                    <span className={`material-symbols-outlined text-2xl ${isActive ? 'text-accent-purple' : ''}`}>
+                                    <span className={`material-symbols-outlined text-xl ${isActive ? 'text-primary' : ''}`}>
                                         {route.icon}
                                     </span>
-                                    <span className="font-bold text-sm tracking-wide">{t(route.label, { defaultValue: route.label })}</span>
+                                    <span className="font-semibold text-sm tracking-wide">{t(route.label, { defaultValue: route.label })}</span>
                                 </Link>
                             );
                         })}

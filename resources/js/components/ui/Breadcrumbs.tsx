@@ -70,41 +70,45 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
     };
 
     return (
-        <nav className="flex items-center flex-wrap">
-            {items.map((item, index) => (
-                <React.Fragment key={index}>
-                    <div className="flex items-center gap-2 text-on-surface-variant text-xs uppercase tracking-wider mb-2 font-semibold">
-                        {item.path ? (
-                            <Link
-                                to={item.path}
-                                className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-                            >
-                                {item.icon && (
-                                    <span className="material-symbols-outlined text-lg opacity-60 group-hover:opacity-100 transition-opacity">
-                                        {item.icon}
-                                    </span>
-                                )}
-                                <span>{resolveLabel(item.label)}</span>
-                            </Link>
-                        ) : (
-                            <div className="inline-flex items-center gap-1.5 text-primary font-bold">
-                                {item.icon && (
-                                    <span className="material-symbols-outlined text-lg text-accent-cyan">
-                                        {item.icon}
-                                    </span>
-                                )}
-                                <span>{resolveLabel(item.label)}</span>
-                            </div>
-                        )}
+        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap">
+            {items.map((item, index) => {
+                const isLast = index === items.length - 1;
+                const resolvedPath = item.path === '/dashboard/admin' ? '/dashboard' : item.path;
+                return (
+                    <React.Fragment key={index}>
+                        <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider mb-2 font-semibold">
+                            {resolvedPath && !isLast ? (
+                                <Link
+                                    to={resolvedPath}
+                                    className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary transition-colors"
+                                >
+                                    {item.icon && (
+                                        <span className="material-symbols-outlined text-base opacity-70">
+                                            {item.icon}
+                                        </span>
+                                    )}
+                                    <span>{resolveLabel(item.label)}</span>
+                                </Link>
+                            ) : (
+                                <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-white font-bold">
+                                    {item.icon && (
+                                        <span className="material-symbols-outlined text-base text-primary">
+                                            {item.icon}
+                                        </span>
+                                    )}
+                                    <span>{resolveLabel(item.label)}</span>
+                                </span>
+                            )}
 
-                        {index < items.length - 1 && (
-                            <span className="material-symbols-outlined text-[14px] pe-2 rtl:rotate-180">
-                                chevron_right
-                            </span>
-                        )}
-                    </div>
-                </React.Fragment>
-            ))}
+                            {!isLast && (
+                                <span className="material-symbols-outlined text-[14px] text-slate-400 dark:text-slate-500 pe-1.5 rtl:rotate-180">
+                                    chevron_right
+                                </span>
+                            )}
+                        </div>
+                    </React.Fragment>
+                );
+            })}
         </nav>
     );
 };

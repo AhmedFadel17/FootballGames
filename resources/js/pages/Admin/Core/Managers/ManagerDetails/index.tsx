@@ -1,4 +1,4 @@
-﻿import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGetManagerByIdQuery } from '@/store/apis';
 import PageMeta from '@/components/common/PageMeta';
@@ -22,7 +22,7 @@ export default function ManagerDetails() {
     const teamPeriods = manager.team_periods || [];
 
     return (
-        <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
+        <div className="space-y-8 pb-20 antialiased text-slate-900 dark:text-on-surface">
             <PageMeta
                 title={`${manager.name} - ${t('nav.managerDetails')}`}
                 description={t('admin.managers.details.description')}
@@ -30,9 +30,9 @@ export default function ManagerDetails() {
 
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.home'), path: '/dashboard' },
                 { label: t('nav.managers'), path: '/dashboard/admin/managers' },
-                { label: manager.name, path: `/dashboard/admin/managers/${manager.id}` },
+                { label: manager.name },
             ]} />
 
             {/* Page Header */}
@@ -44,11 +44,12 @@ export default function ManagerDetails() {
                     description={t('admin.managers.details.description')}
                 />
                 <Button
-                    variant="outline"
+                    variant="secondary"
+                    size="md"
                     onClick={() => navigate('/dashboard/admin/managers')}
-                    className="shrink-0 flex items-center gap-2"
+                    startIcon={<span className="material-symbols-outlined text-base rtl:rotate-180">arrow_back</span>}
+                    className="shrink-0"
                 >
-                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
                     {t('admin.actions.backToManagers')}
                 </Button>
             </div>

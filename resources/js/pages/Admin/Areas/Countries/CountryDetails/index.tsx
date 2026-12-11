@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -74,7 +74,7 @@ export default function CountryDetails() {
     const managers: Manager[] = managersData?.items || [];
 
     return (
-        <div className="space-y-8 pb-20 antialiased text-[#dae2fd]">
+        <div className="space-y-8 pb-20 antialiased text-slate-900 dark:text-on-surface">
             <PageMeta
                 title={`${country.name} - ${t('nav.countryDetails')}`}
                 description={t('admin.countries.details.description')}
@@ -82,9 +82,9 @@ export default function CountryDetails() {
 
             {/* Breadcrumbs */}
             <Breadcrumbs items={[
-                { label: t('nav.home'), path: '/dashboard/admin' },
+                { label: t('nav.home'), path: '/dashboard' },
                 { label: t('nav.countries'), path: '/dashboard/admin/countries' },
-                { label: country.name, path: `/dashboard/admin/countries/${country.id}` },
+                { label: country.name },
             ]} />
 
             {/* Page Header */}
@@ -99,11 +99,12 @@ export default function CountryDetails() {
                     description={t('admin.countries.details.description')}
                 />
                 <Button
-                    variant="outline"
+                    variant="secondary"
+                    size="md"
                     onClick={() => navigate('/dashboard/admin/countries')}
-                    className="shrink-0 flex items-center gap-2"
+                    startIcon={<span className="material-symbols-outlined text-base rtl:rotate-180">arrow_back</span>}
+                    className="shrink-0"
                 >
-                    <span className="material-symbols-outlined text-sm rtl:rotate-180">arrow_back</span>
                     {t('admin.actions.backToCountries')}
                 </Button>
             </div>

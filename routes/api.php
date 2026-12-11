@@ -84,6 +84,19 @@ Route::middleware(['auth:sanctum', 'ability:access'])->prefix('v1')->group(funct
         // FCM Device Registration
         Route::post('user/devices/fcm-token', [\App\Http\Controllers\Api\UserDeviceController::class, 'store']);
         Route::delete('user/devices/fcm-token', [\App\Http\Controllers\Api\UserDeviceController::class, 'destroy']);
+
+        // Home Summary, User Notifications, Profile & Settings
+        Route::get('home/summary', [\App\Http\Controllers\Api\HomeSummaryController::class, 'index']);
+        Route::prefix('notifications')->group(function () {
+            Route::get('', [\App\Http\Controllers\Api\UserNotificationController::class, 'index']);
+            Route::post('read-all', [\App\Http\Controllers\Api\UserNotificationController::class, 'markAllAsRead']);
+            Route::post('{id}/read', [\App\Http\Controllers\Api\UserNotificationController::class, 'markAsRead']);
+        });
+        Route::prefix('user')->group(function () {
+            Route::put('profile', [\App\Http\Controllers\Api\UserProfileSettingsController::class, 'updateProfile']);
+            Route::get('settings', [\App\Http\Controllers\Api\UserProfileSettingsController::class, 'getSettings']);
+            Route::put('settings', [\App\Http\Controllers\Api\UserProfileSettingsController::class, 'updateSettings']);
+        });
     });
 
     //-----------------------------User-----------------------------

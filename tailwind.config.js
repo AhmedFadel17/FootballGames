@@ -75,13 +75,13 @@ export default {
                 "error-container": "#93000a",
                 "on-error-container": "#ffdad6",
 
-                // --- Legacy Fallback Tokens (Updated to match logo accents) ---
+                // --- Legacy Fallback Tokens (Aligned to FotFun logo palette) ---
                 "pitch-green": "#CCFF00",
-                "accent-cyan": "#00F2FF",
-                "accent-pink": "#E60023",                 // Updated to logo crimson red
-                "accent-purple": "#8A2BE2",
-                "accent-orange": "#FF5500",               // Updated to logo fiery orange
-                "accent-yellow": "#FFD700",               // Added logo vivid yellow
+                "accent-cyan": "#FFD700",                 // Mapped to FotFun gold
+                "accent-pink": "#E60023",                 // Mapped to FotFun crimson
+                "accent-purple": "#FF7700",               // Mapped to FotFun vibrant orange
+                "accent-orange": "#FF5500",               // FotFun fiery orange
+                "accent-yellow": "#FFD700",               // FotFun vivid gold
                 "dashboard-bg": "#0b1326",
                 "card-bg": "rgba(30, 41, 59, 0.6)",
             },
